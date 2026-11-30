@@ -1098,6 +1098,11 @@ abstract class AbstractHandler implements HandlerInterface {
 	 * products with a final price of zero or fully discounted items where WooCommerce
 	 * no longer provides meaningful tax row data for export classification.
 	 *
+	 * The rate lookup mirrors WC_Abstract_Order::get_tax_location() (including its
+	 * woocommerce_order_get_tax_location filter), resolves refunds against their
+	 * parent order and is skipped for orders that charged no tax, so no rate is
+	 * invented.
+	 *
 	 * @param \WC_Order_Item $item Order item instance.
 	 * @return array
 	 */
@@ -1131,6 +1136,15 @@ abstract class AbstractHandler implements HandlerInterface {
 		// Product items that are not taxable (tax status "none" or "shipping") carry
 		// no tax rows, so their tax class must not be mapped to a rated category.
 		$is_non_taxable = $this->is_non_taxable_item( $item );
+
+		// Refunds carry no addresses, so the fallback resolves against their parent
+		// order, like the other EDI handlers (WC_Order_Refund has no address getters).
+		$tax_order = wpo_ips_edi_get_parent_order( $order );
+
+		// The order charged tax only when its stored tax total is non-zero
+		// (WC_Abstract_Order::get_total_tax()); an order whose only tax row is a
+		// 0 % rate with a 0.00 amount stays zero-tax, so no rate may be invented.
+		$order_has_tax = 0.0 !== (float) $tax_order->get_total_tax();
 
 		$tax_class = is_callable( array( $item, 'get_tax_class' ) )
 			? (string) $item->get_tax_class()
@@ -1176,18 +1190,56 @@ abstract class AbstractHandler implements HandlerInterface {
 
 		$percentage = 0.0;
 
-		if ( class_exists( '\WC_Tax' ) && is_callable( array( '\WC_Tax', 'find_rates' ) ) ) {
-			$country  = $order->get_shipping_country();
-			$state    = $order->get_shipping_state();
-			$postcode = $order->get_shipping_postcode();
-			$city     = $order->get_shipping_city();
+		if ( $order_has_tax && class_exists( '\WC_Tax' ) && is_callable( array( '\WC_Tax', 'find_rates' ) ) ) {
+			// Match the address WooCommerce uses to calculate taxes, mirroring
+			// WC_Abstract_Order::get_tax_location(): 'shipping' falls back to
+			// billing when there is no shipping country, local pickup is taxed
+			// at the shop base address, and an empty location defaults to it.
+			$tax_based_on = get_option( 'woocommerce_tax_based_on' );
 
-			if ( '' === $country ) {
-				$country  = $order->get_billing_country();
-				$state    = $order->get_billing_state();
-				$postcode = $order->get_billing_postcode();
-				$city     = $order->get_billing_city();
+			if ( 'shipping' === $tax_based_on && '' === $tax_order->get_shipping_country() ) {
+				$tax_based_on = 'billing';
 			}
+
+			if ( true === apply_filters( 'woocommerce_apply_base_tax_for_local_pickup', true ) ) {
+				$shipping_method_ids = array();
+
+				foreach ( $tax_order->get_shipping_methods() as $shipping_method ) {
+					if ( is_callable( array( $shipping_method, 'get_method_id' ) ) ) {
+						$shipping_method_ids[] = $shipping_method->get_method_id();
+					}
+				}
+
+				$local_pickup_methods = (array) apply_filters( 'woocommerce_local_pickup_methods', array( 'legacy_local_pickup', 'local_pickup' ) );
+
+				if ( array_intersect( $shipping_method_ids, $local_pickup_methods ) ) {
+					$tax_based_on = 'base';
+				}
+			}
+
+			$location = array(
+				'country'  => 'billing' === $tax_based_on ? $tax_order->get_billing_country() : $tax_order->get_shipping_country(),
+				'state'    => 'billing' === $tax_based_on ? $tax_order->get_billing_state() : $tax_order->get_shipping_state(),
+				'postcode' => 'billing' === $tax_based_on ? $tax_order->get_billing_postcode() : $tax_order->get_shipping_postcode(),
+				'city'     => 'billing' === $tax_based_on ? $tax_order->get_billing_city() : $tax_order->get_shipping_city(),
+			);
+
+			if ( ( 'base' === $tax_based_on || '' === $location['country'] ) && function_exists( 'WC' ) && isset( WC()->countries ) ) {
+				$location = array(
+					'country'  => WC()->countries->get_base_country(),
+					'state'    => WC()->countries->get_base_state(),
+					'postcode' => WC()->countries->get_base_postcode(),
+					'city'     => WC()->countries->get_base_city(),
+				);
+			}
+
+			// Same filter, same arguments as WC_Abstract_Order::get_tax_location().
+			$location = apply_filters( 'woocommerce_order_get_tax_location', $location, $tax_order );
+
+			$country  = is_array( $location ) ? (string) ( $location['country'] ?? '' ) : '';
+			$state    = is_array( $location ) ? (string) ( $location['state'] ?? '' ) : '';
+			$postcode = is_array( $location ) ? (string) ( $location['postcode'] ?? '' ) : '';
+			$city     = is_array( $location ) ? (string) ( $location['city'] ?? '' ) : '';
 
 			$rates = \WC_Tax::find_rates(
 				array(
@@ -1215,10 +1267,11 @@ abstract class AbstractHandler implements HandlerInterface {
 			'reason'     => '' !== $reason ? $reason : 'NONE',
 		);
 
-		if ( $is_non_taxable ) {
-			// Keep the configured class mapping when it resolves to a zero-tax
-			// category (e.g. E with VATEX-EU-132); a non-taxable item can never be
-			// rated, so any other category falls back to the generic zero-tax meta.
+		if ( $is_non_taxable || ! $order_has_tax ) {
+			// A non-taxable item or an order that charged no tax can never be rated:
+			// keep the configured class mapping when it resolves to a zero-tax
+			// category (e.g. E with VATEX-EU-132, G with VATEX-EU-G); any other
+			// category falls back to the generic zero-tax meta.
 			if ( wpo_ips_edi_is_zero_tax_category( $fallback['category'] ) ) {
 				$fallback['percentage'] = 0.0;
 
