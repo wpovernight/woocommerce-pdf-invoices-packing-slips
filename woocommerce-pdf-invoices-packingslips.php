@@ -223,6 +223,13 @@ class WPO_WCPDF {
 		$is_document_context = wpo_ips_is_document_context_request();
 		$is_checkout_context = wpo_ips_is_checkout_request();
 
+		// Keep order search by invoice number working outside admin/AJAX (e.g. WooCommerce REST API requests);
+		// registered statically so the Admin class itself is not loaded on those requests.
+		if ( ! $is_admin_like ) {
+			add_filter( 'woocommerce_order_table_search_query_meta_keys', array( Admin::class, 'add_invoice_number_search_fields' ) ); // HPOS specific filter
+			add_filter( 'woocommerce_shop_order_search_fields', array( Admin::class, 'add_invoice_number_search_fields' ) );
+		}
+
 		// Lightweight/common services
 		$this->get_instance( 'settings' );
 		$this->get_instance( 'documents' );
