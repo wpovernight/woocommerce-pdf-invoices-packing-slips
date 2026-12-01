@@ -1669,7 +1669,7 @@ class Admin {
 	 * @param array $custom_fields Array of custom fields to search in.
 	 * @return array Modified array of custom fields to search in.
 	 */
-	public function search_fields ( array $custom_fields ): array {
+	public function search_fields( array $custom_fields ): array {
 		return self::add_invoice_number_search_fields( $custom_fields );
 	}
 
