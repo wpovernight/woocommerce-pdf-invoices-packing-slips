@@ -863,6 +863,12 @@ abstract class AbstractHandler implements HandlerInterface {
 					: 'NONE';
 			}
 
+			// A positive VAT rate can never carry a zero-tax category
+			if ( $percentage > 0.0 && wpo_ips_edi_is_zero_tax_category( $category ) ) {
+				$category = 'S';
+				$reason   = 'NONE';
+			}
+
 			$candidates[] = array(
 				'tax_id'     => $tax_id,
 				'scheme'     => $scheme,

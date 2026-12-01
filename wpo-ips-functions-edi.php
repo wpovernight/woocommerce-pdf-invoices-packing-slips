@@ -135,6 +135,7 @@ function wpo_ips_edi_get_tax_data_from_fallback( string $key, ?int $rate_id, ?\W
 	$tax_rate_class   = '';
 	$edi_tax_settings = wpo_ips_edi_get_tax_settings();
 	$is_vat_exempt    = $order instanceof \WC_Abstract_Order && wpo_wcpdf_order_is_vat_exempt( $order );
+	$rate_is_positive = false;
 
 	if ( ! is_null( $rate_id ) && class_exists( '\WC_Tax' ) && is_callable( array( '\WC_Tax', '_get_tax_rate' ) ) ) {
 		$tax_rate = \WC_Tax::_get_tax_rate( $rate_id, OBJECT );
@@ -144,12 +145,17 @@ function wpo_ips_edi_get_tax_data_from_fallback( string $key, ?int $rate_id, ?\W
 				? (string) $edi_tax_settings['rate'][ $tax_rate->tax_rate_id ][ $key ]
 				: '';
 			$tax_rate_class = (string) $tax_rate->tax_rate_class;
+			$rate_is_positive = (float) $tax_rate->tax_rate > 0.0;
 		}
 	}
 
+	// A positive VAT rate can never carry a zero-tax (exempt) classification,
+	// so the VAT-exempt override only applies when no positive rate is involved.
+	$apply_vat_exempt = $is_vat_exempt && ! $rate_is_positive;
+
 	// For VAT-exempt orders, generic lookups should resolve from the zero-rate
 	// configuration instead of the standard class.
-	if ( $is_vat_exempt && is_null( $rate_id ) ) {
+	if ( $apply_vat_exempt && is_null( $rate_id ) ) {
 		$result = (string) wpo_ips_edi_get_preferred_zero_rate_tax_data( $edi_tax_settings, $key );
 
 		if ( 'category' === $key && ! $is_empty_or_default( $result ) && ! wpo_ips_edi_is_zero_tax_category( $result ) ) {
@@ -158,7 +164,7 @@ function wpo_ips_edi_get_tax_data_from_fallback( string $key, ?int $rate_id, ?\W
 	}
 
 	if ( '' === $tax_rate_class ) {
-		$tax_rate_class = $is_vat_exempt ? 'zero-rate' : 'standard';
+		$tax_rate_class = $apply_vat_exempt ? 'zero-rate' : 'standard';
 	}
 
 	if ( $is_empty_or_default( $result ) ) {
@@ -167,7 +173,7 @@ function wpo_ips_edi_get_tax_data_from_fallback( string $key, ?int $rate_id, ?\W
 			: '';
 	}
 
-	if ( $is_vat_exempt ) {
+	if ( $apply_vat_exempt ) {
 		$preferred_zero_rate = (string) wpo_ips_edi_get_preferred_zero_rate_tax_data( $edi_tax_settings, $key );
 
 		switch ( $key ) {
