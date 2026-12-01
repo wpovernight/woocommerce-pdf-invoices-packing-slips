@@ -1107,7 +1107,9 @@ abstract class AbstractHandler implements HandlerInterface {
 	 * @return array
 	 */
 	protected function get_item_tax_class_fallback_meta( \WC_Order_Item $item ): array {
-		$order = $this->document->order;
+		// Use the parent order for credit notes: the document order is a
+		// WC_Order_Refund, which has no address data of its own.
+		$order = \wpo_ips_edi_get_parent_order( $this->document->order );
 
 		if ( wpo_wcpdf_order_is_vat_exempt( $order ) ) {
 			$zero_meta = $this->get_preferred_zero_tax_meta( $item );
