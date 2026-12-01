@@ -835,6 +835,7 @@ abstract class AbstractHandler implements HandlerInterface {
 	 */
 	protected function get_item_tax_candidates( \WC_Order_Item $item ): array {
 		$candidates = array();
+		$zero_meta  = $this->get_preferred_zero_tax_meta( $item );
 
 		foreach ( $this->get_item_tax_rows( $item ) as $tax_id => $tax_amt ) {
 			if ( ! is_numeric( $tax_amt ) ) {
@@ -843,12 +844,31 @@ abstract class AbstractHandler implements HandlerInterface {
 
 			$row = $this->document->order_tax_data[ $tax_id ] ?? array();
 
+			$scheme     = strtoupper( trim( (string) ( $row['scheme'] ?? 'VAT' ) ) );
+			$category   = strtoupper( trim( (string) ( $row['category'] ?? 'Z' ) ) );
+			$percentage = (float) ( $row['percentage'] ?? 0 );
+			$reason     = strtoupper( trim( (string) ( $row['reason'] ?? 'NONE' ) ) );
+
+			if ( '' === $scheme || 'DEFAULT' === $scheme ) {
+				$scheme = 'VAT';
+			}
+
+			if ( '' === $category || 'DEFAULT' === $category ) {
+				$category = ( 0.0 < $percentage ) ? 'S' : $zero_meta['category'];
+			}
+
+			if ( '' === $reason || 'DEFAULT' === $reason || 'NONE' === $reason ) {
+				$reason = ( 0.0 === $percentage && $category === $zero_meta['category'] && $scheme === $zero_meta['scheme'] )
+					? $zero_meta['reason']
+					: 'NONE';
+			}
+
 			$candidates[] = array(
 				'tax_id'     => $tax_id,
-				'scheme'     => strtoupper( $row['scheme']   ?? 'VAT' ),
-				'category'   => strtoupper( $row['category'] ?? 'Z' ),
-				'percentage' => (float) ( $row['percentage'] ?? 0 ),
-				'reason'     => strtoupper( $row['reason']   ?? 'NONE' ),
+				'scheme'     => $scheme,
+				'category'   => $category,
+				'percentage' => $percentage,
+				'reason'     => $reason,
 				'tax_amount' => (float) $tax_amt,
 			);
 		}
@@ -1108,6 +1128,10 @@ abstract class AbstractHandler implements HandlerInterface {
 			);
 		}
 
+		// Product items that are not taxable (tax status "none" or "shipping") carry
+		// no tax rows, so their tax class must not be mapped to a rated category.
+		$is_non_taxable = $this->is_non_taxable_item( $item );
+
 		$tax_class = is_callable( array( $item, 'get_tax_class' ) )
 			? (string) $item->get_tax_class()
 			: '';
@@ -1191,6 +1215,26 @@ abstract class AbstractHandler implements HandlerInterface {
 			'reason'     => '' !== $reason ? $reason : 'NONE',
 		);
 
+		if ( $is_non_taxable ) {
+			// Keep the configured class mapping when it resolves to a zero-tax
+			// category (e.g. E with VATEX-EU-132); a non-taxable item can never be
+			// rated, so any other category falls back to the generic zero-tax meta.
+			if ( wpo_ips_edi_is_zero_tax_category( $fallback['category'] ) ) {
+				$fallback['percentage'] = 0.0;
+
+				return $fallback;
+			}
+
+			$zero_meta = $this->get_preferred_zero_tax_meta( $item );
+
+			return array(
+				'scheme'     => $zero_meta['scheme'],
+				'category'   => $zero_meta['category'],
+				'percentage' => 0.0,
+				'reason'     => $zero_meta['reason'],
+			);
+		}
+
 		// Never return S with a zero or missing percentage.
 		if ( $this->is_invalid_standard_tax_meta( $fallback ) ) {
 			$zero_meta = $this->get_zero_tax_meta( $item );
@@ -1204,6 +1248,33 @@ abstract class AbstractHandler implements HandlerInterface {
 		}
 
 		return $fallback;
+	}
+
+	/**
+	 * Determine whether an order item is not taxable.
+	 *
+	 * Uses the live product's tax status when available. When the product was
+	 * deleted, get_tax_status() reports "taxable" again, so the tax rows stored
+	 * on the item are used instead: WooCommerce records empty total/subtotal
+	 * arrays for items that were not taxable when the order was placed.
+	 *
+	 * @param \WC_Order_Item $item Order item instance.
+	 * @return bool
+	 */
+	protected function is_non_taxable_item( \WC_Order_Item $item ): bool {
+		if ( is_callable( array( $item, 'get_tax_status' ) ) && 'taxable' !== (string) $item->get_tax_status() ) {
+			return true;
+		}
+
+		if ( $item instanceof \WC_Order_Item_Product && ! $item->get_product() ) {
+			$taxes = $item->get_taxes();
+
+			return isset( $taxes['total'], $taxes['subtotal'] )
+				&& is_array( $taxes['total'] ) && empty( $taxes['total'] )
+				&& is_array( $taxes['subtotal'] ) && empty( $taxes['subtotal'] );
+		}
+
+		return false;
 	}
 
 	/**
