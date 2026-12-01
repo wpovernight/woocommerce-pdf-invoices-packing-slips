@@ -1219,6 +1219,12 @@ function wpo_wcpdf_order_is_vat_exempt( \WC_Abstract_Order $order ): bool {
 		}
 	}
 
+	// An order that actually carries a positive VAT amount can never be VAT
+	// exempt, regardless of stale exemption meta or third-party filters.
+	if ( $is_vat_exempt && (float) $order->get_total_tax() > 0.0 ) {
+		$is_vat_exempt = false;
+	}
+
 	return (bool) apply_filters(
 		'wpo_wcpdf_is_vat_exempt_order',
 		$is_vat_exempt,
