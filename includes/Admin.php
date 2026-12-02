@@ -367,7 +367,7 @@ class Admin {
 	 * 
 	 * @return bool
 	 */
-	public function invoice_number_search_enabled( bool $check_partial = false ): bool {
+	public static function invoice_number_search_enabled( bool $check_partial = false ): bool {
 		$invoice_settings = get_option( 'wpo_wcpdf_documents_settings_invoice', array() );
 		$setting_key      = $check_partial ? 'invoice_number_partial_search' : 'invoice_number_search';
 
@@ -1669,11 +1669,22 @@ class Admin {
 	 * @param array $custom_fields Array of custom fields to search in.
 	 * @return array Modified array of custom fields to search in.
 	 */
-	public function search_fields ( array $custom_fields ): array {
-		if ( ! $this->invoice_number_search_enabled() ) {
+	public function search_fields( array $custom_fields ): array {
+		return self::add_invoice_number_search_fields( $custom_fields );
+	}
+
+	/**
+	 * Add invoice number to order search scope (static variant, so it can be registered
+	 * without instantiating this class, e.g. on REST API requests).
+	 *
+	 * @param array $custom_fields Array of custom fields to search in.
+	 * @return array Modified array of custom fields to search in.
+	 */
+	public static function add_invoice_number_search_fields( array $custom_fields ): array {
+		if ( ! self::invoice_number_search_enabled() ) {
 			return $custom_fields;
 		}
-		
+
 		$custom_fields[] = '_wcpdf_invoice_number';
 		$custom_fields[] = '_wcpdf_formatted_invoice_number';
 		return $custom_fields;
