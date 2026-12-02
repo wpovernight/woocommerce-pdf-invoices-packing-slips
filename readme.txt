@@ -5,7 +5,7 @@ Tags: woocommerce, pdf, ubl, invoices, packing slips
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 6.0.2-i1744.1
+Stable tag: 6.0.2-beta.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
