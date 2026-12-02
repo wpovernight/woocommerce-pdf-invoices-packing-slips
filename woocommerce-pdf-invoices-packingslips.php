@@ -43,7 +43,7 @@ class WPO_WCPDF {
 
 	public string $version                         = '6.0.2-i1744.1';
 	public string $version_php                     = '8.1';
-	public string $version_woo                     = '7.0';
+	public string $version_woo                     = '7.6';
 	public string $version_wp                      = '5.9';
 	public ?string $plugin_basename                = null;
 	public array $legacy_addons                    = array();

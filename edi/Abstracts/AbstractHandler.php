@@ -1364,10 +1364,9 @@ abstract class AbstractHandler implements HandlerInterface {
 	/**
 	 * Resolve the tax location WooCommerce uses for an order.
 	 *
-	 * Uses the public get_taxable_location() when available (WC >= 7.6.0, applies
-	 * the woocommerce_order_get_tax_location filter). On older versions (plugin
-	 * minimum WC 7.0) mirrors WC_Abstract_Order::get_tax_location(): shipping
-	 * falls back to billing, local pickup uses the shop base address.
+	 * Uses the public get_taxable_location() (WC >= 7.6, the plugin minimum). It
+	 * applies the woocommerce_order_get_tax_location filter and handles the
+	 * shipping/billing fallback and the local pickup base override.
 	 *
 	 * This reflects today's configuration, not necessarily the location used at
 	 * purchase time.
@@ -1376,59 +1375,7 @@ abstract class AbstractHandler implements HandlerInterface {
 	 * @return array Location with country/state/postcode/city keys.
 	 */
 	protected function get_order_tax_location( \WC_Order $order ): array {
-		if ( is_callable( array( $order, 'get_taxable_location' ) ) ) {
-			$location = $order->get_taxable_location();
-
-			return is_array( $location )
-				? $location
-				: array(
-					'country'  => '',
-					'state'    => '',
-					'postcode' => '',
-					'city'     => '',
-				);
-		}
-
-		$tax_based_on = get_option( 'woocommerce_tax_based_on' );
-
-		if ( 'shipping' === $tax_based_on && '' === $order->get_shipping_country() ) {
-			$tax_based_on = 'billing';
-		}
-
-		if ( true === apply_filters( 'woocommerce_apply_base_tax_for_local_pickup', true ) ) {
-			$shipping_method_ids = array();
-
-			foreach ( $order->get_shipping_methods() as $shipping_method ) {
-				if ( is_callable( array( $shipping_method, 'get_method_id' ) ) ) {
-					$shipping_method_ids[] = $shipping_method->get_method_id();
-				}
-			}
-
-			$local_pickup_methods = (array) apply_filters( 'woocommerce_local_pickup_methods', array( 'legacy_local_pickup', 'local_pickup' ) );
-
-			if ( array_intersect( $shipping_method_ids, $local_pickup_methods ) ) {
-				$tax_based_on = 'base';
-			}
-		}
-
-		$location = array(
-			'country'  => 'billing' === $tax_based_on ? $order->get_billing_country() : $order->get_shipping_country(),
-			'state'    => 'billing' === $tax_based_on ? $order->get_billing_state() : $order->get_shipping_state(),
-			'postcode' => 'billing' === $tax_based_on ? $order->get_billing_postcode() : $order->get_shipping_postcode(),
-			'city'     => 'billing' === $tax_based_on ? $order->get_billing_city() : $order->get_shipping_city(),
-		);
-
-		if ( ( 'base' === $tax_based_on || '' === $location['country'] ) && function_exists( 'WC' ) && isset( WC()->countries ) ) {
-			$location = array(
-				'country'  => WC()->countries->get_base_country(),
-				'state'    => WC()->countries->get_base_state(),
-				'postcode' => WC()->countries->get_base_postcode(),
-				'city'     => WC()->countries->get_base_city(),
-			);
-		}
-
-		// Same filter, same arguments as WC_Abstract_Order::get_tax_location().
-		$location = apply_filters( 'woocommerce_order_get_tax_location', $location, $order );
+		$location = $order->get_taxable_location();
 
 		return is_array( $location )
 			? $location
