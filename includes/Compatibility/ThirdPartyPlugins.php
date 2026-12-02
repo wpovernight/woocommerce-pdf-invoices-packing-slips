@@ -318,15 +318,19 @@ class ThirdPartyPlugins {
 	}
 
 	/**
-	 * Hide the child item prices that WooCommerce Mix and Match Products hides or adds to the container.
+	 * Hide the order prices that WooCommerce Mix and Match Products hides or shows on the container.
 	 *
-	 * When the container is priced per product, Mix and Match adds the child item subtotals to the
-	 * container item subtotal, so the child prices would otherwise be listed twice (once on the
-	 * container and once on the child items). When the container has a static price, Mix and Match
-	 * hides the child prices, so we keep them empty instead of falling back to our own price.
+	 * Mix and Match stores each child item with its own subtotal, and a container priced per product
+	 * with a zero subtotal. The stored order data is never changed: only when the order is displayed,
+	 * Mix and Match filters 'woocommerce_order_formatted_line_subtotal' to show the child item subtotals
+	 * added to the container's. The child prices would otherwise be listed twice (once in the
+	 * container's displayed price and once on the child items), so we hide them. When the container
+	 * has a static price, Mix and Match hides the child prices, so we keep them empty instead of
+	 * falling back to our own price.
 	 *
-	 * When the child item subtotals are not added to the container, a container priced per product
-	 * has no price of its own, so we hide its zero price as long as its child items show theirs.
+	 * Since Mix and Match 3.0, the 'wc_mnm_add_child_order_item_subtotals' filter can turn off adding
+	 * the child item subtotals to the container's displayed price. The child items then show their own
+	 * prices, so we hide the container's zero price instead, as long as a child item shows a price.
 	 *
 	 * @param array  $data
 	 * @param mixed  $order
@@ -346,7 +350,8 @@ class ThirdPartyPlugins {
 		if ( wc_mnm_is_container_order_item( $data['item'] ) ) {
 			if (
 				0.0 === (float) $data['item']->get_subtotal() &&
-				// Mix and Match filter: whether child item subtotals are included in the container subtotal.
+				// Mix and Match 3.0+ filter: whether child item subtotals are added to the container's displayed subtotal.
+				// Earlier versions have no filter and always add them, which matches the default.
 				! apply_filters( 'wc_mnm_add_child_order_item_subtotals', true, $data['item'], $order )
 			) {
 				foreach ( wc_mnm_get_child_order_items( $data['item'], $order ) as $child_item ) {
@@ -370,7 +375,8 @@ class ThirdPartyPlugins {
 
 		if (
 			'' === trim( wp_strip_all_tags( (string) $order_price ) ) ||
-			// Mix and Match filter: whether child item subtotals are included in the container subtotal.
+			// Mix and Match 3.0+ filter: whether child item subtotals are added to the container's displayed subtotal.
+			// Earlier versions have no filter and always add them, which matches the default.
 			apply_filters( 'wc_mnm_add_child_order_item_subtotals', true, $container_item, $order )
 		) {
 			$data['order_price'] = '';
@@ -654,7 +660,8 @@ class ThirdPartyPlugins {
 	private function register_mix_and_match_hooks(): void {
 		if (
 			! function_exists( 'wc_mnm_get_order_item_container' ) ||
-			! function_exists( 'wc_mnm_is_container_order_item' )
+			! function_exists( 'wc_mnm_is_container_order_item' ) ||
+			! function_exists( 'wc_mnm_get_child_order_items' )
 		) {
 			return;
 		}
