@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.0.2-beta.1\n"
+"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.0.2-beta.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-pdf-invoices-packing-slips\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T11:48:07+00:00\n"
+"POT-Creation-Date: 2026-12-02T14:20:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-pdf-invoices-packing-slips\n"
@@ -6342,18 +6342,18 @@ msgid "Visit shop"
 msgstr ""
 
 #. translators: 1: legacy add-on name, 2: last deprecated add-on version
-#: woocommerce-pdf-invoices-packingslips.php:569
+#: woocommerce-pdf-invoices-packingslips.php:571
 #, php-format
 msgid "The %1$s add-on cannot be activated because the installed version is not compatible with this version of PDF Invoices & Packing Slips for WooCommerce. Please update the add-on to a version newer than %2$s first."
 msgstr ""
 
 #. translators: %s: legacy add-on name
-#: woocommerce-pdf-invoices-packingslips.php:576
+#: woocommerce-pdf-invoices-packingslips.php:578
 #, php-format
 msgid "The legacy %s add-on cannot be activated because it is not compatible with this version of PDF Invoices & Packing Slips for WooCommerce."
 msgstr ""
 
-#: woocommerce-pdf-invoices-packingslips.php:595
+#: woocommerce-pdf-invoices-packingslips.php:597
 msgid "Plugin activation blocked"
 msgstr ""
 
