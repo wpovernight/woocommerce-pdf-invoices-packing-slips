@@ -931,11 +931,14 @@ class Frontend {
 	/**
 	 * Validate the My Account field.
 	 *
-	 * @param \WP_Error $errors
-	 * @param \WP_User  $user
+	 * Note: WooCommerce fires this hook with a stdClass (not a WP_User) as the
+	 * second argument, so both types must be accepted here.
+	 *
+	 * @param \WP_Error          $errors Error object to collect validation errors.
+	 * @param \WP_User|\stdClass $user   User being saved (stdClass when fired by WooCommerce).
 	 * @return \WP_Error
 	 */
-	public function account_details_validate_checkout_field( \WP_Error $errors, \WP_User $user ): \WP_Error {
+	public function account_details_validate_checkout_field( \WP_Error $errors, \WP_User|\stdClass $user ): \WP_Error {
 		$checkout_field = \WPO_WCPDF()->get_instance( 'checkout_field' );
 		$type           = $checkout_field->get_account_type( $user->ID );
 		if ( '' === $type ) {
