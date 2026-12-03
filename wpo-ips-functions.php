@@ -1241,8 +1241,8 @@ function wpo_wcpdf_order_is_vat_exempt( \WC_Abstract_Order $order ): bool {
  * configuration at purchase time; they count even when the stored amounts are
  * zero (e.g. reverse charge). The item's tax status is only used when no rows
  * are stored; for products it is read from the live product (and defaults to
- * "taxable" when the product was deleted), and for shipping from the live
- * shipping method instance, so it is not trusted when those no longer exist.
+ * "taxable" when the product was deleted), and from WooCommerce 9.7 for shipping
+ * from the live method instance, so it is not trusted when those no longer exist.
  *
  * @param \WC_Abstract_Order $order The order to check.
  * @return bool
@@ -1257,7 +1257,7 @@ function wpo_ips_order_has_taxable_item( \WC_Abstract_Order $order ): bool {
 			continue;
 		}
 
-		// Stored tax rows mean the item was taxed at purchase time.
+		// Stored tax rows provide evidence of item taxability.
 		$taxes = $item->get_taxes();
 		foreach ( array( 'subtotal', 'total' ) as $bucket ) {
 			if ( ! empty( $taxes[ $bucket ] ) && is_array( $taxes[ $bucket ] ) ) {
@@ -1272,8 +1272,12 @@ function wpo_ips_order_has_taxable_item( \WC_Abstract_Order $order ): bool {
 			continue;
 		}
 
-		// Same for shipping items whose shipping method instance no longer exists.
+		// From WooCommerce 9.7 the shipping tax status is read from the live
+		// method instance; when that instance no longer exists it falls back to
+		// "taxable", which is not reliable evidence. Older versions store the
+		// tax status on the item itself.
 		if ( $item instanceof \WC_Order_Item_Shipping
+			&& defined( 'WC_VERSION' ) && version_compare( WC_VERSION, '9.7', '>=' )
 			&& ( ! class_exists( '\WC_Shipping_Zones' ) || ! is_callable( array( '\WC_Shipping_Zones', 'get_shipping_method' ) )
 				|| ! \WC_Shipping_Zones::get_shipping_method( $item->get_instance_id() ) instanceof \WC_Shipping_Method ) ) {
 			continue;
