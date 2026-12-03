@@ -1235,14 +1235,14 @@ function wpo_wcpdf_order_is_vat_exempt( \WC_Abstract_Order $order ): bool {
 }
 
 /**
- * Check whether an order has at least one taxable item.
+ * Check whether an order has at least one taxable item with a non-zero amount.
  *
  * Stored item tax rows are preferred as evidence, because they reflect the
  * configuration at purchase time; they count even when the stored amounts are
- * zero (e.g. reverse charge or a full discount). The item's tax status is only
- * used when no rows are stored; for products it is read from the live product
- * (and defaults to "taxable" when the product was deleted), so it is not
- * trusted for deleted products.
+ * zero (e.g. reverse charge). The item's tax status is only used when no rows
+ * are stored; for products it is read from the live product (and defaults to
+ * "taxable" when the product was deleted), and for shipping from the live
+ * shipping method instance, so it is not trusted when those no longer exist.
  *
  * @param \WC_Abstract_Order $order The order to check.
  * @return bool
@@ -1251,6 +1251,12 @@ function wpo_ips_order_has_taxable_item( \WC_Abstract_Order $order ): bool {
 	$has_taxable_item = false;
 
 	foreach ( $order->get_items( array( 'line_item', 'fee', 'shipping' ) ) as $item ) {
+		// Zero-amount items cannot produce tax, so they never count — even
+		// when they carry stored tax rows or a taxable status.
+		if ( abs( (float) $item->get_total() ) <= 0.0 ) {
+			continue;
+		}
+
 		// Stored tax rows mean the item was taxed at purchase time.
 		$taxes = $item->get_taxes();
 		foreach ( array( 'subtotal', 'total' ) as $bucket ) {
@@ -1263,6 +1269,13 @@ function wpo_ips_order_has_taxable_item( \WC_Abstract_Order $order ): bool {
 		// For deleted products the tax status falls back to "taxable" in
 		// WooCommerce, which is not reliable evidence.
 		if ( $item instanceof \WC_Order_Item_Product && ! $item->get_product() ) {
+			continue;
+		}
+
+		// Same for shipping items whose shipping method instance no longer exists.
+		if ( $item instanceof \WC_Order_Item_Shipping
+			&& ( ! class_exists( '\WC_Shipping_Zones' ) || ! is_callable( array( '\WC_Shipping_Zones', 'get_shipping_method' ) )
+				|| ! \WC_Shipping_Zones::get_shipping_method( $item->get_instance_id() ) instanceof \WC_Shipping_Method ) ) {
 			continue;
 		}
 
