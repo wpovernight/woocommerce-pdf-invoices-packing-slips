@@ -1214,11 +1214,8 @@ function wpo_wcpdf_order_is_vat_exempt( \WC_Abstract_Order $order ): bool {
 		);
 
 		// Zero tax alone is not proof of exemption: only fall back to the VAT
-		// number for cross-border orders that contain a taxable amount.
-		$base_country = WC()->countries->get_base_country();
-		$is_domestic  = '' !== $base_country && $order->get_billing_country() === $base_country;
-
-		if ( $is_eu_order && ! $is_domestic && $order->get_total() > 0 && $order->get_total_tax() == 0 && wpo_ips_order_has_taxable_item( $order ) ) {
+		// number when the order contains at least one taxable amount.
+		if ( $is_eu_order && $order->get_total() > 0 && $order->get_total_tax() == 0 && wpo_ips_order_has_taxable_item( $order ) ) {
 			$vat_number    = wpo_wcpdf_get_order_customer_vat_number( $order );
 			$is_vat_exempt = ! empty( $vat_number );
 		}
@@ -1238,7 +1235,14 @@ function wpo_wcpdf_order_is_vat_exempt( \WC_Abstract_Order $order ): bool {
 }
 
 /**
- * Check whether an order has at least one taxable item with a non-zero amount.
+ * Check whether an order has at least one taxable item.
+ *
+ * Stored item tax rows are preferred as evidence, because they reflect the
+ * configuration at purchase time; they count even when the stored amounts are
+ * zero (e.g. reverse charge or a full discount). The item's tax status is only
+ * used when no rows are stored; for products it is read from the live product
+ * (and defaults to "taxable" when the product was deleted), so it is not
+ * trusted for deleted products.
  *
  * @param \WC_Abstract_Order $order The order to check.
  * @return bool
@@ -1247,12 +1251,22 @@ function wpo_ips_order_has_taxable_item( \WC_Abstract_Order $order ): bool {
 	$has_taxable_item = false;
 
 	foreach ( $order->get_items( array( 'line_item', 'fee', 'shipping' ) ) as $item ) {
-		if ( ! is_callable( array( $item, 'get_tax_status' ) ) || 'taxable' !== (string) $item->get_tax_status() ) {
+		// Stored tax rows mean the item was taxed at purchase time.
+		$taxes = $item->get_taxes();
+		foreach ( array( 'subtotal', 'total' ) as $bucket ) {
+			if ( ! empty( $taxes[ $bucket ] ) && is_array( $taxes[ $bucket ] ) ) {
+				$has_taxable_item = true;
+				break 2;
+			}
+		}
+
+		// For deleted products the tax status falls back to "taxable" in
+		// WooCommerce, which is not reliable evidence.
+		if ( $item instanceof \WC_Order_Item_Product && ! $item->get_product() ) {
 			continue;
 		}
 
-		// Zero-amount items cannot produce tax.
-		if ( abs( (float) $item->get_total() ) > 0.0 ) {
+		if ( is_callable( array( $item, 'get_tax_status' ) ) && 'taxable' === (string) $item->get_tax_status() ) {
 			$has_taxable_item = true;
 			break;
 		}
