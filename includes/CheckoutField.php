@@ -1,6 +1,8 @@
 <?php
 namespace WPO\IPS;
 
+use WPO\IPS\CheckoutField\CountryValidatorRegistry;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -446,6 +448,57 @@ if ( ! class_exists( '\WPO\IPS\CheckoutField' ) ) :
 			return ! WPO_WCPDF()
 				->get_instance( 'vat_plugins' )
 				->has_active();
+		}
+
+		/**
+		 * Normalize a checkout field value for storage.
+		 *
+		 * Delegates to the country validator registered for the billing country;
+		 * countries without one keep the value unchanged.
+		 *
+		 * @param string $value   Field value.
+		 * @param string $type    Field type. Defaults to the configured type.
+		 * @param string $country Billing country code in ISO 3166-1 alpha-2 format.
+		 * @return string
+		 */
+		public function normalize_value( string $value, string $type = '', string $country = '' ): string {
+			$type = '' !== $type
+				? $this->normalize_type( $type )
+				: $this->get_type();
+
+			$validator = CountryValidatorRegistry::get( $country );
+
+			return null !== $validator
+				? $validator->normalize( $value, $type )
+				: $value;
+		}
+
+		/**
+		 * Validate a checkout field value for a billing country.
+		 *
+		 * Empty values are always accepted (the field is optional). Non-empty
+		 * values are delegated to the country validator registered for the
+		 * billing country; countries without one accept any value.
+		 *
+		 * @param string $value   Field value.
+		 * @param string $type    Field type. Defaults to the configured type.
+		 * @param string $country Billing country code in ISO 3166-1 alpha-2 format.
+		 * @return bool|\WP_Error True when valid, WP_Error otherwise.
+		 */
+		public function validate_value( string $value, string $type = '', string $country = '' ): bool|\WP_Error {
+			$type = '' !== $type
+				? $this->normalize_type( $type )
+				: $this->get_type();
+
+			if ( '' === trim( $value ) ) {
+				return true;
+			}
+
+			$validator = CountryValidatorRegistry::get( $country );
+
+			return null !== $validator
+				? $validator->validate( $value, $type )
+				: true;
 		}
 
 		/**
