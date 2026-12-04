@@ -1213,7 +1213,9 @@ function wpo_wcpdf_order_is_vat_exempt( \WC_Abstract_Order $order ): bool {
 			true
 		);
 
-		if ( $is_eu_order && $order->get_total() > 0 && $order->get_total_tax() == 0 ) {
+		// Zero tax alone is not proof of exemption: only fall back to the VAT
+		// number when the order contains at least one taxable amount.
+		if ( $is_eu_order && $order->get_total() > 0 && $order->get_total_tax() == 0 && wpo_ips_order_has_taxable_item( $order ) ) {
 			$vat_number    = wpo_wcpdf_get_order_customer_vat_number( $order );
 			$is_vat_exempt = ! empty( $vat_number );
 		}
@@ -1230,6 +1232,64 @@ function wpo_wcpdf_order_is_vat_exempt( \WC_Abstract_Order $order ): bool {
 		$is_vat_exempt,
 		$order
 	);
+}
+
+/**
+ * Check whether an order has at least one taxable item with a non-zero amount.
+ *
+ * Stored item tax rows are preferred as evidence, because they reflect the
+ * configuration at purchase time; they count even when the stored amounts are
+ * zero (e.g. reverse charge). The item's tax status is only used when no rows
+ * are stored; for products it is read from the live product (and defaults to
+ * "taxable" when the product was deleted), and from WooCommerce 9.7 for shipping
+ * from the live method instance, so it is not trusted when those no longer exist.
+ *
+ * @param \WC_Abstract_Order $order The order to check.
+ * @return bool
+ */
+function wpo_ips_order_has_taxable_item( \WC_Abstract_Order $order ): bool {
+	$has_taxable_item = false;
+
+	foreach ( $order->get_items( array( 'line_item', 'fee', 'shipping' ) ) as $item ) {
+		// Zero-amount items cannot produce tax, so they never count — even
+		// when they carry stored tax rows or a taxable status.
+		if ( abs( (float) $item->get_total() ) <= 0.0 ) {
+			continue;
+		}
+
+		// Stored tax rows provide evidence of item taxability.
+		$taxes = $item->get_taxes();
+		foreach ( array( 'subtotal', 'total' ) as $bucket ) {
+			if ( ! empty( $taxes[ $bucket ] ) && is_array( $taxes[ $bucket ] ) ) {
+				$has_taxable_item = true;
+				break 2;
+			}
+		}
+
+		// For deleted products the tax status falls back to "taxable" in
+		// WooCommerce, which is not reliable evidence.
+		if ( $item instanceof \WC_Order_Item_Product && ! $item->get_product() ) {
+			continue;
+		}
+
+		// From WooCommerce 9.7 the shipping tax status is read from the live
+		// method instance; when that instance no longer exists it falls back to
+		// "taxable", which is not reliable evidence. Older versions store the
+		// tax status on the item itself.
+		if ( $item instanceof \WC_Order_Item_Shipping
+			&& defined( 'WC_VERSION' ) && version_compare( WC_VERSION, '9.7', '>=' )
+			&& ( ! class_exists( '\WC_Shipping_Zones' ) || ! is_callable( array( '\WC_Shipping_Zones', 'get_shipping_method' ) )
+				|| ! \WC_Shipping_Zones::get_shipping_method( $item->get_instance_id() ) instanceof \WC_Shipping_Method ) ) {
+			continue;
+		}
+
+		if ( is_callable( array( $item, 'get_tax_status' ) ) && 'taxable' === (string) $item->get_tax_status() ) {
+			$has_taxable_item = true;
+			break;
+		}
+	}
+
+	return (bool) apply_filters( 'wpo_ips_order_has_taxable_item', $has_taxable_item, $order );
 }
 
 /**
