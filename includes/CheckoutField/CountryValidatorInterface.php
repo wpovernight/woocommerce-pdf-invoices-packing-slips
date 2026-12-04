@@ -5,14 +5,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
+if ( ! interface_exists( '\\WPO\\IPS\\CheckoutField\\CountryValidatorInterface' ) ) :
+
 interface CountryValidatorInterface {
 
 	/**
 	 * Validate a checkout field value for this country.
 	 *
 	 * @param string $value Field value.
-	 * @param string $type  Field type, e.g. 'custom', 'vat_number' or 'registration_number'.
-	 * @return bool|\WP_Error True when valid, WP_Error otherwise.
+	 * @param string $type  Field type.
+	 * @return bool|\WP_Error
 	 */
 	public function validate( string $value, string $type ): bool|\WP_Error;
 
@@ -20,9 +22,11 @@ interface CountryValidatorInterface {
 	 * Normalize a checkout field value for this country.
 	 *
 	 * @param string $value Field value.
-	 * @param string $type  Field type, e.g. 'custom', 'vat_number' or 'registration_number'.
-	 * @return string The normalized value.
+	 * @param string $type  Field type.
+	 * @return string
 	 */
 	public function normalize( string $value, string $type ): string;
 
 }
+
+endif;

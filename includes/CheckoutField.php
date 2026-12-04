@@ -451,14 +451,11 @@ if ( ! class_exists( '\WPO\IPS\CheckoutField' ) ) :
 		}
 
 		/**
-		 * Normalize a checkout field value for storage.
-		 *
-		 * Delegates to the country validator registered for the billing country;
-		 * countries without one keep the value unchanged.
+		 * Normalize a checkout field value via the country validator, if any.
 		 *
 		 * @param string $value   Field value.
 		 * @param string $type    Field type. Defaults to the configured type.
-		 * @param string $country Billing country code in ISO 3166-1 alpha-2 format.
+		 * @param string $country Billing country code.
 		 * @return string
 		 */
 		public function normalize_value( string $value, string $type = '', string $country = '' ): string {
@@ -474,16 +471,13 @@ if ( ! class_exists( '\WPO\IPS\CheckoutField' ) ) :
 		}
 
 		/**
-		 * Validate a checkout field value for a billing country.
-		 *
-		 * Empty values are always accepted (the field is optional). Non-empty
-		 * values are delegated to the country validator registered for the
-		 * billing country; countries without one accept any value.
+		 * Validate a checkout field value via the country validator, if any.
+		 * Empty values always pass, the field is optional.
 		 *
 		 * @param string $value   Field value.
 		 * @param string $type    Field type. Defaults to the configured type.
-		 * @param string $country Billing country code in ISO 3166-1 alpha-2 format.
-		 * @return bool|\WP_Error True when valid, WP_Error otherwise.
+		 * @param string $country Billing country code.
+		 * @return bool|\WP_Error
 		 */
 		public function validate_value( string $value, string $type = '', string $country = '' ): bool|\WP_Error {
 			$type = '' !== $type

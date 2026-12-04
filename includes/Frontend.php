@@ -55,7 +55,7 @@ class Frontend {
 			add_filter( 'rest_request_before_callbacks', array( $this, 'checkout_field_enable_rest_cleanup' ), 10, 3 );
 			add_filter( 'rest_request_after_callbacks', array( $this, 'checkout_field_disable_rest_cleanup' ) );
 
-			// Stash the checkout request before REST validation, so the field validate_callback can read the billing country.
+			// Stash the checkout request for the block validate_callback's country lookup.
 			add_filter( 'rest_pre_dispatch', array( $this, 'checkout_field_store_rest_request' ), 10, 3 );
 		}
 
@@ -658,12 +658,12 @@ class Frontend {
 	}
 
 	/**
-	 * Stash the Store API checkout request. The field validate_callbacks don't
-	 * receive the request, so the billing country is read from this stash.
+	 * Stash the Store API checkout request so the block field callbacks can
+	 * read the billing country from it.
 	 *
-	 * @param mixed             $result  Pre-dispatch result.
-	 * @param \WP_REST_Server   $server  REST server.
-	 * @param \WP_REST_Request  $request Current request.
+	 * @param mixed            $result  Pre-dispatch result.
+	 * @param \WP_REST_Server  $server  REST server.
+	 * @param \WP_REST_Request $request Current request.
 	 * @return mixed
 	 */
 	public function checkout_field_store_rest_request( mixed $result, $server, $request ): mixed {
@@ -678,11 +678,10 @@ class Frontend {
 	}
 
 	/**
-	 * Get the billing country for the current Store API checkout request.
-	 * Falls back to the session customer only when the request carries no
-	 * billing country (e.g. partial PUT requests).
+	 * Get the billing country of the stashed checkout request, falling back
+	 * to the session customer when the request has none.
 	 *
-	 * @return string Country code in ISO 3166-1 alpha-2 format.
+	 * @return string Country code.
 	 */
 	private function checkout_field_get_block_billing_country(): string {
 		$request = $this->checkout_field_rest_request;
