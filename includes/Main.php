@@ -438,9 +438,8 @@ class Main {
 			}
 		}
 
-		$access_key  = isset( $request['access_key'] ) ? sanitize_text_field( $request['access_key'] ) : '';
-		$action      = isset( $request['action'] ) ? sanitize_text_field( $request['action'] ) : '';
-		$valid_nonce = ! empty( $access_key ) && ! empty( $action ) && wp_verify_nonce( $access_key, $action );
+		$access_key = isset( $request['access_key'] ) ? sanitize_text_field( $request['access_key'] ) : '';
+		$action     = isset( $request['action'] ) ? sanitize_text_field( $request['action'] ) : '';
 
 		// check if we have the access key set
 		if ( empty( $access_key ) ) {
@@ -451,12 +450,6 @@ class Main {
 		// check if we have the action
 		if ( empty( $action) ) {
 			$message = esc_attr__( 'You do not have sufficient permissions to access this page. Reason: empty action', 'woocommerce-pdf-invoices-packing-slips' );
-			wcpdf_safe_redirect_or_die( $redirect_url, $message );
-		}
-
-		// Check the nonce for logged in users
-		if ( is_user_logged_in() && 'logged_in' === $access_type && ! $valid_nonce ) {
-			$message = esc_attr__( 'You do not have sufficient permissions to access this page. Reason: invalid nonce', 'woocommerce-pdf-invoices-packing-slips' );
 			wcpdf_safe_redirect_or_die( $redirect_url, $message );
 		}
 
@@ -475,14 +468,45 @@ class Main {
 			wcpdf_safe_redirect_or_die( null, $message );
 		}
 
+		$document_type = sanitize_text_field( $request['document_type'] );
+		$order_ids     = array_map( 'absint', explode( 'x', sanitize_text_field( $request['order_ids'] ) ) );
+
+		// output and context, normalised as in Endpoint::get_document_link()
+		$request['output'] = isset( $request['output'] ) && is_string( $request['output'] ) ? sanitize_key( $request['output'] ) : '';
+		if ( '' === $request['output'] ) {
+			$request['output'] = 'pdf';
+		}
+		$output  = $request['output'];
+		$context = '';
+		if ( isset( $request['my-account'] ) ) {
+			$context = 'my-account';
+		} elseif ( isset( $request['shortcode'] ) ) {
+			$context = 'shortcode';
+		}
+
+		// check the user privileges
+		$full_permission = Admin::user_can_manage_document( $document_type );
+
+		// managers may use the generic nonce, others need the nonce bound to this link
+		$bound_action = $endpoint_instance->get_document_nonce_action( $document_type, $order_ids, $output, $context );
+		$valid_nonce  = ! empty( $access_key ) && ! empty( $action ) && (
+			$full_permission
+				? ( wp_verify_nonce( $access_key, $action ) || wp_verify_nonce( $access_key, $bound_action ) )
+				: wp_verify_nonce( $access_key, $bound_action )
+		);
+
+		// Check the nonce for logged in users
+		if ( is_user_logged_in() && 'logged_in' === $access_type && ! $valid_nonce ) {
+			$message = esc_attr__( 'You do not have sufficient permissions to access this page. Reason: invalid nonce', 'woocommerce-pdf-invoices-packing-slips' );
+			wcpdf_safe_redirect_or_die( $redirect_url, $message );
+		}
+
 		// debug enabled by URL
 		if ( isset( $request['debug'] ) && ! ( is_user_logged_in() || isset( $request['my-account'] ) ) ) {
 			$this->maybe_enable_debug();
 		}
 
-		$document_type = sanitize_text_field( $request['document_type'] );
-		$order_ids     = isset( $request['order_ids'] ) ? array_map( 'absint', explode( 'x', sanitize_text_field( $request['order_ids'] ) ) ) : array();
-		$order         = false;
+		$order = false;
 
 		// single order
 		if ( count( $order_ids ) === 1 ) {
@@ -528,9 +552,6 @@ class Main {
 			$allowed = false;
 		}
 
-		// check the user privileges
-		$full_permission = Admin::user_can_manage_document( $document_type );
-
 		// multi-order only allowed with full permissions
 		if ( ! $full_permission && ( count( $order_ids ) > 1 || isset( $request['bulk'] ) ) ) {
 			$allowed = false;
@@ -544,7 +565,15 @@ class Main {
 				}
 
 				if ( ! $full_permission ) {
-					if ( ! isset( $request['my-account'] ) && ! isset( $request['shortcode'] ) ) {
+					$has_my_account = isset( $request['my-account'] );
+					$has_shortcode  = isset( $request['shortcode'] );
+
+					// exactly one context flag, set to 'true'
+					if ( ( $has_my_account && $has_shortcode ) || ( ! $has_my_account && ! $has_shortcode ) ) {
+						$allowed = false;
+						break;
+					}
+					if ( ( $has_my_account && ( ! is_string( $request['my-account'] ) || 'true' !== $request['my-account'] ) ) || ( $has_shortcode && ( ! is_string( $request['shortcode'] ) || 'true' !== $request['shortcode'] ) ) ) {
 						$allowed = false;
 						break;
 					}
@@ -581,6 +610,41 @@ class Main {
 			default:
 				$allowed = false;
 				break;
+		}
+
+		// non-managers: enforce the same policy that decided whether the link was rendered
+		if ( 'logged_in' === $access_type && ! $full_permission && $order && ( isset( $request['my-account'] ) || isset( $request['shortcode'] ) ) ) {
+			$policy_allowed = false;
+
+			$frontend_instance = WPO_WCPDF()->get_instance( 'frontend' );
+			$frontend_instance->disable_storing_document_settings();
+			try {
+				if ( isset( $request['my-account'] ) ) {
+					// replay the My Account actions and check the requested link is there (credit notes are rendered on the parent order)
+					$replay_order = $order;
+					if ( $order instanceof \WC_Order_Refund ) {
+						$parent_order = wc_get_order( $order->get_parent_id() );
+						if ( $parent_order ) {
+							$replay_order = $parent_order;
+						}
+					}
+
+					$actions    = $frontend_instance->my_account_invoice_actions( array(), $replay_order );
+					$action_key = $document_type . ( 'xml' === $output ? '_xml' : '' );
+
+					$policy_allowed = isset( $actions[ $action_key ] );
+				} else {
+					// same check as Frontend::generate_document_shortcode()
+					$policy_document = wcpdf_get_document( $document_type, $order ); // no init
+					$policy_allowed  = $policy_document && $policy_document->is_allowed();
+				}
+			} finally {
+				$frontend_instance->restore_storing_document_settings();
+			}
+
+			if ( ! $policy_allowed ) {
+				$allowed = false;
+			}
 		}
 
 		$allowed = apply_filters( 'wpo_wcpdf_check_privs', $allowed, $order_ids );
