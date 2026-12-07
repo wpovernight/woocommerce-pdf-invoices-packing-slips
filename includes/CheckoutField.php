@@ -1,6 +1,8 @@
 <?php
 namespace WPO\IPS;
 
+use WPO\IPS\CheckoutField\CountryValidatorRegistry;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -446,6 +448,51 @@ if ( ! class_exists( '\WPO\IPS\CheckoutField' ) ) :
 			return ! WPO_WCPDF()
 				->get_instance( 'vat_plugins' )
 				->has_active();
+		}
+
+		/**
+		 * Normalize a checkout field value via the country validator, if any.
+		 *
+		 * @param string $value   Field value.
+		 * @param string $type    Field type. Defaults to the configured type.
+		 * @param string $country Billing country code.
+		 * @return string
+		 */
+		public function normalize_value( string $value, string $type = '', string $country = '' ): string {
+			$type = '' !== $type
+				? $this->normalize_type( $type )
+				: $this->get_type();
+
+			$validator = CountryValidatorRegistry::get( $country );
+
+			return null !== $validator
+				? $validator->normalize( $value, $type )
+				: $value;
+		}
+
+		/**
+		 * Validate a checkout field value via the country validator, if any.
+		 * Empty values always pass, the field is optional.
+		 *
+		 * @param string $value   Field value.
+		 * @param string $type    Field type. Defaults to the configured type.
+		 * @param string $country Billing country code.
+		 * @return bool|\WP_Error
+		 */
+		public function validate_value( string $value, string $type = '', string $country = '' ): bool|\WP_Error {
+			$type = '' !== $type
+				? $this->normalize_type( $type )
+				: $this->get_type();
+
+			if ( '' === trim( $value ) ) {
+				return true;
+			}
+
+			$validator = CountryValidatorRegistry::get( $country );
+
+			return null !== $validator
+				? $validator->validate( $value, $type )
+				: true;
 		}
 
 		/**
