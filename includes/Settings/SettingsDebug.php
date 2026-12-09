@@ -1239,7 +1239,7 @@ class SettingsDebug {
 		<table id="document-link-access-type">
 			<tr>
 				<td class="option"><strong><?php esc_html_e( 'Logged in', 'woocommerce-pdf-invoices-packing-slips' ); ?></strong></td>
-				<td><?php esc_html_e( 'Document can be accessed by logged in users only.', 'woocommerce-pdf-invoices-packing-slips' ); ?></td>
+				<td><?php esc_html_e( 'Only the customer who placed the order, when logged in, and shop managers can open the document. Guest customers cannot use document links.', 'woocommerce-pdf-invoices-packing-slips' ); ?></td>
 			</tr>
 			<tr>
 				<td class="option"><strong><?php esc_html_e( 'Full', 'woocommerce-pdf-invoices-packing-slips' ); ?></strong></td>
