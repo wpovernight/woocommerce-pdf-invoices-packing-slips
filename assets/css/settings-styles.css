@@ -896,12 +896,14 @@ body.woocommerce_page_wpo_wcpdf_options_page {
 
 #wpo-wcpdf-settings table#document-link-access-type td.option {
 	padding-left: 0;
+	white-space: nowrap;
 }
 
 #wpo-wcpdf-settings table#document-link-access-type td {
 	padding-top: 0;
 	padding-bottom: 0.375em;
 	font-size: 0.75em;
+	vertical-align: top;
 }
 
 #wpo-wcpdf-settings .system-status-table,
