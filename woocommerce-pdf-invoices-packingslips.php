@@ -4,7 +4,7 @@
  * Requires Plugins:     woocommerce
  * Plugin URI:           https://wpovernight.com/downloads/woocommerce-pdf-invoices-packing-slips-bundle/
  * Description:          Create, print & email PDF or Electronic Invoices & PDF Packing Slips for WooCommerce orders.
- * Version:              6.0.2-rc.2
+ * Version:              6.0.2-i1766.1
  * Requires PHP:         8.1
  * Author:               WP Overnight
  * Author URI:           https://www.wpovernight.com
@@ -41,7 +41,7 @@ if ( ! class_exists( 'WPO_WCPDF' ) ) :
 
 class WPO_WCPDF {
 
-	public string $version                         = '6.0.2-rc.2';
+	public string $version                         = '6.0.2-i1766.1';
 	public string $version_php                     = '8.1';
 	public string $version_woo                     = '7.6';
 	public string $version_wp                      = '5.9';
@@ -241,6 +241,9 @@ class WPO_WCPDF {
 
 		// Register document routing on every request so rewrite rebuilds retain its rule.
 		$this->get_instance( 'endpoint' );
+
+		// Register the Peppol My Account endpoint on every request so rewrite rebuilds retain its rule.
+		add_action( 'init', 'wpo_ips_edi_register_peppol_rewrite_endpoint' );
 
 		// Compatibility hooks must be registered on every request.
 		$this->get_instance( 'third_party_plugins' );

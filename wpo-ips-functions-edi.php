@@ -1365,6 +1365,23 @@ function wpo_ips_edi_peppol_enabled_for_location( string $location ): bool {
 }
 
 /**
+ * Register the Peppol My Account rewrite endpoint.
+ *
+ * Hooked to 'init' on every request (see WPO_WCPDF::includes()) so that rewrite
+ * rule rebuilds by this or any other plugin retain the peppol endpoint rule.
+ *
+ * @return void
+ */
+function wpo_ips_edi_register_peppol_rewrite_endpoint(): void {
+	if (
+		wpo_ips_edi_peppol_is_available() &&
+		wpo_ips_edi_peppol_enabled_for_location( 'my_account' )
+	) {
+		add_rewrite_endpoint( 'peppol', EP_PAGES );
+	}
+}
+
+/**
  * Get the input mode for customer Peppol identifiers.
  *
  * @return string 'select' or 'full'. Defaults to 'full'.
