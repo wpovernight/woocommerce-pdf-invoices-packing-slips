@@ -242,6 +242,9 @@ class WPO_WCPDF {
 		// Register document routing on every request so rewrite rebuilds retain its rule.
 		$this->get_instance( 'endpoint' );
 
+		// Register the Peppol My Account endpoint on every request so rewrite rebuilds retain its rule.
+		add_action( 'init', 'wpo_ips_edi_register_peppol_rewrite_endpoint' );
+
 		// Compatibility hooks must be registered on every request.
 		$this->get_instance( 'third_party_plugins' );
 
