@@ -111,20 +111,20 @@ There's a setting on the Advanced tab of the settings page that allows you to to
 == Changelog ==
 
 = 6.0.2 (2026-12-16) =
-- Tweak: Clarify what the Full document access type allows (#1765)
-- Tweak: Remove unused resend email link from the order emails box (#1763)
-- Fix: Peppol settings page in My Account returning 404 until permalinks are saved (#1767)
-- Fix: Enforce My Account document visibility when opening document links (#1761)
+- Tweak: Clarify what the Full document access type allows
+- Tweak: Remove unused resend email link from the order emails box
+- Fix: Peppol settings page in My Account returning 404 until permalinks are saved
+- Fix: Enforce My Account document visibility when opening document links
 - Fix: Resolve escaping errors in default PDF templates
-- Fix: Do not treat non-taxable or domestic orders as VAT exempt (#1757)
-- Fix: Plugins page crash when Jetpack passes null plugin metadata (#1756)
-- Fix: Prevent fatal error when saving My Account details with the custom checkout field enabled (#1754)
-- Fix: Use the store's configured tax address for e-invoice fallback rates on lines without tax data (#1746)
-- Fix: Export taxable orders with the standard VAT category in e-invoices (#1748)
-- Fix: Generate complete e-invoice XML for credit notes created from refunds (#1752)
-- Fix: Restore searching orders by invoice number through the REST API (#1750)
-- Fix: Report products with tax status None as zero-rated in e-invoice XML so VAT and grand totals match the order (#1740)
-- Fix: Prevent errors when invoice previews receive invalid data (#1743)
+- Fix: Do not treat non-taxable or domestic orders as VAT exempt
+- Fix: Plugins page crash when Jetpack passes null plugin metadata
+- Fix: Prevent fatal error when saving My Account details with the custom checkout field enabled
+- Fix: Use the store's configured tax address for e-invoice fallback rates on lines without tax data
+- Fix: Export taxable orders with the standard VAT category in e-invoices
+- Fix: Generate complete e-invoice XML for credit notes created from refunds
+- Fix: Restore searching orders by invoice number through the REST API
+- Fix: Report products with tax status None as zero-rated in e-invoice XML so VAT and grand totals match the order
+- Fix: Prevent errors when invoice previews receive invalid data
 - Translations: Updated translation template (POT)
 
 = 6.0.1 (2026-11-25) =
