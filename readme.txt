@@ -5,7 +5,7 @@ Tags: woocommerce, pdf, ubl, invoices, packing slips
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 6.0.2-rc.3
+Stable tag: 6.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,6 +109,23 @@ There's a setting on the Advanced tab of the settings page that allows you to to
 6. Set shop name, address, header logo, etc.
 
 == Changelog ==
+
+= 6.0.2 (2026-12-16) =
+- Tweak: Clarify what the Full document access type allows (#1765)
+- Tweak: Remove unused resend email link from the order emails box (#1763)
+- Fix: Peppol settings page in My Account returning 404 until permalinks are saved (#1767)
+- Fix: Enforce My Account document visibility when opening document links (#1761)
+- Fix: Resolve escaping errors in default PDF templates
+- Fix: Do not treat non-taxable or domestic orders as VAT exempt (#1757)
+- Fix: Plugins page crash when Jetpack passes null plugin metadata (#1756)
+- Fix: Prevent fatal error when saving My Account details with the custom checkout field enabled (#1754)
+- Fix: Use the store's configured tax address for e-invoice fallback rates on lines without tax data (#1746)
+- Fix: Export taxable orders with the standard VAT category in e-invoices (#1748)
+- Fix: Generate complete e-invoice XML for credit notes created from refunds (#1752)
+- Fix: Restore searching orders by invoice number through the REST API (#1750)
+- Fix: Report products with tax status None as zero-rated in e-invoice XML so VAT and grand totals match the order (#1740)
+- Fix: Prevent errors when invoice previews receive invalid data (#1743)
+- Translations: Updated translation template (POT)
 
 = 6.0.1 (2026-11-25) =
 - Tweak: Require WooCommerce 7.0+ instead of 4.0+, the first version line fully supporting PHP 8.1
