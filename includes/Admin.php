@@ -3,6 +3,7 @@
 namespace WPO\IPS;
 
 use Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController;
+use WPO\IPS\Documents\BulkDocument;
 use WPO\IPS\Documents\OrderDocument;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -2509,11 +2510,13 @@ class Admin {
 	/**
 	 * Get cached document for the order list to avoid multiple instances of the same document during the same request.
 	 *
+	 * BulkDocument instances (e.g. credit notes for orders with multiple refunds) are kept too.
+	 *
 	 * @param string $document_type
 	 * @param \WC_Abstract_Order $order
-	 * @return OrderDocument|null
+	 * @return OrderDocument|BulkDocument|null
 	 */
-	private function get_cached_order_document( string $document_type, \WC_Abstract_Order $order ): ?OrderDocument {
+	private function get_cached_order_document( string $document_type, \WC_Abstract_Order $order ): OrderDocument|BulkDocument|null {
 		$order_id = $order->get_id();
 
 		if ( ! isset( $this->order_list_document_cache[ $order_id ] ) ) {
@@ -2525,7 +2528,7 @@ class Admin {
 
 			$document = wcpdf_get_document( $document_type, $order );
 
-			$this->order_list_document_cache[ $order_id ][ $document_type ] = $document instanceof OrderDocument
+			$this->order_list_document_cache[ $order_id ][ $document_type ] = ( $document instanceof OrderDocument || $document instanceof BulkDocument )
 				? $document
 				: null;
 		}
