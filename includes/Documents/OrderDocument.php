@@ -1252,7 +1252,10 @@ abstract class OrderDocument {
 	 */
 	public function due_date(): void {
 		$due_date_timestamp = $this->get_due_date();
-		$due_date           = apply_filters( "wpo_wcpdf_{$this->slug}_formatted_due_date", date_i18n( wcpdf_date_format( $this, 'due_date' ), $due_date_timestamp ), $due_date_timestamp, $this );
+		$due_date_datetime  = new \WC_DateTime( "@{$due_date_timestamp}" );
+		$due_date_datetime->setTimezone( wp_timezone() );
+
+		$due_date = apply_filters( "wpo_wcpdf_{$this->slug}_formatted_due_date", $due_date_datetime->date_i18n( wcpdf_date_format( $this, 'due_date' ) ), $due_date_timestamp, $this );
 		echo esc_html( $due_date );
 	}
 
