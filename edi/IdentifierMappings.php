@@ -62,6 +62,10 @@ class IdentifierMappings {
 							'strip_prefixes' => array( 'BE' ),
 							'keep_pattern'   => '/\d+/',
 							'length'         => 10,
+							'validation'     => array(
+								'pattern' => '/^(?:\d{10}|\d{4}\.\d{3}\.\d{3})$/',
+								'length'  => 10,
+							),
 						),
 					),
 				),
@@ -182,8 +186,11 @@ class IdentifierMappings {
 					),
 					'registration_number' => array(
 						array(
-							'icd'   => '0212',
-							'label' => __( 'Organization Identifier', 'woocommerce-pdf-invoices-packing-slips' ),
+							'icd'        => '0212',
+							'label'      => __( 'Organization Identifier', 'woocommerce-pdf-invoices-packing-slips' ),
+							'validation' => array(
+								'pattern' => '/^\d{7}-?\d$/',
+							),
 						),
 					),
 				),
@@ -386,6 +393,10 @@ class IdentifierMappings {
 							'strip_prefixes' => array( 'NL' ),
 							'keep_pattern'   => '/\d+/',
 							'length'         => 8,
+							'validation'     => array(
+								'pattern' => '/^\d{8}$/',
+								'length'  => 8,
+							),
 						),
 					),
 				),
@@ -408,6 +419,10 @@ class IdentifierMappings {
 							'strip_prefixes' => array( 'NO' ),
 							'keep_pattern'   => '/\d+/',
 							'length'         => 9,
+							'validation'     => array(
+								'pattern' => '/^\d{9}$/',
+								'length'  => 9,
+							),
 						),
 					),
 				),
@@ -472,6 +487,10 @@ class IdentifierMappings {
 							'strip_prefixes' => array( 'SE' ),
 							'keep_pattern'   => '/\d+/',
 							'length'         => 10,
+							'validation'     => array(
+								'pattern' => '/^\d{6}-?\d{4}$/',
+								'length'  => 10,
+							),
 						),
 					),
 				),

@@ -13,6 +13,7 @@ class Frontend {
 
 	private bool $checkout_field_rest_cleanup = false;
 	private array $checkout_fields_rendered   = array();
+	private ?\WP_REST_Request $checkout_field_rest_request = null;
 
 	/**
 	 * Get the singleton instance of this class.
@@ -53,6 +54,9 @@ class Frontend {
 
 			add_filter( 'rest_request_before_callbacks', array( $this, 'checkout_field_enable_rest_cleanup' ), 10, 3 );
 			add_filter( 'rest_request_after_callbacks', array( $this, 'checkout_field_disable_rest_cleanup' ) );
+
+			// Stash the checkout request for the block validate_callback's country lookup.
+			add_filter( 'rest_pre_dispatch', array( $this, 'checkout_field_store_rest_request' ), 10, 3 );
 		}
 
 		if ( wpo_ips_is_checkout_request() && \WPO_WCPDF()->get_instance( 'checkout_field' )->is_enabled() ) {
@@ -466,9 +470,11 @@ class Frontend {
 				'validate_callback' => function ( $val ) use ( $type ) {
 					$val = (string) $val;
 
-					// If not treated as VAT, keep the existing flexible hook.
+					// If not treated as VAT, keep the existing flexible hook, seeded with the country validator result.
 					if ( ! \WPO_WCPDF()->get_instance( 'checkout_field' )->is_vat_number( $type ) ) {
-						$result = apply_filters( 'wpo_ips_checkout_field_validate', true, $val );
+						$checkout_field = \WPO_WCPDF()->get_instance( 'checkout_field' );
+						$default        = $checkout_field->validate_value( $val, $type, $this->checkout_field_get_block_billing_country() );
+						$result         = apply_filters( 'wpo_ips_checkout_field_validate', $default, $val );
 						return ( $result instanceof \WP_Error ) ? $result : true;
 					}
 
@@ -572,6 +578,8 @@ class Frontend {
 			return;
 		}
 
+		$val = $checkout_field->normalize_value( $val, $type, $country );
+
 		if ( $wc_object instanceof \WC_Order ) {
 			$checkout_field->save_order_value( $wc_object, $val, $type );
 			$customer_id = $wc_object->get_customer_id();
@@ -647,6 +655,49 @@ class Frontend {
 		$this->checkout_field_rest_cleanup = false;
 
 		return $response;
+	}
+
+	/**
+	 * Stash the Store API checkout request so the block field callbacks can
+	 * read the billing country from it.
+	 *
+	 * @param mixed            $result  Pre-dispatch result.
+	 * @param \WP_REST_Server  $server  REST server.
+	 * @param \WP_REST_Request $request Current request.
+	 * @return mixed
+	 */
+	public function checkout_field_store_rest_request( mixed $result, $server, $request ): mixed {
+		if ( $request instanceof \WP_REST_Request && (bool) preg_match( '#^/wc/store(?:/v[0-9]+)?/checkout(?:/|$)#', $request->get_route() ) ) {
+			$this->checkout_field_rest_request = $request;
+		} else {
+			// Clear the stash on non-checkout routes.
+			$this->checkout_field_rest_request = null;
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Get the billing country of the stashed checkout request, falling back
+	 * to the session customer when the request has none.
+	 *
+	 * @return string Country code.
+	 */
+	private function checkout_field_get_block_billing_country(): string {
+		$request = $this->checkout_field_rest_request;
+
+		if ( $request instanceof \WP_REST_Request ) {
+			$billing = $request->get_param( 'billing_address' );
+
+			if ( is_array( $billing ) && array_key_exists( 'country', $billing ) ) {
+				// An explicit country (even empty) wins; don't fall back to stale session data.
+				return is_string( $billing['country'] ) ? (string) $billing['country'] : '';
+			}
+		}
+
+		return \WC()->customer instanceof \WC_Customer
+			? (string) \WC()->customer->get_billing_country()
+			: '';
 	}
 
 	/**
@@ -816,7 +867,8 @@ class Frontend {
 		}
 
 		$checkout_field = \WPO_WCPDF()->get_instance( 'checkout_field' );
-		$type           = $checkout_field->get_checkout_type( (string) ( $data['billing_country'] ?? '' ) );
+		$country        = (string) ( $data['billing_country'] ?? '' );
+		$type           = $checkout_field->get_checkout_type( $country );
 		if ( ! $checkout_field->is_enabled( $type ) ) {
 			return;
 		}
@@ -840,8 +892,9 @@ class Frontend {
 			return;
 		}
 
-		// Non-VAT mode: keep existing flexibility.
-		$result = apply_filters( 'wpo_ips_checkout_field_validate', true, $val );
+		// Non-VAT mode: keep existing flexibility, seeded with the country validator result.
+		$default = $checkout_field->validate_value( $val, $type, $country );
+		$result  = apply_filters( 'wpo_ips_checkout_field_validate', $default, $val );
 
 		if ( $result instanceof \WP_Error ) {
 			$errors->add( $result->get_error_code(), $result->get_error_message(), array( 'id' => $key ) );
@@ -886,6 +939,7 @@ class Frontend {
 		$raw = isset( $data[ $key ] ) ? (string) $data[ $key ] : '';
 		$val = sanitize_text_field( $raw );
 		$val = (string) apply_filters( 'wpo_ips_checkout_field_sanitize', $val );
+		$val = $checkout_field->normalize_value( $val, $type, $country );
 
 		$checkout_field->save_order_value( $order, $val, $type );
 
@@ -970,8 +1024,10 @@ class Frontend {
 			return $errors;
 		}
 
-		// Non-VAT mode: keep your flexible validation hook.
-		$result = apply_filters( 'wpo_ips_checkout_field_validate', true, $val );
+		// Non-VAT mode: keep the flexible validation hook, seeded with the country validator result.
+		$country = (string) get_user_meta( $user->ID, 'billing_country', true );
+		$default = $checkout_field->validate_value( $val, $type, $country );
+		$result  = apply_filters( 'wpo_ips_checkout_field_validate', $default, $val );
 		if ( $result instanceof \WP_Error ) {
 			$errors->add( $result->get_error_code(), $result->get_error_message() );
 		}
@@ -1001,6 +1057,7 @@ class Frontend {
 
 		$val = (string) sanitize_text_field( wp_unslash( $_POST[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$val = (string) apply_filters( 'wpo_ips_checkout_field_sanitize', $val );
+		$val = $checkout_field->normalize_value( $val, $type, (string) get_user_meta( $user_id, 'billing_country', true ) );
 
 		$checkout_field->save_user_value( $user_id, $val, $type );
 	}
