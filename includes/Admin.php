@@ -548,6 +548,32 @@ class Admin {
 	}
 
 	/**
+	 * Get the order email IDs available for manual sending.
+	 *
+	 * @param \WC_Abstract_Order $order The order.
+	 * @return array
+	 */
+	private function get_available_order_emails( \WC_Abstract_Order $order ): array {
+		$order_emails        = array( 'new_order', 'cancelled_order', 'customer_processing_order', 'customer_completed_order', 'customer_invoice' );
+		$had_theorder        = array_key_exists( 'theorder', $GLOBALS );
+		$previous_theorder   = $had_theorder ? $GLOBALS['theorder'] : null;
+		$GLOBALS['theorder'] = $order;
+
+		try {
+			$available_emails = apply_filters_deprecated( 'woocommerce_resend_order_emails_available', array( $order_emails ), '3.5.7', 'wpo_wcpdf_resend_order_emails_available' );
+			$available_emails = apply_filters( 'wpo_wcpdf_resend_order_emails_available', $available_emails, $order->get_id() );
+		} finally {
+			if ( $had_theorder ) {
+				$GLOBALS['theorder'] = $previous_theorder;
+			} else {
+				unset( $GLOBALS['theorder'] );
+			}
+		}
+
+		return is_array( $available_emails ) ? $available_emails : array();
+	}
+
+	/**
 	 * Resend order emails
 	 * 
 	 * @param \WC_Abstract_Order|\WP_Post $post_or_order_object
@@ -562,9 +588,7 @@ class Admin {
 					<option value=""><?php esc_html_e( 'Choose an email to send&hellip;', 'woocommerce-pdf-invoices-packing-slips' ); ?></option>
 					<?php
 					$mailer           = WC()->mailer();
-					$order_emails     = array( 'new_order', 'cancelled_order', 'customer_processing_order', 'customer_completed_order', 'customer_invoice' );
-					$available_emails = apply_filters_deprecated( 'woocommerce_resend_order_emails_available', array( $order_emails ), '3.5.7', 'wpo_wcpdf_resend_order_emails_available' );
-					$available_emails = apply_filters( 'wpo_wcpdf_resend_order_emails_available', $available_emails, $order->get_id() );
+					$available_emails = $this->get_available_order_emails( $order );
 					$mails            = $mailer->get_emails();
 
 					if ( ! empty( $mails ) && ! empty( $available_emails ) ) { ?>
@@ -1637,9 +1661,11 @@ class Admin {
 				// Load mailer.
 				$mailer = WC()->mailer();
 				$mails  = $mailer->get_emails();
+
+				$available_emails = $this->get_available_order_emails( $order );
 				if ( ! empty( $mails ) ) {
 					foreach ( $mails as $mail ) {
-						if ( $mail->id == $email_to_send ) {
+						if ( $mail->id == $email_to_send && in_array( $mail->id, $available_emails, true ) && 'no' !== $mail->enabled ) {
 							add_filter( 'woocommerce_new_order_email_allows_resend', '__return_true' );
 							$mail->trigger( $order->get_id(), $order );
 							remove_filter( 'woocommerce_new_order_email_allows_resend', '__return_true' );
