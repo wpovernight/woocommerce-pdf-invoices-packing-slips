@@ -220,8 +220,10 @@ class NumberStoreListTable extends \WP_List_Table {
 		if ( ! empty( $results ) ) {
 
 			// we have a search request, return results by search term
-			if ( isset( $request['s'] ) ) {
-				$results = $debug_settings_instance->search_number_in_table_data( $table_name, esc_attr( $request['s'] ) );
+			if ( isset( $request['s'] ) && '' !== $request['s'] ) {
+				// Numbers are integers: a non-numeric search finds nothing instead of reaching the int-typed search.
+				$search  = is_scalar( $request['s'] ) ? absint( $request['s'] ) : 0;
+				$results = ( $search > 0 ) ? $debug_settings_instance->search_number_in_table_data( $table_name, $search ) : array();
 			}
 
 			// include document types
