@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.0.3-rc.1\n"
+"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-pdf-invoices-packing-slips\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T17:13:18+00:00\n"
+"POT-Creation-Date: 2026-12-21T12:39:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-pdf-invoices-packing-slips\n"
@@ -144,7 +144,7 @@ msgid "For more information on each Endpoint Address Scheme (EAS), refer to the 
 msgstr ""
 
 #: edi/Peppol.php:170
-#: includes/Admin.php:1448
+#: includes/Admin.php:1472
 msgid "Save changes"
 msgstr ""
 
@@ -188,7 +188,7 @@ msgid "Override (edit manually)"
 msgstr ""
 
 #: edi/Peppol.php:1084
-#: includes/Admin.php:2432
+#: includes/Admin.php:2458
 msgid "The identifier must be in \"scheme:value\" format (for example 0088:123456789)."
 msgstr ""
 
@@ -2237,400 +2237,400 @@ msgid "PDF document data"
 msgstr ""
 
 #: includes/Admin.php:541
-#: includes/Settings.php:251
+#: includes/Settings.php:250
 #: includes/Settings/SettingsDebug.php:843
 msgid "E-Documents"
 msgstr ""
 
-#: includes/Admin.php:562
+#: includes/Admin.php:588
 msgid "Choose an email to send&hellip;"
 msgstr ""
 
-#: includes/Admin.php:583
+#: includes/Admin.php:607
 msgid "Save order & send email"
 msgstr ""
 
-#: includes/Admin.php:658
+#: includes/Admin.php:682
 msgid "Mark printed"
 msgstr ""
 
-#: includes/Admin.php:660
+#: includes/Admin.php:684
 msgid "Unmark"
 msgstr ""
 
-#: includes/Admin.php:745
+#: includes/Admin.php:769
 msgid "E-Documents require that the PDF version of the same document type is generated first."
 msgstr ""
 
 #. translators: settings link
-#: includes/Admin.php:755
+#: includes/Admin.php:779
 #, php-format
 msgid "Tax Classification for E-Documents is not set. Please configure it in %s."
 msgstr ""
 
-#: includes/Admin.php:756
+#: includes/Admin.php:780
 msgid "the settings"
 msgstr ""
 
-#: includes/Admin.php:771
+#: includes/Admin.php:795
 msgid "Actions"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:797
+#: includes/Admin.php:821
 #, php-format
 msgid "%s sent to Network"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:817
+#: includes/Admin.php:841
 #, php-format
 msgid "%s dispatch already scheduled"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:832
+#: includes/Admin.php:856
 #, php-format
 msgid "Send %s to Network"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:850
+#: includes/Admin.php:874
 #, php-format
 msgid "Resend %s to Network"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:863
+#: includes/Admin.php:887
 #, php-format
 msgid "Update %s"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:894
+#: includes/Admin.php:918
 #, php-format
 msgid "Download %s"
 msgstr ""
 
-#: includes/Admin.php:918
-#: includes/Admin.php:1918
+#: includes/Admin.php:942
+#: includes/Admin.php:1944
 msgid "Invalid security token."
 msgstr ""
 
-#: includes/Admin.php:927
+#: includes/Admin.php:951
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: includes/Admin.php:940
+#: includes/Admin.php:964
 msgid "Invalid order ID or values."
 msgstr ""
 
-#: includes/Admin.php:951
+#: includes/Admin.php:975
 msgid "Order not found."
 msgstr ""
 
-#: includes/Admin.php:961
+#: includes/Admin.php:985
 msgid "You do not have permission to edit this order."
 msgstr ""
 
-#: includes/Admin.php:974
+#: includes/Admin.php:998
 msgid "Peppol identifiers saved successfully."
 msgstr ""
 
-#: includes/Admin.php:998
+#: includes/Admin.php:1022
 msgid "Invoice number:"
 msgstr ""
 
-#: includes/Admin.php:1001
+#: includes/Admin.php:1025
 msgid "Invoice date:"
 msgstr ""
 
-#: includes/Admin.php:1004
+#: includes/Admin.php:1028
 msgid "Invoice display date:"
 msgstr ""
 
-#: includes/Admin.php:1007
+#: includes/Admin.php:1031
 msgid "Invoice created via:"
 msgstr ""
 
-#: includes/Admin.php:1010
+#: includes/Admin.php:1034
 msgid "Notes (displayed in the invoice):"
 msgstr ""
 
-#: includes/Admin.php:1251
+#: includes/Admin.php:1275
 msgid "View more details"
 msgstr ""
 
-#: includes/Admin.php:1252
+#: includes/Admin.php:1276
 msgid "Hide details"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:1263
+#: includes/Admin.php:1287
 #, php-format
 msgid "Set %s number & date"
 msgstr ""
 
-#: includes/Admin.php:1272
+#: includes/Admin.php:1296
 msgid "You do not have sufficient permissions to edit this document."
 msgstr ""
 
-#: includes/Admin.php:1285
+#: includes/Admin.php:1309
 msgid "Number prefix"
 msgstr ""
 
-#: includes/Admin.php:1289
+#: includes/Admin.php:1313
 #: includes/Documents/Invoice.php:466
 msgid "If set, this value will be used as number prefix."
 msgstr ""
 
 #. translators: 1. document slug, 2-3 placeholders
-#: includes/Admin.php:1292
-#: includes/Admin.php:1312
+#: includes/Admin.php:1316
+#: includes/Admin.php:1336
 #: includes/Documents/Invoice.php:468
 #: includes/Documents/Invoice.php:477
 #, php-format
 msgid "You can use the %1$s year and/or month with the %2$s or %3$s placeholders respectively."
 msgstr ""
 
-#: includes/Admin.php:1305
+#: includes/Admin.php:1329
 msgid "Number suffix"
 msgstr ""
 
-#: includes/Admin.php:1309
+#: includes/Admin.php:1333
 #: includes/Documents/Invoice.php:475
 msgid "If set, this value will be used as number suffix."
 msgstr ""
 
-#: includes/Admin.php:1325
+#: includes/Admin.php:1349
 msgid "Number padding"
 msgstr ""
 
 #. translators: 1. example number, 2. document type, 3. example number without padding, 4. example number with padding
-#: includes/Admin.php:1329
+#: includes/Admin.php:1353
 #: includes/Documents/Invoice.php:488
 #, php-format
 msgid "Enter the number of digits you want to use as padding. For instance, enter %1$s to display the %2$s number %3$s as %4$s, filling it with zeros until the number set as padding is reached."
 msgstr ""
 
 #. translators: %1$s: open anchor tag, %2$s: close anchor tag
-#: includes/Admin.php:1345
+#: includes/Admin.php:1369
 #: includes/Documents/Invoice.php:498
 #, php-format
 msgid "For more information about setting up the number format and see the available placeholders for the prefix and suffix, check this article: %1$sNumber format explained%2$s"
 msgstr ""
 
 #. translators: %s document title
-#: includes/Admin.php:1359
+#: includes/Admin.php:1383
 #, php-format
 msgid "%s number"
 msgstr ""
 
-#: includes/Admin.php:1367
+#: includes/Admin.php:1391
 msgid "Formatted number"
 msgstr ""
 
 #. translators: %1$s: open anchor tag, %2$s: close anchor tag
-#: includes/Admin.php:1374
+#: includes/Admin.php:1398
 #, php-format
 msgid "Manually changing the document's plain number also requires updating the next document number in the %1$sdocument settings%2$s."
 msgstr ""
 
-#: includes/Admin.php:1378
+#: includes/Admin.php:1402
 msgid "Please note that changing the document number may create gaps in the numbering sequence."
 msgstr ""
 
 #. translators: %s document title
-#: includes/Admin.php:1391
+#: includes/Admin.php:1415
 #, php-format
 msgid "%s date"
 msgstr ""
 
-#: includes/Admin.php:1399
+#: includes/Admin.php:1423
 msgid "Hour"
 msgstr ""
 
-#: includes/Admin.php:1400
+#: includes/Admin.php:1424
 msgid "h"
 msgstr ""
 
-#: includes/Admin.php:1403
+#: includes/Admin.php:1427
 msgid "Minute"
 msgstr ""
 
-#: includes/Admin.php:1404
+#: includes/Admin.php:1428
 msgid "m"
 msgstr ""
 
-#: includes/Admin.php:1430
+#: includes/Admin.php:1454
 msgid "Notes"
 msgstr ""
 
-#: includes/Admin.php:1435
+#: includes/Admin.php:1459
 msgid "Displayed in the document!"
 msgstr ""
 
-#: includes/Admin.php:1449
-#: includes/Admin.php:2436
+#: includes/Admin.php:1473
+#: includes/Admin.php:2462
 msgid "Cancel"
 msgstr ""
 
 #. translators: %s: email title
-#: includes/Admin.php:1647
+#: includes/Admin.php:1673
 #, php-format
 msgid "%s email notification manually sent."
 msgstr ""
 
-#: includes/Admin.php:1713
+#: includes/Admin.php:1739
 msgid "Nonce expired!"
 msgstr ""
 
-#: includes/Admin.php:1721
+#: includes/Admin.php:1747
 msgid "Bad action!"
 msgstr ""
 
-#: includes/Admin.php:1727
+#: includes/Admin.php:1753
 msgid "Incomplete request!"
 msgstr ""
 
-#: includes/Admin.php:1733
+#: includes/Admin.php:1759
 msgid "No permissions!"
 msgstr ""
 
-#: includes/Admin.php:1746
+#: includes/Admin.php:1772
 msgid "Invalid form data!"
 msgstr ""
 
-#: includes/Admin.php:1764
+#: includes/Admin.php:1790
 msgid "Document data saved!"
 msgstr ""
 
-#: includes/Admin.php:1765
+#: includes/Admin.php:1791
 msgid "An error occurred while saving the document data!"
 msgstr ""
 
-#: includes/Admin.php:1768
+#: includes/Admin.php:1794
 msgid "Document regenerated!"
 msgstr ""
 
-#: includes/Admin.php:1769
+#: includes/Admin.php:1795
 msgid "An error occurred while regenerating the document!"
 msgstr ""
 
-#: includes/Admin.php:1772
+#: includes/Admin.php:1798
 msgid "Document deleted!"
 msgstr ""
 
-#: includes/Admin.php:1773
+#: includes/Admin.php:1799
 msgid "An error occurred while deleting the document!"
 msgstr ""
 
-#: includes/Admin.php:1839
+#: includes/Admin.php:1865
 msgid "Document does not exist."
 msgstr ""
 
-#: includes/Admin.php:1853
+#: includes/Admin.php:1879
 msgid "Document is empty."
 msgstr ""
 
-#: includes/Admin.php:1897
+#: includes/Admin.php:1923
 msgid "DEBUG output enabled"
 msgstr ""
 
-#: includes/Admin.php:1930
+#: includes/Admin.php:1956
 msgid "You do not have sufficient permissions to perform this action."
 msgstr ""
 
-#: includes/Admin.php:1934
+#: includes/Admin.php:1960
 msgid "Invalid order ID."
 msgstr ""
 
-#: includes/Admin.php:1940
+#: includes/Admin.php:1966
 msgid "Invalid order."
 msgstr ""
 
-#: includes/Admin.php:1944
+#: includes/Admin.php:1970
 msgid "Invalid document type."
 msgstr ""
 
-#: includes/Admin.php:1950
+#: includes/Admin.php:1976
 msgid "Invalid document."
 msgstr ""
 
-#: includes/Admin.php:2183
+#: includes/Admin.php:2209
 msgid "Invoice numbers"
 msgstr ""
 
-#: includes/Admin.php:2277
+#: includes/Admin.php:2303
 msgid "RFND"
 msgstr ""
 
-#: includes/Admin.php:2277
+#: includes/Admin.php:2303
 msgid "ORD"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:2285
+#: includes/Admin.php:2311
 #, php-format
 msgid "XML %s"
 msgstr ""
 
-#: includes/Admin.php:2316
+#: includes/Admin.php:2342
 msgid "Identifier"
 msgstr ""
 
-#: includes/Admin.php:2318
+#: includes/Admin.php:2344
 #: includes/Assets.php:89
 msgid "Show"
 msgstr ""
 
-#: includes/Admin.php:2337
-#: includes/Admin.php:2370
-#: includes/Admin.php:2416
+#: includes/Admin.php:2363
+#: includes/Admin.php:2396
+#: includes/Admin.php:2442
 #: includes/Assets.php:343
 #: includes/Settings/SettingsEDI.php:895
 msgid "Missing"
 msgstr ""
 
-#: includes/Admin.php:2338
-#: includes/Admin.php:2371
-#: includes/Admin.php:2417
+#: includes/Admin.php:2364
+#: includes/Admin.php:2397
+#: includes/Admin.php:2443
 #: includes/Assets.php:344
 #: includes/Settings/SettingsEDI.php:896
 msgid "Optional"
 msgstr ""
 
-#: includes/Admin.php:2384
+#: includes/Admin.php:2410
 #: includes/Settings/SettingsEDI.php:904
 msgid "VAT number is missing the country prefix"
 msgstr ""
 
-#: includes/Admin.php:2399
+#: includes/Admin.php:2425
 msgid "Peppol"
 msgstr ""
 
-#: includes/Admin.php:2401
+#: includes/Admin.php:2427
 msgid "Edit"
 msgstr ""
 
-#: includes/Admin.php:2435
+#: includes/Admin.php:2461
 #: includes/Settings/SettingsCallbacks.php:919
 msgid "Save"
 msgstr ""
 
 #. translators: %s document title
-#: includes/Admin.php:2478
+#: includes/Admin.php:2504
 #, php-format
 msgid "Editing of %s number and date is currently disabled."
 msgstr ""
 
 #. translators: %1$s: open anchor tag, %2$s: close anchor tag, %3$s: setting name
-#: includes/Admin.php:2483
+#: includes/Admin.php:2509
 #, php-format
 msgid "If you need to enable this feature, you can do so in the %1$sAdvanced Settings%2$s section under %3$s."
 msgstr ""
 
-#: includes/Admin.php:2486
+#: includes/Admin.php:2512
 #: includes/Settings/SettingsDebug.php:1008
 msgid "Enable document data editing"
 msgstr ""
@@ -2672,7 +2672,7 @@ msgid "Preview"
 msgstr ""
 
 #: includes/Assets.php:123
-#: includes/Settings.php:170
+#: includes/Settings.php:169
 #: includes/Settings/SettingsDebug.php:1641
 #: includes/Settings/SettingsEDI.php:34
 msgid "Settings"
@@ -2722,7 +2722,7 @@ msgid "Please select a document type"
 msgstr ""
 
 #: includes/Assets.php:307
-#: includes/Settings.php:1915
+#: includes/Settings.php:1907
 #: includes/Settings/SettingsDebug.php:349
 #: includes/Settings/SettingsDebug.php:655
 #: includes/Settings/SettingsDebug.php:665
@@ -2788,7 +2788,7 @@ msgid "No customer identifiers found."
 msgstr ""
 
 #: includes/CheckoutField.php:59
-#: includes/Settings.php:871
+#: includes/Settings.php:870
 msgid "Custom"
 msgstr ""
 
@@ -3158,7 +3158,7 @@ msgstr ""
 
 #: includes/Documents/Invoice.php:741
 #: includes/Documents/PackingSlip.php:273
-#: includes/Settings.php:243
+#: includes/Settings.php:242
 #: includes/Settings/SettingsDebug.php:841
 msgid "General"
 msgstr ""
@@ -3173,7 +3173,7 @@ msgid "Admin"
 msgstr ""
 
 #: includes/Documents/Invoice.php:776
-#: includes/Settings.php:258
+#: includes/Settings.php:257
 #: includes/Settings/SettingsCallbacks.php:818
 msgid "Advanced"
 msgstr ""
@@ -3289,7 +3289,7 @@ msgid "Total ex. VAT"
 msgstr ""
 
 #: includes/Documents/OrderDocumentMethods.php:1463
-#: includes/Settings.php:567
+#: includes/Settings.php:566
 msgid "Total"
 msgstr ""
 
@@ -3382,8 +3382,8 @@ msgstr ""
 #: includes/Main.php:519
 #: includes/Main.php:653
 #: includes/Main.php:668
-#: includes/Settings.php:306
-#: includes/Settings.php:508
+#: includes/Settings.php:305
+#: includes/Settings.php:507
 #: includes/SetupWizard.php:344
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
@@ -3703,102 +3703,102 @@ msgstr ""
 msgid "%1$s: Your shop address is incomplete. Please fill in the missing fields in the %2$sGeneral settings%3$s."
 msgstr ""
 
+#: includes/Settings.php:153
 #: includes/Settings.php:154
-#: includes/Settings.php:155
 msgid "PDF Invoices"
 msgstr ""
 
-#: includes/Settings.php:187
+#: includes/Settings.php:186
 msgid "Documentation"
 msgstr ""
 
-#: includes/Settings.php:188
+#: includes/Settings.php:187
 msgid "Support Forum"
 msgstr ""
 
-#: includes/Settings.php:247
+#: includes/Settings.php:246
 msgid "Documents"
 msgstr ""
 
-#: includes/Settings.php:263
+#: includes/Settings.php:262
 msgid "Upgrade"
 msgstr ""
 
-#: includes/Settings.php:346
+#: includes/Settings.php:345
 #: includes/Settings/SettingsEDI.php:808
 msgid "Order not found!"
 msgstr ""
 
-#: includes/Settings.php:349
+#: includes/Settings.php:348
 msgid "Object found is not an order!"
 msgstr ""
 
-#: includes/Settings.php:355
+#: includes/Settings.php:354
 msgid "Invalid preview data."
 msgstr ""
 
 #. translators: 1. order ID, 2. documentation page link, 3. documentation page link closing tag
-#: includes/Settings.php:467
+#: includes/Settings.php:466
 #, php-format
 msgid "The PDF preview for order #%1$d is not available. This can happen if some settings prevent the document from being generated. Please review your configuration or check the %2$sdocumentation%3$s for more details."
 msgstr ""
 
-#: includes/Settings.php:476
+#: includes/Settings.php:475
 msgid "No WooCommerce orders found! Please consider adding your first order to see this preview."
 msgstr ""
 
 #. translators: error message
-#: includes/Settings.php:486
+#: includes/Settings.php:485
 #, php-format
 msgid "Error trying to generate document: %s"
 msgstr ""
 
-#: includes/Settings.php:566
+#: includes/Settings.php:565
 #: includes/Tables/NumberStoreListTable.php:149
 msgid "Date"
 msgstr ""
 
-#: includes/Settings.php:574
+#: includes/Settings.php:573
 msgid "No order(s) found!"
 msgstr ""
 
-#: includes/Settings.php:577
+#: includes/Settings.php:576
 msgid "An error occurred when trying to process your request!"
 msgstr ""
 
 #. translators: error message
-#: includes/Settings.php:584
+#: includes/Settings.php:583
 #, php-format
 msgid "Error trying to get orders: %s"
 msgstr ""
 
-#: includes/Settings.php:868
+#: includes/Settings.php:867
 msgid "Extension"
 msgstr ""
 
-#: includes/Settings.php:978
+#: includes/Settings.php:977
 msgid "The selected PDF template could not be verified. The previous selection has been retained."
 msgstr ""
 
 #. translators: total scheduled actions
-#: includes/Settings.php:1498
+#: includes/Settings.php:1490
 #, php-format
 msgid "Only 1 scheduled action should exist for the yearly reset of the numbering system, but %s were found"
 msgstr ""
 
-#: includes/Settings.php:1741
+#: includes/Settings.php:1733
 msgid "Additional settings"
 msgstr ""
 
-#: includes/Settings.php:1923
+#: includes/Settings.php:1915
 msgid "Address field is required."
 msgstr ""
 
-#: includes/Settings.php:1939
+#: includes/Settings.php:1931
 msgid "Invalid address field."
 msgstr ""
 
-#: includes/Settings.php:1948
+#: includes/Settings.php:1940
 msgid "The field is empty."
 msgstr ""
 

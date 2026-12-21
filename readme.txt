@@ -5,7 +5,7 @@ Tags: woocommerce, pdf, ubl, invoices, packing slips
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 6.0.3-rc.1
+Stable tag: 6.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,6 +109,15 @@ There's a setting on the Advanced tab of the settings page that allows you to to
 6. Set shop name, address, header logo, etc.
 
 == Changelog ==
+
+= 6.0.3 (2026-12-21) =
+- Fix: Keep custom templates in the template list after a deploy or restore
+- Fix: Only send order emails offered in the order email list
+- Fix: Tighten remote resource loading in PDF generation
+- Fix: Incorrect due date formatting in PDF documents
+- Fix: Credit Note button missing in the orders list for orders with several refunds
+- Translations: Updated translation template (POT)
+- Tested: Compatibility confirmed with WooCommerce 11.4
 
 = 6.0.2 (2026-12-16) =
 - Tweak: Clarify what the Full document access type allows
