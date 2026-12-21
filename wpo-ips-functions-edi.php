@@ -1032,14 +1032,24 @@ function wpo_ips_edi_get_identifier_mappings( string $country = '', string $type
 }
 
 /**
- * Format a company registration number for EDI output.
+ * Normalize a registration number using the country mapping rules, without
+ * the EDI output filter. Shared by EDI formatting and checkout normalization.
  *
- * By default, it trims the value and removes whitespace only, because some
- * countries use alphanumeric company registration numbers. When the country's
- * registration_number identifier mapping defines normalization rules
- * (strip_prefixes, keep_pattern, length), those are applied as well. Example:
- * Belgian enterprise numbers (ICD 0208) must be 10 digits without the "BE"
- * prefix (PEPPOL-COMMON-R043).
+ * @param string $registration_number Registration number to normalize.
+ * @param string $country             Country code in ISO 3166-1 alpha-2 format.
+ * @return string
+ */
+function wpo_ips_edi_normalize_registration_number( string $registration_number, string $country = '' ): string {
+	$registration_number = trim( wp_strip_all_tags( $registration_number ) );
+	$registration_number = preg_replace( '/\s+/', '', $registration_number ) ?? '';
+	$country             = strtoupper( trim( $country ) );
+
+	return wpo_ips_edi_apply_registration_number_mapping_rules( $registration_number, $country );
+}
+
+/**
+ * Format a company registration number for EDI output: mapping normalization,
+ * then the 'wpo_ips_edi_format_registration_number' filter.
  *
  * @param string $registration_number Registration number to format.
  * @param string $country             Country code in ISO 3166-1 alpha-2 format.
@@ -1047,11 +1057,8 @@ function wpo_ips_edi_get_identifier_mappings( string $country = '', string $type
  */
 function wpo_ips_edi_format_registration_number( string $registration_number, string $country = '' ): string {
 	$raw_registration_number = $registration_number;
-	$registration_number     = trim( wp_strip_all_tags( $registration_number ) );
-	$registration_number     = preg_replace( '/\s+/', '', $registration_number ) ?? '';
+	$registration_number     = wpo_ips_edi_normalize_registration_number( $registration_number, $country );
 	$country                 = strtoupper( trim( $country ) );
-
-	$registration_number = wpo_ips_edi_apply_registration_number_mapping_rules( $registration_number, $country );
 
 	return (string) apply_filters(
 		'wpo_ips_edi_format_registration_number',
