@@ -31,7 +31,6 @@ class Settings {
 	public array $edi_settings                 = array();
 
 	private array $installed_templates         = array();
-	private array $installed_templates_cache   = array();
 	private array $template_list_cache         = array();
 	private bool $template_fallback_logged     = false;
 	private ?string $template_validation_error = null;
@@ -1049,7 +1048,7 @@ class Settings {
 
 		$this->installed_templates = $installed_templates;
 
-		if ( ! empty( $this->template_list_cache ) && array_diff_assoc( $this->template_list_cache, $this->installed_templates ) ) {
+		if ( $this->template_list_cache != $this->installed_templates ) {
 			$this->set_template_list_cache( $this->installed_templates );
 		}
 
@@ -1065,22 +1064,21 @@ class Settings {
 		$template_list        = get_option( 'wpo_wcpdf_installed_template_paths', array() );
 		$file_system_instance = WPO_WCPDF()->get_instance( 'file_system' );
 
+		$this->template_list_cache = is_array( $template_list ) ? $template_list : array();
+
 		if ( is_array( $template_list ) && ! empty( $template_list ) ) {
 			$checked_list = array();
-			$outdated     = false;
 
 			// cache could be outdated, so we check whether the folders exist
 			foreach ( $template_list as $path => $template_id ) {
 				$normalized_path = $this->normalize_template_path( $path );
 
 				if ( null === $normalized_path || ! is_string( $template_id ) || '' === $template_id ) {
-					$outdated = true;
 					continue;
 				}
 
 				if ( $normalized_path !== $path ) {
-					$outdated = true;
-					$path     = $normalized_path;
+					$path = $normalized_path;
 				}
 
 				if ( $file_system_instance->is_dir( $path ) ) {
@@ -1088,10 +1086,9 @@ class Settings {
 					continue;
 				}
 
-				$outdated = true;
 				// folder does not exist, try replacing base if we can locate wp-content
 				$wp_content_folder = 'wp-content';
-				if ( ! empty( $path ) && false !== strpos( $path, $wp_content_folder ) && defined( WP_CONTENT_DIR ) ) {
+				if ( ! empty( $path ) && false !== strpos( $path, $wp_content_folder ) && defined( 'WP_CONTENT_DIR' ) ) {
 					// try wp-content
 					$relative_path = substr( $path, strrpos( $path, $wp_content_folder ) + strlen( $wp_content_folder ) );
 					$new_path      = WP_CONTENT_DIR . $relative_path;
@@ -1101,12 +1098,6 @@ class Settings {
 					}
 				}
 			}
-
-			if ( $outdated ) {
-				$this->set_template_list_cache( $checked_list );
-			}
-
-			$this->installed_templates_cache = $checked_list;
 
 			return $checked_list;
 		} else {
