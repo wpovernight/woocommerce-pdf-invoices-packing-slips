@@ -1048,8 +1048,11 @@ class Settings {
 
 		$this->installed_templates = $installed_templates;
 
-		if ( $this->template_list_cache != $this->installed_templates ) {
-			$this->set_template_list_cache( $this->installed_templates );
+		$cached = get_option( 'wpo_wcpdf_installed_template_paths', array() );
+		$cached = is_array( $cached ) ? $cached : array();
+
+		if ( array_diff_key( $this->installed_templates, $cached ) ) {
+			$this->set_template_list_cache( $this->installed_templates + $cached );
 		}
 
 		return $installed_templates;
@@ -1063,8 +1066,6 @@ class Settings {
 	public function get_template_list_cache(): array {
 		$template_list        = get_option( 'wpo_wcpdf_installed_template_paths', array() );
 		$file_system_instance = WPO_WCPDF()->get_instance( 'file_system' );
-
-		$this->template_list_cache = is_array( $template_list ) ? $template_list : array();
 
 		if ( is_array( $template_list ) && ! empty( $template_list ) ) {
 			$checked_list = array();
