@@ -45,6 +45,8 @@ class SettingsEDI {
 		// WP
 		add_filter( 'pre_update_option_wpo_ips_edi_settings', array( $this, 'preserve_peppol_settings' ), 10, 3 );
 		add_filter( 'pre_update_option_wpo_ips_edi_settings', array( $this, 'preserve_registration_number_scheme' ), 10, 2 );
+		add_action( 'add_option_wpo_ips_edi_settings', array( $this, 'maybe_set_flush_rewrite_rules_transient' ) );
+		add_action( 'update_option_wpo_ips_edi_settings', array( $this, 'maybe_set_flush_rewrite_rules_transient' ) );
 		
 		// IPS
 		add_action( 'wpo_wcpdf_settings_output_edi', array( $this, 'output_settings' ), 10, 2 );
@@ -697,6 +699,18 @@ class SettingsEDI {
 		}
 
 		return $new;
+	}
+
+	/**
+	 * Set the flush rewrite rules transient when Peppol for My Account is enabled,
+	 * so the peppol endpoint rule is added on the next admin/AJAX request.
+	 *
+	 * @return void
+	 */
+	public function maybe_set_flush_rewrite_rules_transient(): void {
+		if ( wpo_ips_edi_peppol_enabled_for_location( 'my_account' ) ) {
+			set_transient( 'wpo_wcpdf_flush_rewrite_rules', true, MINUTE_IN_SECONDS );
+		}
 	}
 
 	/**
