@@ -5,7 +5,7 @@ Tags: woocommerce, pdf, ubl, invoices, packing slips
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 6.0.2-rc.2
+Stable tag: 6.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,6 +109,32 @@ There's a setting on the Advanced tab of the settings page that allows you to to
 6. Set shop name, address, header logo, etc.
 
 == Changelog ==
+
+= 6.0.3 (2026-12-21) =
+- Fix: Keep custom templates in the template list after a deploy or restore
+- Fix: Only send order emails offered in the order email list
+- Fix: Tighten remote resource loading in PDF generation
+- Fix: Incorrect due date formatting in PDF documents
+- Fix: Credit Note button missing in the orders list for orders with several refunds
+- Translations: Updated translation template (POT)
+- Tested: Compatibility confirmed with WooCommerce 11.4
+
+= 6.0.2 (2026-12-16) =
+- Tweak: Clarify what the Full document access type allows
+- Tweak: Remove unused resend email link from the order emails box
+- Fix: Peppol settings page in My Account returning 404 until permalinks are saved
+- Fix: Enforce My Account document visibility when opening document links
+- Fix: Resolve escaping errors in default PDF templates
+- Fix: Do not treat non-taxable or domestic orders as VAT exempt
+- Fix: Plugins page crash when Jetpack passes null plugin metadata
+- Fix: Prevent fatal error when saving My Account details with the custom checkout field enabled
+- Fix: Use the store's configured tax address for e-invoice fallback rates on lines without tax data
+- Fix: Export taxable orders with the standard VAT category in e-invoices
+- Fix: Generate complete e-invoice XML for credit notes created from refunds
+- Fix: Restore searching orders by invoice number through the REST API
+- Fix: Report products with tax status None as zero-rated in e-invoice XML so VAT and grand totals match the order
+- Fix: Prevent errors when invoice previews receive invalid data
+- Translations: Updated translation template (POT)
 
 = 6.0.1 (2026-11-25) =
 - Tweak: Require WooCommerce 7.0+ instead of 4.0+, the first version line fully supporting PHP 8.1

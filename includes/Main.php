@@ -2407,10 +2407,13 @@ class Main {
 			return;
 		}
 
+		$due_date_datetime = new \WC_DateTime( "@{$due_date_timestamp}" );
+		$due_date_datetime->setTimezone( wp_timezone() );
+
 		$due_date = apply_filters_deprecated(
 			'wpo_wcpdf_due_date_display',
 			array(
-				date_i18n( wcpdf_date_format( $document, 'due_date' ), $due_date_timestamp ),
+				$due_date_datetime->date_i18n( wcpdf_date_format( $document, 'due_date' ) ),
 				$due_date_timestamp,
 				$document_type,
 				$document

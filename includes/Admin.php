@@ -3,6 +3,7 @@
 namespace WPO\IPS;
 
 use Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController;
+use WPO\IPS\Documents\BulkDocument;
 use WPO\IPS\Documents\OrderDocument;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -547,6 +548,32 @@ class Admin {
 	}
 
 	/**
+	 * Get the order email IDs available for manual sending.
+	 *
+	 * @param \WC_Abstract_Order $order The order.
+	 * @return array
+	 */
+	private function get_available_order_emails( \WC_Abstract_Order $order ): array {
+		$order_emails        = array( 'new_order', 'cancelled_order', 'customer_processing_order', 'customer_completed_order', 'customer_invoice' );
+		$had_theorder        = array_key_exists( 'theorder', $GLOBALS );
+		$previous_theorder   = $had_theorder ? $GLOBALS['theorder'] : null;
+		$GLOBALS['theorder'] = $order;
+
+		try {
+			$available_emails = apply_filters_deprecated( 'woocommerce_resend_order_emails_available', array( $order_emails ), '3.5.7', 'wpo_wcpdf_resend_order_emails_available' );
+			$available_emails = apply_filters( 'wpo_wcpdf_resend_order_emails_available', $available_emails, $order->get_id() );
+		} finally {
+			if ( $had_theorder ) {
+				$GLOBALS['theorder'] = $previous_theorder;
+			} else {
+				unset( $GLOBALS['theorder'] );
+			}
+		}
+
+		return is_array( $available_emails ) ? $available_emails : array();
+	}
+
+	/**
 	 * Resend order emails
 	 * 
 	 * @param \WC_Abstract_Order|\WP_Post $post_or_order_object
@@ -561,9 +588,7 @@ class Admin {
 					<option value=""><?php esc_html_e( 'Choose an email to send&hellip;', 'woocommerce-pdf-invoices-packing-slips' ); ?></option>
 					<?php
 					$mailer           = WC()->mailer();
-					$order_emails     = array( 'new_order', 'cancelled_order', 'customer_processing_order', 'customer_completed_order', 'customer_invoice' );
-					$available_emails = apply_filters_deprecated( 'woocommerce_resend_order_emails_available', array( $order_emails ), '3.5.7', 'wpo_wcpdf_resend_order_emails_available' );
-					$available_emails = apply_filters( 'wpo_wcpdf_resend_order_emails_available', $available_emails, $order->get_id() );
+					$available_emails = $this->get_available_order_emails( $order );
 					$mails            = $mailer->get_emails();
 
 					if ( ! empty( $mails ) && ! empty( $available_emails ) ) { ?>
@@ -580,9 +605,6 @@ class Admin {
 			</li>
 			<li class="wide" style="border:0; padding-left:0; padding-right:0; padding-bottom:0; float:left;">
 				<input type="submit" class="button save_order button-primary" name="save" value="<?php esc_attr_e( 'Save order & send email', 'woocommerce-pdf-invoices-packing-slips' ); ?>" />
-				<?php
-				$url = esc_url( wp_nonce_url( add_query_arg( 'wpo_wcpdf_action', 'resend_email' ), 'generate_wpo_wcpdf' ) );
-				?>
 			</li>
 		</ul>
 		<?php
@@ -660,7 +682,7 @@ class Admin {
 				$manually_mark_printed = isset( $data['manually_mark_printed'] ) && $data['manually_mark_printed'] && ! empty( $data['mark_printed_url'] ) ? '<p class="printed-data">&#x21b3; <a href="' . $data['mark_printed_url'] . '">' . __( 'Mark printed', 'woocommerce-pdf-invoices-packing-slips' ) . '</a></p>' : '';
 				$printed               = isset( $data['printed'] ) && $data['printed'] ? '<svg class="icon-printed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 4H16V6H8V4ZM18 6H22V18H18V22H6V18H2V6H6V2H18V6ZM20 16H18V14H6V16H4V8H20V16ZM8 16H16V20H8V16ZM8 10H6V12H8V10Z"></path></svg>' : '';
 				$unmark_printed        = isset( $data['unmark_printed_url'] ) && $data['unmark_printed_url'] ? '<a class="unmark_printed" href="' . $data['unmark_printed_url'].'">' . __( 'Unmark', 'woocommerce-pdf-invoices-packing-slips' ).'</a>' : '';
-				$printed_data          = isset( $data['printed'] ) && $data['printed'] && ! empty( $data['printed_data']['date'] ) ? '<p class="printed-data">&#x21b3; ' . $printed . '' . date_i18n( 'Y/m/d H:i:s', (int) $data['printed_data']['date'] ) . '' . $unmark_printed . '</p>' : '';
+				$printed_data          = isset( $data['printed'] ) && $data['printed'] && ! empty( $data['printed_data']['date'] ) ? '<p class="printed-data">&#x21b3; ' . $printed . '' . wp_date( 'Y/m/d H:i:s', (int) $data['printed_data']['date'] ) . '' . $unmark_printed . '</p>' : '';
 
 				$allowed_tags = array(
 					'svg' => array(
@@ -1639,9 +1661,11 @@ class Admin {
 				// Load mailer.
 				$mailer = WC()->mailer();
 				$mails  = $mailer->get_emails();
+
+				$available_emails = $this->get_available_order_emails( $order );
 				if ( ! empty( $mails ) ) {
 					foreach ( $mails as $mail ) {
-						if ( $mail->id == $email_to_send ) {
+						if ( $mail->id == $email_to_send && in_array( $mail->id, $available_emails, true ) && 'no' !== $mail->enabled ) {
 							add_filter( 'woocommerce_new_order_email_allows_resend', '__return_true' );
 							$mail->trigger( $order->get_id(), $order );
 							remove_filter( 'woocommerce_new_order_email_allows_resend', '__return_true' );
@@ -2512,11 +2536,13 @@ class Admin {
 	/**
 	 * Get cached document for the order list to avoid multiple instances of the same document during the same request.
 	 *
+	 * BulkDocument instances (e.g. credit notes for orders with multiple refunds) are kept too.
+	 *
 	 * @param string $document_type
 	 * @param \WC_Abstract_Order $order
-	 * @return OrderDocument|null
+	 * @return OrderDocument|BulkDocument|null
 	 */
-	private function get_cached_order_document( string $document_type, \WC_Abstract_Order $order ): ?OrderDocument {
+	private function get_cached_order_document( string $document_type, \WC_Abstract_Order $order ): OrderDocument|BulkDocument|null {
 		$order_id = $order->get_id();
 
 		if ( ! isset( $this->order_list_document_cache[ $order_id ] ) ) {
@@ -2528,7 +2554,7 @@ class Admin {
 
 			$document = wcpdf_get_document( $document_type, $order );
 
-			$this->order_list_document_cache[ $order_id ][ $document_type ] = $document instanceof OrderDocument
+			$this->order_list_document_cache[ $order_id ][ $document_type ] = ( $document instanceof OrderDocument || $document instanceof BulkDocument )
 				? $document
 				: null;
 		}
