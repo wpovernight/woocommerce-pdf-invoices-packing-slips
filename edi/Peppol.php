@@ -42,8 +42,6 @@ class Peppol {
 		add_action( 'woocommerce_checkout_order_created', array( $this, 'peppol_handle_new_order_automatic_endpoint_id_derivation' ), 999, 1 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'peppol_handle_new_order_automatic_endpoint_id_derivation' ), 999, 1 );
 
-		add_rewrite_endpoint( 'peppol', EP_PAGES );
-
 		if ( ! \wpo_ips_is_frontend_page_request() ) {
 			return;
 		}
@@ -770,6 +768,20 @@ class Peppol {
 		}
 
 		if ( wpo_ips_edi_peppol_enabled_for_location( 'checkout' ) ) {
+			return;
+		}
+
+		$billing_country = strtoupper( trim( (string) $order->get_billing_country() ) );
+		$countries       = array_map( 'strtoupper', (array) wpo_ips_edi_get_settings( 'peppol_automatic_endpoint_id_derivation_countries' ) );
+
+		if ( ! in_array( $billing_country, $countries, true ) ) {
+			wpo_ips_edi_log(
+				sprintf(
+					'Automatic Peppol Endpoint ID derivation skipped for order #%d: billing country "%s" is not selected for automatic derivation.',
+					$order_id,
+					$billing_country
+				)
+			);
 			return;
 		}
 

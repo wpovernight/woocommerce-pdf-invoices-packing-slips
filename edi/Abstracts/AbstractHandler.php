@@ -835,6 +835,7 @@ abstract class AbstractHandler implements HandlerInterface {
 	 */
 	protected function get_item_tax_candidates( \WC_Order_Item $item ): array {
 		$candidates = array();
+		$zero_meta  = $this->get_preferred_zero_tax_meta( $item );
 
 		foreach ( $this->get_item_tax_rows( $item ) as $tax_id => $tax_amt ) {
 			if ( ! is_numeric( $tax_amt ) ) {
@@ -843,12 +844,43 @@ abstract class AbstractHandler implements HandlerInterface {
 
 			$row = $this->document->order_tax_data[ $tax_id ] ?? array();
 
+			$scheme     = strtoupper( trim( (string) ( $row['scheme'] ?? 'VAT' ) ) );
+			$category   = strtoupper( trim( (string) ( $row['category'] ?? 'Z' ) ) );
+			$percentage = (float) ( $row['percentage'] ?? 0 );
+			$reason     = strtoupper( trim( (string) ( $row['reason'] ?? 'NONE' ) ) );
+
+			if ( '' === $scheme || 'DEFAULT' === $scheme ) {
+				$scheme = 'VAT';
+			}
+
+			if ( '' === $category || 'DEFAULT' === $category ) {
+				$category = ( 0.0 < $percentage ) ? 'S' : $zero_meta['category'];
+			}
+
+			if ( '' === $reason || 'DEFAULT' === $reason || 'NONE' === $reason ) {
+				$reason = ( 0.0 === $percentage && $category === $zero_meta['category'] && $scheme === $zero_meta['scheme'] )
+					? $zero_meta['reason']
+					: 'NONE';
+			}
+
+			// A positive VAT rate can never carry a zero-tax category
+			if ( $percentage > 0.0 && wpo_ips_edi_is_zero_tax_category( $category ) ) {
+				$category = 'S';
+				$reason   = 'NONE';
+			}
+
+			// A zero rate can never carry the standard-rated category (BR-S-05).
+			if ( 0.0 === $percentage && 'S' === $category ) {
+				$category = $zero_meta['category'];
+				$reason   = ( $scheme === $zero_meta['scheme'] ) ? $zero_meta['reason'] : 'NONE';
+			}
+
 			$candidates[] = array(
 				'tax_id'     => $tax_id,
-				'scheme'     => strtoupper( $row['scheme']   ?? 'VAT' ),
-				'category'   => strtoupper( $row['category'] ?? 'Z' ),
-				'percentage' => (float) ( $row['percentage'] ?? 0 ),
-				'reason'     => strtoupper( $row['reason']   ?? 'NONE' ),
+				'scheme'     => $scheme,
+				'category'   => $category,
+				'percentage' => $percentage,
+				'reason'     => $reason,
 				'tax_amount' => (float) $tax_amt,
 			);
 		}
@@ -1078,11 +1110,18 @@ abstract class AbstractHandler implements HandlerInterface {
 	 * products with a final price of zero or fully discounted items where WooCommerce
 	 * no longer provides meaningful tax row data for export classification.
 	 *
+	 * Zero-value lines may use the real rate (stored tax rows first, then a
+	 * lookup at the order's tax location, resolved against the parent order for
+	 * refunds). A non-zero line without tax rows was not taxed, so it never gets
+	 * a live rate.
+	 *
 	 * @param \WC_Order_Item $item Order item instance.
 	 * @return array
 	 */
 	protected function get_item_tax_class_fallback_meta( \WC_Order_Item $item ): array {
-		$order = $this->document->order;
+		// Use the parent order for credit notes: the document order is a
+		// WC_Order_Refund, which has no address data of its own.
+		$order = \wpo_ips_edi_get_parent_order( $this->document->order );
 
 		if ( wpo_wcpdf_order_is_vat_exempt( $order ) ) {
 			$zero_meta = $this->get_preferred_zero_tax_meta( $item );
@@ -1107,6 +1146,13 @@ abstract class AbstractHandler implements HandlerInterface {
 				'reason'     => $zero_meta['reason'],
 			);
 		}
+
+		// Product items that are not taxable (tax status "none" or "shipping") carry
+		// no tax rows, so their tax class must not be mapped to a rated category.
+		$is_non_taxable = $this->is_non_taxable_item( $item );
+
+		// Already the parent order for credit notes; WC_Order_Refund has no address getters.
+		$tax_order = $order;
 
 		$tax_class = is_callable( array( $item, 'get_tax_class' ) )
 			? (string) $item->get_tax_class()
@@ -1151,26 +1197,51 @@ abstract class AbstractHandler implements HandlerInterface {
 		}
 
 		$percentage = 0.0;
+		$has_stored = false;
 
-		if ( class_exists( '\WC_Tax' ) && is_callable( array( '\WC_Tax', 'find_rates' ) ) ) {
-			$country  = $order->get_shipping_country();
-			$state    = $order->get_shipping_state();
-			$postcode = $order->get_shipping_postcode();
-			$city     = $order->get_shipping_city();
+		// Runs only for items without usable tax rows. A non-zero line without
+		// rows was not taxed, so it must not get a live rate. A zero-value line
+		// cannot produce tax, so it may use the real rate.
+		$item_net = abs( (float) $item->get_total() );
 
-			if ( '' === $country ) {
-				$country  = $order->get_billing_country();
-				$state    = $order->get_billing_state();
-				$postcode = $order->get_billing_postcode();
-				$city     = $order->get_billing_city();
+		// Refund lines have no tax rows of their own; use the original parent line as evidence.
+		$evidence_item = $item;
+
+		if ( is_callable( array( $item, 'get_meta' ) ) ) {
+			$refunded_item_id = absint( $item->get_meta( '_refunded_item_id', true ) );
+
+			if ( $refunded_item_id && is_callable( array( $tax_order, 'get_item' ) ) ) {
+				$original_item = $tax_order->get_item( $refunded_item_id );
+
+				if ( $original_item instanceof \WC_Order_Item ) {
+					$evidence_item = $original_item;
+					$item_net      = abs( (float) $original_item->get_total() );
+				}
 			}
+		}
+
+		$allow_lookup = $item_net < 0.01 || ! empty( $this->get_item_tax_rows( $evidence_item ) );
+
+		if ( $allow_lookup ) {
+			// Stored rates first: they show what actually applied at purchase time.
+			$stored_percentage = $this->get_stored_order_rate_percentage( $tax_order, $tax_class, $evidence_item );
+
+			if ( null !== $stored_percentage ) {
+				$percentage = $stored_percentage;
+				$has_stored = true;
+			}
+		}
+
+		if ( ! $has_stored && $allow_lookup && class_exists( '\WC_Tax' ) && is_callable( array( '\WC_Tax', 'find_rates' ) ) ) {
+			// Match the address WooCommerce uses to calculate taxes.
+			$location = $this->get_order_tax_location( $tax_order );
 
 			$rates = \WC_Tax::find_rates(
 				array(
-					'country'   => $country,
-					'state'     => $state,
-					'postcode'  => $postcode,
-					'city'      => $city,
+					'country'   => (string) ( $location['country'] ?? '' ),
+					'state'     => (string) ( $location['state'] ?? '' ),
+					'postcode'  => (string) ( $location['postcode'] ?? '' ),
+					'city'      => (string) ( $location['city'] ?? '' ),
 					'tax_class' => 'standard' === $tax_class ? '' : $tax_class,
 				)
 			);
@@ -1191,6 +1262,26 @@ abstract class AbstractHandler implements HandlerInterface {
 			'reason'     => '' !== $reason ? $reason : 'NONE',
 		);
 
+		if ( $is_non_taxable || ( ! $has_stored && 0.0 === $percentage ) ) {
+			// Non-taxable items and lines with no rate evidence cannot be rated:
+			// keep a configured zero-tax class mapping (E, G, ...), else use the
+			// generic zero-tax meta.
+			if ( wpo_ips_edi_is_zero_tax_category( $fallback['category'] ) ) {
+				$fallback['percentage'] = 0.0;
+
+				return $fallback;
+			}
+
+			$zero_meta = $this->get_preferred_zero_tax_meta( $item );
+
+			return array(
+				'scheme'     => $zero_meta['scheme'],
+				'category'   => $zero_meta['category'],
+				'percentage' => 0.0,
+				'reason'     => $zero_meta['reason'],
+			);
+		}
+
 		// Never return S with a zero or missing percentage.
 		if ( $this->is_invalid_standard_tax_meta( $fallback ) ) {
 			$zero_meta = $this->get_zero_tax_meta( $item );
@@ -1204,6 +1295,123 @@ abstract class AbstractHandler implements HandlerInterface {
 		}
 
 		return $fallback;
+	}
+
+	/**
+	 * Get the percentage of a rate stored on the order's tax rows.
+	 *
+	 * The evidence item's own rows come first (for refunds: the original parent
+	 * line), then any order tax row matching the item's tax class. Returns null
+	 * when nothing matches.
+	 *
+	 * @param \WC_Order          $order         Order to inspect (parent order for refunds).
+	 * @param string             $tax_class     Item tax class ('' for standard).
+	 * @param \WC_Order_Item|null $evidence_item Item whose own tax rows are the best evidence.
+	 * @return float|null
+	 */
+	protected function get_stored_order_rate_percentage( \WC_Order $order, string $tax_class, ?\WC_Order_Item $evidence_item = null ): ?float {
+		if ( ! class_exists( '\WC_Tax' ) || ! is_callable( array( '\WC_Tax', '_get_tax_rate' ) ) ) {
+			return null;
+		}
+
+		$tax_class_key = ( '' === $tax_class || 'standard' === $tax_class ) ? '' : $tax_class;
+
+		$rate_ids = array();
+
+		// The item's own rate IDs first (for refunds: the original parent line).
+		if ( $evidence_item instanceof \WC_Order_Item ) {
+			foreach ( $this->get_item_tax_rows( $evidence_item ) as $tax_id => $tax_amt ) {
+				if ( is_numeric( $tax_amt ) ) {
+					$rate_ids[] = absint( $tax_id );
+				}
+			}
+		}
+
+		// Then any order tax row matching the class.
+		foreach ( $order->get_items( 'tax' ) as $tax_item ) {
+			if ( is_callable( array( $tax_item, 'get_rate_id' ) ) ) {
+				$rate_ids[] = absint( $tax_item->get_rate_id() );
+			}
+		}
+
+		foreach ( array_unique( $rate_ids ) as $rate_id ) {
+			if ( ! $rate_id ) {
+				continue;
+			}
+
+			$rate = \WC_Tax::_get_tax_rate( $rate_id, OBJECT );
+
+			if ( ! $rate || ! is_numeric( $rate->tax_rate ) ) {
+				continue;
+			}
+
+			if ( (string) $rate->tax_rate_class !== $tax_class_key ) {
+				continue;
+			}
+
+			$row = $this->document->order_tax_data[ $rate_id ] ?? array();
+
+			if ( isset( $row['percentage'] ) && is_numeric( $row['percentage'] ) ) {
+				return (float) $row['percentage'];
+			}
+
+			return (float) $rate->tax_rate;
+		}
+
+		return null;
+	}
+
+	/**
+	 * Resolve the tax location WooCommerce uses for an order.
+	 *
+	 * Uses the public get_taxable_location() (WC >= 7.6, the plugin minimum). It
+	 * applies the woocommerce_order_get_tax_location filter and handles the
+	 * shipping/billing fallback and the local pickup base override.
+	 *
+	 * This reflects today's configuration, not necessarily the location used at
+	 * purchase time.
+	 *
+	 * @param \WC_Order $order Order to resolve the tax location for.
+	 * @return array Location with country/state/postcode/city keys.
+	 */
+	protected function get_order_tax_location( \WC_Order $order ): array {
+		$location = $order->get_taxable_location();
+
+		return is_array( $location )
+			? $location
+			: array(
+				'country'  => '',
+				'state'    => '',
+				'postcode' => '',
+				'city'     => '',
+			);
+	}
+
+	/**
+	 * Determine whether an order item is not taxable.
+	 *
+	 * Uses the live product's tax status when available. When the product was
+	 * deleted, get_tax_status() reports "taxable" again, so the tax rows stored
+	 * on the item are used instead: WooCommerce records empty total/subtotal
+	 * arrays for items that were not taxable when the order was placed.
+	 *
+	 * @param \WC_Order_Item $item Order item instance.
+	 * @return bool
+	 */
+	protected function is_non_taxable_item( \WC_Order_Item $item ): bool {
+		if ( is_callable( array( $item, 'get_tax_status' ) ) && 'taxable' !== (string) $item->get_tax_status() ) {
+			return true;
+		}
+
+		if ( $item instanceof \WC_Order_Item_Product && ! $item->get_product() ) {
+			$taxes = $item->get_taxes();
+
+			return isset( $taxes['total'], $taxes['subtotal'] )
+				&& is_array( $taxes['total'] ) && empty( $taxes['total'] )
+				&& is_array( $taxes['subtotal'] ) && empty( $taxes['subtotal'] );
+		}
+
+		return false;
 	}
 
 	/**

@@ -3,6 +3,7 @@
 namespace WPO\IPS;
 
 use Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController;
+use WPO\IPS\Documents\BulkDocument;
 use WPO\IPS\Documents\OrderDocument;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -43,6 +44,7 @@ class Admin {
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ), 10, 2 );
 		add_filter( 'request', array( $this, 'request_query_sort_by_column' ) );
 		add_action( 'admin_bar_menu', array( $this, 'debug_enabled_warning' ), 999 );
+		add_action( 'admin_notices', array( $this, 'invoice_number_search_fts_notice' ) );
 		
 		// Woo
 		add_filter( 'manage_woocommerce_page_wc-orders_columns', array( $this, 'add_invoice_columns' ), 200 ); // WC 7.1+ (we lowered the priority to 200 to make sure it works with Admin Columns plugin: https://www.admincolumns.com/)
@@ -55,9 +57,6 @@ class Admin {
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', array( $this, 'bulk_actions' ), 20 ); // WC 7.1+
 		add_filter( 'woocommerce_order_table_search_query_meta_keys', array( $this, 'search_fields' ) ); // HPOS specific filter
 		add_filter( 'woocommerce_shop_order_search_fields', array( $this, 'search_fields' ) );
-		add_filter( 'woocommerce_rest_prepare_report_orders', array( $this, 'add_invoice_number_to_order_report' ) );
-		add_filter( 'woocommerce_report_orders_export_columns', array( $this, 'add_invoice_number_header_to_order_export' ) );
-		add_filter( 'woocommerce_report_orders_prepare_export_item', array( $this, 'add_invoice_number_value_to_order_export' ), 10, 2 );
 		add_action( 'manage_woocommerce_page_wc-orders_custom_column', array( $this, 'invoice_columns_data' ), 10, 2 ); // WC 7.1+
 		add_action( 'woocommerce_admin_order_actions_end', array( $this, 'add_listing_actions' ) );
 		add_action( 'manage_shop_order_posts_custom_column', array( $this, 'invoice_columns_data' ), 10, 2 );
@@ -84,7 +83,7 @@ class Admin {
 	 * @return void
 	 */
 	public function setup_wizard(): void {
-		if ( ! empty( $_GET['page'] ) && 'wpo-wcpdf-setup' === $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! empty( $_GET['page'] ) && 'wpo-wcpdf-setup' === $_GET['page'] && WPO_WCPDF()->get_instance( 'settings' )->user_can_manage_settings() ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			delete_transient( 'wpo_wcpdf_new_install' );
 			WPO_WCPDF()->get_instance( 'setup_wizard' );
 		}
@@ -369,11 +368,72 @@ class Admin {
 	 * 
 	 * @return bool
 	 */
-	public function invoice_number_search_enabled( bool $check_partial = false ): bool {
+	public static function invoice_number_search_enabled( bool $check_partial = false ): bool {
 		$invoice_settings = get_option( 'wpo_wcpdf_documents_settings_invoice', array() );
 		$setting_key      = $check_partial ? 'invoice_number_partial_search' : 'invoice_number_search';
 
 		return isset( $invoice_settings[ $setting_key ] );
+	}
+
+	/**
+	 * Check if HPOS is in use and its full-text search index is enabled.
+	 *
+	 * While the index is enabled, WooCommerce does not search order meta (so also not the invoice
+	 * number keys added through 'woocommerce_order_table_search_query_meta_keys') for the "All"
+	 * and "Customers" order search filters; the "Invoice numbers" filter remains available instead.
+	 *
+	 * @return bool
+	 */
+	public function hpos_fulltext_search_enabled(): bool {
+		if ( ! WPO_WCPDF()->get_instance( 'order_util' )->custom_orders_table_usage_is_enabled() ) {
+			return false;
+		}
+
+		// Option names match CustomOrdersTableController::HPOS_FTS_INDEX_OPTION and
+		// HPOS_FTS_ADDRESS_INDEX_CREATED_OPTION (WooCommerce 9.0+); literals are used so older
+		// WooCommerce versions without that class keep working.
+		return 'yes' === get_option( 'woocommerce_hpos_fts_index_enabled' )
+			&& 'yes' === get_option( 'woocommerce_hpos_address_fts_index_created' );
+	}
+
+	/**
+	 * Show a notice on the orders list when a search with the "All" filter cannot match invoice
+	 * numbers because the HPOS full-text search index is enabled.
+	 *
+	 * @return void
+	 */
+	public function invoice_number_search_fts_notice(): void {
+		if ( ! $this->invoice_number_search_enabled() || ! $this->hpos_fulltext_search_enabled() ) {
+			return;
+		}
+
+		global $pagenow;
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display check.
+		if ( ! ( 'admin.php' === $pagenow && 'wc-orders' === $page ) ) {
+			return;
+		}
+
+		$search = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display check.
+		// The orders list table submits the search filter as the hyphenated 'search-filter' request var
+		// (mapped to the 'search_filter' query arg internally by WooCommerce).
+		$search_filter = isset( $_GET['search-filter'] ) ? sanitize_key( wp_unslash( $_GET['search-filter'] ) ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display check.
+		if ( '' === $search || ! in_array( $search_filter, array( 'all', '' ), true ) ) {
+			return;
+		}
+
+		$url = add_query_arg(
+			array(
+				'page'          => 'wc-orders',
+				's'             => $search,
+				'search-filter' => 'invoice_numbers',
+			),
+			admin_url( 'admin.php' )
+		);
+
+		echo '<div class="notice notice-info is-dismissible"><p>';
+		echo esc_html__( 'The "All" search option does not include invoice numbers while the WooCommerce HPOS full-text search index is enabled.', 'woocommerce-pdf-invoices-packing-slips' );
+		echo ' <a href="' . esc_url( $url ) . '">' . esc_html__( 'Search with the "Invoice numbers" option instead', 'woocommerce-pdf-invoices-packing-slips' ) . '</a>';
+		echo '</p></div>';
 	}
 
 
@@ -427,11 +487,11 @@ class Admin {
 	/**
 	 * Add the meta boxes on the single order page
 	 *
-	 * @param string $wc_screen_id        Can be also $post_type
-	 * @param \WC_Abstract_Order|\WP_Post $post_or_order_object
+	 * @param string $wc_screen_id             Can be also $post_type
+	 * @param \WC_Abstract_Order|\WP_Post|null $post_or_order_object
 	 * @return void
 	 */
-	public function add_meta_boxes( string $wc_screen_id, object $post_or_order_object ): void {
+	public function add_meta_boxes( string $wc_screen_id, ?object $post_or_order_object ): void {
 		if ( WPO_WCPDF()->get_instance( 'order_util' )->custom_orders_table_usage_is_enabled() ) {
 			$screen_id = wc_get_page_screen_id( 'shop-order' );
 		} else {
@@ -488,6 +548,32 @@ class Admin {
 	}
 
 	/**
+	 * Get the order email IDs available for manual sending.
+	 *
+	 * @param \WC_Abstract_Order $order The order.
+	 * @return array
+	 */
+	private function get_available_order_emails( \WC_Abstract_Order $order ): array {
+		$order_emails        = array( 'new_order', 'cancelled_order', 'customer_processing_order', 'customer_completed_order', 'customer_invoice' );
+		$had_theorder        = array_key_exists( 'theorder', $GLOBALS );
+		$previous_theorder   = $had_theorder ? $GLOBALS['theorder'] : null;
+		$GLOBALS['theorder'] = $order;
+
+		try {
+			$available_emails = apply_filters_deprecated( 'woocommerce_resend_order_emails_available', array( $order_emails ), '3.5.7', 'wpo_wcpdf_resend_order_emails_available' );
+			$available_emails = apply_filters( 'wpo_wcpdf_resend_order_emails_available', $available_emails, $order->get_id() );
+		} finally {
+			if ( $had_theorder ) {
+				$GLOBALS['theorder'] = $previous_theorder;
+			} else {
+				unset( $GLOBALS['theorder'] );
+			}
+		}
+
+		return is_array( $available_emails ) ? $available_emails : array();
+	}
+
+	/**
 	 * Resend order emails
 	 * 
 	 * @param \WC_Abstract_Order|\WP_Post $post_or_order_object
@@ -502,9 +588,7 @@ class Admin {
 					<option value=""><?php esc_html_e( 'Choose an email to send&hellip;', 'woocommerce-pdf-invoices-packing-slips' ); ?></option>
 					<?php
 					$mailer           = WC()->mailer();
-					$order_emails     = array( 'new_order', 'cancelled_order', 'customer_processing_order', 'customer_completed_order', 'customer_invoice' );
-					$available_emails = apply_filters_deprecated( 'woocommerce_resend_order_emails_available', array( $order_emails ), '3.5.7', 'wpo_wcpdf_resend_order_emails_available' );
-					$available_emails = apply_filters( 'wpo_wcpdf_resend_order_emails_available', $available_emails, $order->get_id() );
+					$available_emails = $this->get_available_order_emails( $order );
 					$mails            = $mailer->get_emails();
 
 					if ( ! empty( $mails ) && ! empty( $available_emails ) ) { ?>
@@ -521,9 +605,6 @@ class Admin {
 			</li>
 			<li class="wide" style="border:0; padding-left:0; padding-right:0; padding-bottom:0; float:left;">
 				<input type="submit" class="button save_order button-primary" name="save" value="<?php esc_attr_e( 'Save order & send email', 'woocommerce-pdf-invoices-packing-slips' ); ?>" />
-				<?php
-				$url = esc_url( wp_nonce_url( add_query_arg( 'wpo_wcpdf_action', 'resend_email' ), 'generate_wpo_wcpdf' ) );
-				?>
 			</li>
 		</ul>
 		<?php
@@ -601,7 +682,7 @@ class Admin {
 				$manually_mark_printed = isset( $data['manually_mark_printed'] ) && $data['manually_mark_printed'] && ! empty( $data['mark_printed_url'] ) ? '<p class="printed-data">&#x21b3; <a href="' . $data['mark_printed_url'] . '">' . __( 'Mark printed', 'woocommerce-pdf-invoices-packing-slips' ) . '</a></p>' : '';
 				$printed               = isset( $data['printed'] ) && $data['printed'] ? '<svg class="icon-printed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 4H16V6H8V4ZM18 6H22V18H18V22H6V18H2V6H6V2H18V6ZM20 16H18V14H6V16H4V8H20V16ZM8 16H16V20H8V16ZM8 10H6V12H8V10Z"></path></svg>' : '';
 				$unmark_printed        = isset( $data['unmark_printed_url'] ) && $data['unmark_printed_url'] ? '<a class="unmark_printed" href="' . $data['unmark_printed_url'].'">' . __( 'Unmark', 'woocommerce-pdf-invoices-packing-slips' ).'</a>' : '';
-				$printed_data          = isset( $data['printed'] ) && $data['printed'] && ! empty( $data['printed_data']['date'] ) ? '<p class="printed-data">&#x21b3; ' . $printed . '' . date_i18n( 'Y/m/d H:i:s', (int) $data['printed_data']['date'] ) . '' . $unmark_printed . '</p>' : '';
+				$printed_data          = isset( $data['printed'] ) && $data['printed'] && ! empty( $data['printed_data']['date'] ) ? '<p class="printed-data">&#x21b3; ' . $printed . '' . wp_date( 'Y/m/d H:i:s', (int) $data['printed_data']['date'] ) . '' . $unmark_printed . '</p>' : '';
 
 				$allowed_tags = array(
 					'svg' => array(
@@ -1580,9 +1661,11 @@ class Admin {
 				// Load mailer.
 				$mailer = WC()->mailer();
 				$mails  = $mailer->get_emails();
+
+				$available_emails = $this->get_available_order_emails( $order );
 				if ( ! empty( $mails ) ) {
 					foreach ( $mails as $mail ) {
-						if ( $mail->id == $email_to_send ) {
+						if ( $mail->id == $email_to_send && in_array( $mail->id, $available_emails, true ) && 'no' !== $mail->enabled ) {
 							add_filter( 'woocommerce_new_order_email_allows_resend', '__return_true' );
 							$mail->trigger( $order->get_id(), $order );
 							remove_filter( 'woocommerce_new_order_email_allows_resend', '__return_true' );
@@ -1610,11 +1693,22 @@ class Admin {
 	 * @param array $custom_fields Array of custom fields to search in.
 	 * @return array Modified array of custom fields to search in.
 	 */
-	public function search_fields ( array $custom_fields ): array {
-		if ( ! $this->invoice_number_search_enabled() ) {
+	public function search_fields( array $custom_fields ): array {
+		return self::add_invoice_number_search_fields( $custom_fields );
+	}
+
+	/**
+	 * Add invoice number to order search scope (static variant, so it can be registered
+	 * without instantiating this class, e.g. on REST API requests).
+	 *
+	 * @param array $custom_fields Array of custom fields to search in.
+	 * @return array Modified array of custom fields to search in.
+	 */
+	public static function add_invoice_number_search_fields( array $custom_fields ): array {
+		if ( ! self::invoice_number_search_enabled() ) {
 			return $custom_fields;
 		}
-		
+
 		$custom_fields[] = '_wcpdf_invoice_number';
 		$custom_fields[] = '_wcpdf_formatted_invoice_number';
 		return $custom_fields;
@@ -1673,6 +1767,11 @@ class Admin {
 		$notice        = isset( $request['wpcdf_document_data_notice'] ) ? sanitize_text_field( $request['wpcdf_document_data_notice'] ) : 'saved';
 
 		// parse form data
+		if ( ! isset( $request['form_data'] ) || ! is_string( $request['form_data'] ) ) {
+			wp_send_json_error( array(
+				'message' => esc_html__( 'Invalid form data!', 'woocommerce-pdf-invoices-packing-slips' ),
+			), 400 );
+		}
 		parse_str( $request['form_data'], $form_data );
 
 		if ( is_array( $form_data ) ) {
@@ -2025,48 +2124,6 @@ class Admin {
 	}
 
 	/**
-	 * Add invoice number to the order report response.
-	 *
-	 * @param \WP_REST_Response $response The REST API response object.
-	 * @return \WP_REST_Response Modified REST API response object with invoice number included.
-	 */
-	public function add_invoice_number_to_order_report( \WP_REST_Response $response ): \WP_REST_Response {
-		$order = wc_get_order( $response->data['order_id'] );
-		if ( ! empty( $order ) ) {
-			$response->data['invoice_number'] = $order->get_meta( '_wcpdf_invoice_number' );
-		}
-
-		return $response;
-	}
-
-	/**
-	 * Add invoice number header to the order export columns.
-	 *
-	 * @param array $export_columns The existing export columns.
-	 * @return array Modified export columns with invoice number header included.
-	 */
-	public function add_invoice_number_header_to_order_export( array $export_columns ): array {
-		$export_columns['invoice_number'] = __( 'Invoice Number', 'woocommerce-pdf-invoices-packing-slips' );
-
-		return $export_columns;
-	}
-
-	/**
-	 * Add invoice number value to the order export data.
-	 *
-	 * @param array $export_item The existing export item data.
-	 * @param array $item The original item data containing the order information.
-	 * @return array Modified export item data with invoice number included.
-	 */
-	public function add_invoice_number_value_to_order_export( array $export_item, array $item ): array {
-		if ( ! empty( $item['invoice_number'] ) ) {
-			$export_item['invoice_number'] = $item['invoice_number'];
-		}
-
-		return $export_item;
-	}
-
-	/**
 	 * Add invoice date and number columns to the sortable columns in the admin order list.
 	 *
 	 * @param array $columns The existing sortable columns.
@@ -2209,15 +2266,9 @@ class Admin {
 	public function checkout_field_display_admin_billing( \WC_Order $order ): void {
 		$checkout_field = \WPO_WCPDF()->get_instance( 'checkout_field' );
 
-		foreach ( $checkout_field->get_types() as $type ) {
-			$value = $checkout_field->get_order_value( $order, $type );
-			if ( null === $value ) {
-				continue;
-			}
-
-			$label = in_array( $type, $checkout_field->get_field_types(), true )
-				? $checkout_field->get_label( $type )
-				: $checkout_field->get_default_label( $type, $order->get_billing_country() );
+		foreach ( $checkout_field->get_order_types( $order ) as $type ) {
+			$label = $checkout_field->get_order_label( $order, $type );
+			$value = (string) $checkout_field->get_order_value( $order, $type );
 
 			echo '<p><strong>' . esc_html( $label ) . ':</strong><br>' . esc_html( $value ) . '</p>';
 		}
@@ -2301,9 +2352,9 @@ class Admin {
 									continue;
 								}
 
-								$value    = $identifier['value'];
-								$required = $identifier['required'];
-								$display  = $value ?: sprintf(
+								$value         = $identifier['value'];
+								$required      = $identifier['required'];
+								$fallback_span = sprintf(
 									'<span class="%s">%s</span>',
 									$required
 										? 'missing'
@@ -2318,7 +2369,7 @@ class Admin {
 									<td><?php echo esc_html( $identifier['label'] ); ?></td>
 								<?php endif; ?>
 									<td>
-										<?php echo wp_kses_post( $display ); ?>
+										<?php echo $value ? esc_html( $value ) : wp_kses_post( $fallback_span ); ?>
 									</td>
 								</tr>
 								<?php
@@ -2333,10 +2384,10 @@ class Admin {
 										continue;
 									}
 
-									$identifier = $identifiers_data[ $identifier_key ];
-									$value      = $identifier['value'];
-									$required   = $identifier['required'];
-									$display    = $value ?: sprintf(
+									$identifier    = $identifiers_data[ $identifier_key ];
+									$value         = $identifier['value'];
+									$required      = $identifier['required'];
+									$fallback_span = sprintf(
 										'<span class="%s">%s</span>',
 										$required
 											? 'missing'
@@ -2351,7 +2402,7 @@ class Admin {
 										<td><?php echo esc_html( $identifier['label'] ); ?></td>
 									<?php endif; ?>
 									<td>
-										<?php echo wp_kses_post( $display ); ?>
+										<?php echo $value ? esc_html( $value ) : wp_kses_post( $fallback_span ); ?>
 
 										<?php if ( 'vat_number' === $identifier_key && ! empty( $value ) && ! wpo_ips_edi_vat_number_has_country_prefix( $value ) ) : ?>
 											<br>
@@ -2380,9 +2431,9 @@ class Admin {
 						<tbody>
 							<?php
 								foreach ( $peppol_identifiers as $key => $identifier ) {
-									$value    = $identifier['value'];
-									$required = $identifier['required'];
-									$display  = $value ?: sprintf(
+									$value         = $identifier['value'];
+									$required      = $identifier['required'];
+									$fallback_span = sprintf(
 										'<span style="color:%s">%s</span>',
 										$required
 											? '#d63638'
@@ -2394,7 +2445,7 @@ class Admin {
 									?>
 									<tr>
 										<td><?php echo esc_html( $identifier['label'] ); ?></td>
-										<td class="display"><?php echo wp_kses_post( $display ); ?></td>
+										<td class="display"><?php echo $value ? esc_html( $value ) : wp_kses_post( $fallback_span ); ?></td>
 										<td class="edit">
 											<input type="text" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( $value ); ?>">
 										</td>
@@ -2485,11 +2536,13 @@ class Admin {
 	/**
 	 * Get cached document for the order list to avoid multiple instances of the same document during the same request.
 	 *
+	 * BulkDocument instances (e.g. credit notes for orders with multiple refunds) are kept too.
+	 *
 	 * @param string $document_type
 	 * @param \WC_Abstract_Order $order
-	 * @return OrderDocument|null
+	 * @return OrderDocument|BulkDocument|null
 	 */
-	private function get_cached_order_document( string $document_type, \WC_Abstract_Order $order ): ?OrderDocument {
+	private function get_cached_order_document( string $document_type, \WC_Abstract_Order $order ): OrderDocument|BulkDocument|null {
 		$order_id = $order->get_id();
 
 		if ( ! isset( $this->order_list_document_cache[ $order_id ] ) ) {
@@ -2501,7 +2554,7 @@ class Admin {
 
 			$document = wcpdf_get_document( $document_type, $order );
 
-			$this->order_list_document_cache[ $order_id ][ $document_type ] = $document instanceof OrderDocument
+			$this->order_list_document_cache[ $order_id ][ $document_type ] = ( $document instanceof OrderDocument || $document instanceof BulkDocument )
 				? $document
 				: null;
 		}

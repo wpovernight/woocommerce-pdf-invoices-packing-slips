@@ -4,6 +4,7 @@ namespace WPO\IPS;
 use WPO\IPS\Vendor\Dompdf\Exception as DompdfException;
 use WPO\IPS\Documents\BulkDocument;
 use WPO\IPS\Documents\OrderDocument;
+use WPO\IPS\Documents\Summary;
 use WPO\IPS\Vendor\Dompdf\Dompdf;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,7 +46,6 @@ class Main {
 		$this->register_document_link_email_hooks();
 		
 		// WP
-		add_filter( 'wp_mail', array( $this, 'set_phpmailer_validator'), 10, 1 );
 		add_action( 'wp_scheduled_delete', array( $this, 'schedule_temporary_files_cleanup' ) );
 		
 		// Woo
@@ -54,6 +54,9 @@ class Main {
 		add_filter( 'woocommerce_webhook_topic_hooks', array( $this, 'wc_webhook_topic_hooks' ), 10, 2 );
 		add_filter( 'woocommerce_valid_webhook_events', array( $this, 'wc_webhook_topic_events' ) );
 		add_filter( 'woocommerce_webhook_topics', array( $this, 'wc_webhook_topics' ) );
+		add_filter( 'woocommerce_rest_prepare_report_orders', array( $this, 'add_invoice_number_to_order_report' ) );
+		add_filter( 'woocommerce_report_orders_export_columns', array( $this, 'add_invoice_number_header_to_order_export' ) );
+		add_filter( 'woocommerce_report_orders_prepare_export_item', array( $this, 'add_invoice_number_value_to_order_export' ), 10, 2 );
 		add_action( 'woocommerce_privacy_remove_order_personal_data', array( $this, 'remove_order_personal_data' ), 10, 1 );
 		add_action( 'woocommerce_privacy_export_order_personal_data_meta', array( $this, 'export_order_personal_data_meta' ), 10, 1 );
 		
@@ -69,7 +72,9 @@ class Main {
 		add_action( 'wpo_wcpdf_custom_styles', array( $this, 'set_header_logo_height' ), 9, 2 );
 		add_action( 'wpo_wcpdf_after_dompdf_render', array( $this, 'page_number_replacements' ), 9, 2 );
 		add_action( 'wpo_wcpdf_save_document', array( $this, 'wc_webhook_trigger' ), 10, 2 );
-		add_action( 'wpo_wcpdf_after_order_data', array( $this, 'display_due_date_table_row' ), 10, 2 );
+		add_action( 'wpo_wcpdf_after_order_data', array( $this, 'display_due_date_table_row' ), 10, 3 );
+		add_action( 'wpo_wcpdf_after_order_data', array( $this, 'display_checkout_field_table_row' ), 10, 3 );
+		add_action( 'wpo_wcpdf_after_billing_address', array( $this, 'display_checkout_field_billing_address' ), 10, 3 );
 		add_action( 'wpo_wcpdf_delete_document', array( $this, 'log_document_deletion_to_order_notes' ) );
 		
 		// AJAX
@@ -87,15 +92,15 @@ class Main {
 	/**
 	 * Attach document to WooCommerce email
 	 * 
-	 * @param array           $attachments
-	 * @param string          $email_id
+	 * @param mixed           $attachments Passed through unchanged when not an array.
+	 * @param mixed           $email_id
 	 * @param mixed           $order
 	 * @param mixed|\WC_Email $email
-	 * @return array
+	 * @return mixed
 	 */
-	public function attach_document_to_email( array $attachments, string $email_id, mixed $order, $email = null ): array {
+	public function attach_document_to_email( $attachments, $email_id, mixed $order, $email = null ) {
 		// check if all variables properly set
-		if ( ! is_object( $order ) || ! isset( $email_id ) ) {
+		if ( ! is_object( $order ) || ! isset( $email_id ) || ! is_array( $attachments ) || ! is_string( $email_id ) ) {
 			return $attachments;
 		}
 
@@ -238,14 +243,15 @@ class Main {
 	/**
 	 * Get the document PDF attachment path, write the file if it doesn't exist and return the path
 	 *
-	 * @param OrderDocument|BulkDocument $document
-	 * @param string                     $tmp_path
+	 * @param OrderDocument|BulkDocument|Summary $document
+	 * @param string                             $tmp_path
 	 * @return string|false
 	 */
-	public function get_document_pdf_attachment( OrderDocument|BulkDocument $document, string $tmp_path ) {
+	public function get_document_pdf_attachment( OrderDocument|BulkDocument|Summary $document, string $tmp_path ) {
 		$filename             = $document->get_filename();
 		$document_type        = $document->get_type();
-		$order_ids            = $document instanceof BulkDocument
+		$is_order_selection   = $document instanceof BulkDocument || $document instanceof Summary;
+		$order_ids            = $is_order_selection
 			? $document->order_ids
 			: array( isset( $document->order ) ? $document->order->get_id() : 0 );
 		$lock_file            = apply_filters( 'wpo_wcpdf_lock_attachment_file', true );
@@ -268,7 +274,7 @@ class Main {
 		}
 
 		// Preserve the order of bulk IDs: it determines the order of pages in the PDF.
-		$order_key = $document instanceof BulkDocument
+		$order_key = $is_order_selection
 			? 'bulk-' . hash( 'sha256', implode( ',', array_map( 'intval', $order_ids ) ) )
 			: (string) reset( $order_ids );
 
@@ -432,9 +438,8 @@ class Main {
 			}
 		}
 
-		$access_key  = isset( $request['access_key'] ) ? sanitize_text_field( $request['access_key'] ) : '';
-		$action      = isset( $request['action'] ) ? sanitize_text_field( $request['action'] ) : '';
-		$valid_nonce = ! empty( $access_key ) && ! empty( $action ) && wp_verify_nonce( $access_key, $action );
+		$access_key = isset( $request['access_key'] ) ? sanitize_text_field( $request['access_key'] ) : '';
+		$action     = isset( $request['action'] ) ? sanitize_text_field( $request['action'] ) : '';
 
 		// check if we have the access key set
 		if ( empty( $access_key ) ) {
@@ -445,12 +450,6 @@ class Main {
 		// check if we have the action
 		if ( empty( $action) ) {
 			$message = esc_attr__( 'You do not have sufficient permissions to access this page. Reason: empty action', 'woocommerce-pdf-invoices-packing-slips' );
-			wcpdf_safe_redirect_or_die( $redirect_url, $message );
-		}
-
-		// Check the nonce for logged in users
-		if ( is_user_logged_in() && 'logged_in' === $access_type && ! $valid_nonce ) {
-			$message = esc_attr__( 'You do not have sufficient permissions to access this page. Reason: invalid nonce', 'woocommerce-pdf-invoices-packing-slips' );
 			wcpdf_safe_redirect_or_die( $redirect_url, $message );
 		}
 
@@ -469,29 +468,68 @@ class Main {
 			wcpdf_safe_redirect_or_die( null, $message );
 		}
 
+		$document_type = sanitize_text_field( $request['document_type'] );
+		$order_ids     = array_map( 'absint', explode( 'x', sanitize_text_field( $request['order_ids'] ) ) );
+
+		// output and context, normalised as in Endpoint::get_document_link()
+		$request['output'] = isset( $request['output'] ) && is_string( $request['output'] ) ? sanitize_key( $request['output'] ) : '';
+		if ( '' === $request['output'] ) {
+			$request['output'] = 'pdf';
+		}
+		$output  = $request['output'];
+		$context = '';
+		if ( isset( $request['my-account'] ) ) {
+			$context = 'my-account';
+		} elseif ( isset( $request['shortcode'] ) ) {
+			$context = 'shortcode';
+		}
+
+		// check the user privileges
+		$full_permission = Admin::user_can_manage_document( $document_type );
+
+		// managers may use the generic nonce, others need the nonce bound to this link
+		$bound_action = $endpoint_instance->get_document_nonce_action( $document_type, $order_ids, $output, $context );
+		$valid_nonce  = ! empty( $access_key ) && ! empty( $action ) && (
+			$full_permission
+				? ( wp_verify_nonce( $access_key, $action ) || wp_verify_nonce( $access_key, $bound_action ) )
+				: wp_verify_nonce( $access_key, $bound_action )
+		);
+
+		// Check the nonce for logged in users
+		if ( is_user_logged_in() && 'logged_in' === $access_type && ! $valid_nonce ) {
+			$message = esc_attr__( 'You do not have sufficient permissions to access this page. Reason: invalid nonce', 'woocommerce-pdf-invoices-packing-slips' );
+			wcpdf_safe_redirect_or_die( $redirect_url, $message );
+		}
+
 		// debug enabled by URL
 		if ( isset( $request['debug'] ) && ! ( is_user_logged_in() || isset( $request['my-account'] ) ) ) {
 			$this->maybe_enable_debug();
 		}
 
-		$document_type = sanitize_text_field( $request['document_type'] );
-		$order_ids     = isset( $request['order_ids'] ) ? array_map( 'absint', explode( 'x', sanitize_text_field( $request['order_ids'] ) ) ) : array();
-		$order         = false;
+		$order = false;
 
 		// single order
 		if ( count( $order_ids ) === 1 ) {
 			$order_id = reset( $order_ids );
 			$order    = wc_get_order( $order_id );
 
-			if ( $order && $order->get_status() == 'auto-draft' ) {
-				$message = esc_attr__( 'You have to save the order before generating a PDF document for it.', 'woocommerce-pdf-invoices-packing-slips' );
-				wcpdf_safe_redirect_or_die( null, $message );
-			} elseif ( ! $order ) {
-				$message = sprintf(
-					/* translators: %s: Order ID */
-					esc_attr__( 'Could not find the order #%s.', 'woocommerce-pdf-invoices-packing-slips' ),
-					$order_id
-				);
+			if ( ! $order || 'auto-draft' === $order->get_status() ) {
+				// Same response as a failed credential check, so a missing or unsaved order is not revealed.
+				if ( ! Admin::user_can_manage_document( $document_type ) ) {
+					$message = esc_attr__( 'You do not have sufficient permissions to access this page.', 'woocommerce-pdf-invoices-packing-slips' );
+					wcpdf_safe_redirect_or_die( $redirect_url, $message );
+				}
+
+				if ( ! $order ) {
+					$message = sprintf(
+						/* translators: %s: Order ID */
+						esc_attr__( 'Could not find the order #%s.', 'woocommerce-pdf-invoices-packing-slips' ),
+						$order_id
+					);
+				} else {
+					$message = esc_attr__( 'You have to save the order before generating a PDF document for it.', 'woocommerce-pdf-invoices-packing-slips' );
+				}
+
 				wcpdf_safe_redirect_or_die( null, $message );
 			}
 		}
@@ -514,9 +552,6 @@ class Main {
 			$allowed = false;
 		}
 
-		// check the user privileges
-		$full_permission = Admin::user_can_manage_document( $document_type );
-
 		// multi-order only allowed with full permissions
 		if ( ! $full_permission && ( count( $order_ids ) > 1 || isset( $request['bulk'] ) ) ) {
 			$allowed = false;
@@ -530,7 +565,15 @@ class Main {
 				}
 
 				if ( ! $full_permission ) {
-					if ( ! isset( $request['my-account'] ) && ! isset( $request['shortcode'] ) ) {
+					$has_my_account = isset( $request['my-account'] );
+					$has_shortcode  = isset( $request['shortcode'] );
+
+					// exactly one context flag, set to 'true'
+					if ( ( $has_my_account && $has_shortcode ) || ( ! $has_my_account && ! $has_shortcode ) ) {
+						$allowed = false;
+						break;
+					}
+					if ( ( $has_my_account && ( ! is_string( $request['my-account'] ) || 'true' !== $request['my-account'] ) ) || ( $has_shortcode && ( ! is_string( $request['shortcode'] ) || 'true' !== $request['shortcode'] ) ) ) {
 						$allowed = false;
 						break;
 					}
@@ -569,11 +612,62 @@ class Main {
 				break;
 		}
 
+		// non-managers: enforce the same policy that decided whether the link was rendered
+		if ( 'logged_in' === $access_type && ! $full_permission && $order && ( isset( $request['my-account'] ) || isset( $request['shortcode'] ) ) ) {
+			$policy_allowed = false;
+
+			$frontend_instance = WPO_WCPDF()->get_instance( 'frontend' );
+			$frontend_instance->disable_storing_document_settings();
+			try {
+				if ( isset( $request['my-account'] ) ) {
+					// replay the My Account actions and check the requested link is there (credit notes are rendered on the parent order)
+					$replay_order = $order;
+					if ( $order instanceof \WC_Order_Refund ) {
+						$parent_order = wc_get_order( $order->get_parent_id() );
+						if ( $parent_order ) {
+							$replay_order = $parent_order;
+						}
+					}
+
+					$actions    = $frontend_instance->my_account_invoice_actions( array(), $replay_order );
+					$action_key = $document_type . ( 'xml' === $output ? '_xml' : '' );
+
+					$policy_allowed = isset( $actions[ $action_key ] );
+				} else {
+					// same check as Frontend::generate_document_shortcode()
+					$policy_document = wcpdf_get_document( $document_type, $order ); // no init
+					$policy_allowed  = $policy_document && $policy_document->is_allowed();
+				}
+			} finally {
+				$frontend_instance->restore_storing_document_settings();
+			}
+
+			if ( ! $policy_allowed ) {
+				$allowed = false;
+			}
+		}
+
 		$allowed = apply_filters( 'wpo_wcpdf_check_privs', $allowed, $order_ids );
 
 		if ( ! $valid_credentials || ! $allowed ) {
 			$message = esc_attr__( 'You do not have sufficient permissions to access this page.', 'woocommerce-pdf-invoices-packing-slips' );
 			wcpdf_safe_redirect_or_die( $redirect_url, $message );
+		}
+
+		// Refund objects only support specific document types (e.g. credit notes).
+		if ( $order instanceof \WC_Order_Refund ) {
+			/**
+			 * Filters the document types that may be generated for a refund object.
+			 *
+			 * @param string[]         $allowed_document_types Document types allowed on refund objects.
+			 * @param \WC_Order_Refund $order                  The refund object.
+			 */
+			$allowed_document_types = apply_filters( 'wpo_ips_refund_allowed_document_types', array( 'credit-note' ), $order );
+
+			if ( ! in_array( $document_type, $allowed_document_types, true ) ) {
+				$message = esc_attr__( 'You do not have sufficient permissions to access this page.', 'woocommerce-pdf-invoices-packing-slips' );
+				wcpdf_safe_redirect_or_die( $redirect_url, $message );
+			}
 		}
 
 		// if we got here, we're safe to go!
@@ -743,9 +837,17 @@ class Main {
 		$template_path     = '';
 		$settings_instance = WPO_WCPDF()->get_instance( 'settings' );
 
-		if ( isset( $_POST['action'] ) && 'wpo_wcpdf_preview' === sanitize_text_field( wp_unslash( $_POST['action'] ) ) && ! empty( $_POST['data'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// This runs at init (via the document constructors), before the AJAX handler's own
+		// checks, so the preview data is only parsed for requests that pass the same nonce
+		// action, nonce field and capability check as Settings::ajax_preview() (includes/Settings.php:301,228).
+		if (
+			isset( $_POST['action'] ) && 'wpo_wcpdf_preview' === sanitize_text_field( wp_unslash( $_POST['action'] ) ) &&
+			isset( $_POST['data'] ) && is_string( $_POST['data'] ) && '' !== $_POST['data'] &&
+			isset( $_REQUEST['security'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['security'] ) ), 'wpo_wcpdf_preview' ) &&
+			$settings_instance->user_can_manage_settings()
+		) {
 			// parse form data
-			parse_str( wp_unslash( $_POST['data'] ), $form_data ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			parse_str( wp_unslash( $_POST['data'] ), $form_data ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 			$form_data   = stripslashes_deep( $form_data );
 			$selected_id = sanitize_text_field( $form_data['wpo_wcpdf_settings_general']['template_path'] ?? '' );
@@ -1682,33 +1784,6 @@ class Main {
 	}
 
 	/**
-	 * Set the default PHPMailer validator to 'php' ( which uses filter_var($address, FILTER_VALIDATE_EMAIL) )
-	 * This avoids issues with the presence of attachments affecting email address validation in some distros of PHP 7.3
-	 * See: https://wordpress.org/support/topic/invalid-address-setfrom/#post-11583815
-	 * Fixed in WP5.5 due to upgrade to newer PHPMailer
-	 * 
-	 * @param array $mailArray The array of mail data being passed to PHPMailer
-	 * @return array The unmodified mail array, after setting the PHPMailer validator
-	 */
-	public function set_phpmailer_validator( array $mailArray ): array {
-		if ( version_compare( get_bloginfo( 'version' ), '5.5-dev', '>=' ) ) {
-			return $mailArray;
-		}
-		
-		global $phpmailer;
-		
-		if ( ! $phpmailer instanceof \PHPMailer ) {
-			require_once ABSPATH . WPINC . '/class-phpmailer.php';
-			require_once ABSPATH . WPINC . '/class-smtp.php';
-			$phpmailer = new \PHPMailer( true );
-		}
-		
-		$phpmailer::$validator = 'php';
-
-		return $mailArray;
-	}
-
-	/**
 	 * Log document creation to order notes
 	 *
 	 * @param OrderDocument $document
@@ -2178,6 +2253,50 @@ class Main {
 	}
 
 	/**
+	 * Add invoice number to the order report response.
+	 *
+	 * @param \WP_REST_Response $response The REST API response object.
+	 * @return \WP_REST_Response Modified REST API response object with invoice number included.
+	 */
+	public function add_invoice_number_to_order_report( \WP_REST_Response $response ): \WP_REST_Response {
+		if ( is_array( $response->data ) && isset( $response->data['order_id'] ) ) {
+			$order = wc_get_order( absint( $response->data['order_id'] ) );
+			if ( ! empty( $order ) ) {
+				$response->data['invoice_number'] = (string) $order->get_meta( '_wcpdf_invoice_number', true );
+			}
+		}
+
+		return $response;
+	}
+
+	/**
+	 * Add invoice number header to the order export columns.
+	 *
+	 * @param array $export_columns The existing export columns.
+	 * @return array Modified export columns with invoice number header included.
+	 */
+	public function add_invoice_number_header_to_order_export( array $export_columns ): array {
+		$export_columns['invoice_number'] = __( 'Invoice Number', 'woocommerce-pdf-invoices-packing-slips' );
+
+		return $export_columns;
+	}
+
+	/**
+	 * Add invoice number value to the order export data.
+	 *
+	 * @param array $export_item The existing export item data.
+	 * @param array $item The original item data containing the order information.
+	 * @return array Modified export item data with invoice number included.
+	 */
+	public function add_invoice_number_value_to_order_export( array $export_item, array $item ): array {
+		if ( ! empty( $item['invoice_number'] ) ) {
+			$export_item['invoice_number'] = $item['invoice_number'];
+		}
+
+		return $export_item;
+	}
+
+	/**
 	 * Trigger custom webhook when a document is saved.
 	 *
 	 * @param OrderDocument $document
@@ -2247,10 +2366,11 @@ class Main {
 	 *
 	 * @param null|string $document_type
 	 * @param null|\WC_Abstract_Order $order
+	 * @param null|OrderDocument $document Document passed by the template; templates that only pass two args get a new instance.
 	 *
 	 * @return void
 	 */
-	public function display_due_date_table_row( ?string $document_type = null, ?\WC_Abstract_Order $order = null ): void {
+	public function display_due_date_table_row( ?string $document_type = null, ?\WC_Abstract_Order $order = null, ?OrderDocument $document = null ): void {
 		if ( empty( $order ) || empty( $document_type ) ) {
 			return;
 		}
@@ -2273,7 +2393,7 @@ class Main {
 			return;
 		}
 
-		$document = wcpdf_get_document( $document_type, $order );
+		$document = $document ?? wcpdf_get_document( $document_type, $order );
 
 		if ( ! $document ) {
 			return;
@@ -2287,10 +2407,13 @@ class Main {
 			return;
 		}
 
+		$due_date_datetime = new \WC_DateTime( "@{$due_date_timestamp}" );
+		$due_date_datetime->setTimezone( wp_timezone() );
+
 		$due_date = apply_filters_deprecated(
 			'wpo_wcpdf_due_date_display',
 			array(
-				date_i18n( wcpdf_date_format( $document, 'due_date' ), $due_date_timestamp ),
+				$due_date_datetime->date_i18n( wcpdf_date_format( $document, 'due_date' ) ),
 				$due_date_timestamp,
 				$document_type,
 				$document
@@ -2312,122 +2435,202 @@ class Main {
 	}
 
 	/**
-	 * Handle document link in emails.
+	 * Display checkout field table row in the order data section.
+	 *
+	 * Business identifiers are rendered below the billing address instead.
+	 *
+	 * @param null|string $document_type
+	 * @param null|\WC_Abstract_Order $order
+	 * @param null|OrderDocument $document Document passed by the template; templates that only pass two args get a new instance.
 	 *
 	 * @return void
 	 */
-	public function handle_document_link_in_emails(): void {
-		$email_hooks = array();
-		$plugin      = WPO_WCPDF();
-		$documents   = $plugin->get_instance( 'documents' )->get_documents();
-		$settings    = $plugin->get_instance( 'settings' );
+	public function display_checkout_field_table_row( ?string $document_type = null, ?\WC_Abstract_Order $order = null, ?OrderDocument $document = null ): void {
+		$document = $this->get_checkout_field_document( $document_type, $order, $document, false );
 
-		foreach ( $documents as $document ) {
-			$document_settings = $settings->get_document_settings( $document->get_type(), 'pdf' );
-			$email_placement   = $document_settings['include_email_link_placement'] ?? '';
-
-			if ( ! empty( $email_placement ) ) {
-				$email_hooks[] = 'woocommerce_email_' . $email_placement;
-			}
+		if ( ! $document ) {
+			return;
 		}
 
-		$email_hooks = array_unique( apply_filters( 'wpo_wcpdf_add_document_link_to_email_hooks', $email_hooks ) );
+		echo '<tr class="checkout-field">
+			<th>', esc_html( $document->get_checkout_field_title() ), '</th>
+			<td>', esc_html( $document->get_checkout_field_value() ), '</td>
+		</tr>';
+	}
 
-		foreach ( $email_hooks as $email_hook ) {
-			if ( 'woocommerce_email_customer_address_section' === $email_hook ) {
-				add_action( $email_hook, array( $this, 'add_document_link_to_address_section' ), 10, 4 );
-			} else {
-				add_action( $email_hook, array( $this, 'add_document_link_to_email' ), 10, 4 );
-			}
+	/**
+	 * Display a checkout business identifier below the billing address.
+	 *
+	 * @param null|string             $document_type Document type.
+	 * @param null|\WC_Abstract_Order $order         Order object.
+	 * @param null|OrderDocument      $document      Document passed by the template; templates that only pass two args get a new instance.
+	 *
+	 * @return void
+	 */
+	public function display_checkout_field_billing_address(
+		?string $document_type = null,
+		?\WC_Abstract_Order $order = null,
+		?OrderDocument $document = null
+	): void {
+		$document = $this->get_checkout_field_document( $document_type, $order, $document, true );
+
+		if ( ! $document ) {
+			return;
 		}
+
+		echo '<div class="checkout-field">',
+			esc_html( $document->get_checkout_field_title() ), ' ',
+			esc_html( $document->get_checkout_field_value() ),
+		'</div>';
+	}
+
+	/**
+	 * Resolve the document for checkout field display at a given placement.
+	 *
+	 * @param null|string             $document_type         Document type.
+	 * @param null|\WC_Abstract_Order $order                 Order object.
+	 * @param null|OrderDocument      $document              Document passed by the template, if any.
+	 * @param bool                    $below_billing_address Whether the caller renders below the billing address.
+	 *
+	 * @return OrderDocument|null Document when the checkout field should be shown at this placement, null otherwise.
+	 */
+	private function get_checkout_field_document(
+		?string $document_type,
+		?\WC_Abstract_Order $order,
+		?OrderDocument $document,
+		bool $below_billing_address
+	): ?OrderDocument {
+		if ( empty( $order ) || empty( $document_type ) ) {
+			return null;
+		}
+
+		$document = $document ?? wcpdf_get_document( $document_type, $order );
+
+		if (
+			! $document ||
+			! is_callable( array( $document, 'show_checkout_field' ) ) ||
+			! $document->show_checkout_field()
+		) {
+			return null;
+		}
+
+		$is_business_identifier = in_array(
+			$document->get_checkout_field_type(),
+			array( CheckoutField::TYPE_VAT_NUMBER, CheckoutField::TYPE_REGISTRATION_NUMBER ),
+			true
+		);
+
+		return $is_business_identifier === $below_billing_address ? $document : null;
 	}
 
 	/**
 	 * Wrapper for woocommerce_email_customer_address_section hook.
 	 * Since different parameters sent to this hook, we use a wrapper for it.
+	 * Parameters are untyped and have defaults because third parties may fire this hook
+	 * with fewer or unexpected arguments.
 	 *
-	 * @param string $type
-	 * @param \WC_Abstract_Order $order
-	 * @param bool $sent_to_admin
-	 * @param bool $plain_text
+	 * @param mixed|string             $type
+	 * @param mixed|\WC_Abstract_Order $order
+	 * @param mixed|bool               $sent_to_admin
+	 * @param mixed|bool               $plain_text
 	 * @return void
 	 */
-	public function add_document_link_to_address_section( string $type, \WC_Abstract_Order $order, bool $sent_to_admin, bool $plain_text ): void {
+	public function add_document_link_to_address_section( $type = '', $order = null, $sent_to_admin = false, $plain_text = false ): void {
 		// Since this hook doesn’t pass the $email object, we pass null (or create a dummy if needed).
 		$this->add_document_link_to_email( $order, $sent_to_admin, $plain_text, null );
 	}
 
 	/**
 	 * Add document download link to the email.
+	 * Parameters are untyped because third parties may fire these hooks with unexpected values,
+	 * and any failure is logged instead of aborting the email.
 	 *
-	 * @param \WC_Abstract_Order $order
-	 * @param bool $sent_to_admin
-	 * @param bool $plain_text
-	 * @param mixed|\WC_Email $email Some third-parties might send different values.
+	 * @param mixed|\WC_Abstract_Order $order
+	 * @param mixed|bool               $sent_to_admin
+	 * @param mixed|bool               $plain_text
+	 * @param mixed|\WC_Email          $email Some third-parties might send different values or omit this argument.
 	 * @return void
 	 */
-	public function add_document_link_to_email( \WC_Abstract_Order $order, bool $sent_to_admin, bool $plain_text, $email ): void {
-		$endpoint_instance = WPO_WCPDF()->get_instance( 'endpoint' );
-		
-		// Check if document access type is 'full'.
-		$is_full_access_type = 'full' === $endpoint_instance->get_document_link_access_type();
-
-		// Early exit if the requirements are not met
-		if ( ! apply_filters( 'wpo_wcpdf_add_document_link_to_email_requirements_met', $is_full_access_type, $order, $sent_to_admin, $plain_text, $email ) ) {
+	public function add_document_link_to_email( $order, $sent_to_admin, $plain_text, $email = null ): void {
+		if ( ! $order instanceof \WC_Abstract_Order ) {
 			return;
 		}
 
-		$allowed_document_types = apply_filters( 'wpo_wcpdf_add_document_link_to_email_allowed_document_types', array( 'invoice' ), $order, $sent_to_admin, $plain_text, $email );
-		$documents              = WPO_WCPDF()->get_instance( 'documents' )->get_documents();
+		$sent_to_admin = (bool) $sent_to_admin;
+		$plain_text    = (bool) $plain_text;
+
+		try {
+			$endpoint_instance = WPO_WCPDF()->get_instance( 'endpoint' );
+
+			// Check if document access type is 'full'.
+			$is_full_access_type = 'full' === $endpoint_instance->get_document_link_access_type();
+
+			// Early exit if the requirements are not met
+			if ( ! apply_filters( 'wpo_wcpdf_add_document_link_to_email_requirements_met', $is_full_access_type, $order, $sent_to_admin, $plain_text, $email ) ) {
+				return;
+			}
+
+			$allowed_document_types = apply_filters( 'wpo_wcpdf_add_document_link_to_email_allowed_document_types', array( 'invoice' ), $order, $sent_to_admin, $plain_text, $email );
+			$documents              = WPO_WCPDF()->get_instance( 'documents' )->get_documents();
+		} catch ( \Throwable $e ) {
+			wcpdf_log_error( sprintf( 'Document links could not be added to the email for order ID# %s: %s', $order->get_id(), $e->getMessage() ), 'critical', $e );
+			return;
+		}
 
 		foreach ( $documents as $document ) {
-			$document_settings = WPO_WCPDF()->get_instance( 'settings' )->get_document_settings( $document->get_type(), 'pdf' );
-			$selected_emails   = $document_settings['include_email_link'] ?? array();
-			$email_placement   = $document_settings['include_email_link_placement'] ?? '';
+			try {
+				$document_settings = WPO_WCPDF()->get_instance( 'settings' )->get_document_settings( $document->get_type(), 'pdf' );
+				$selected_emails   = $document_settings['include_email_link'] ?? array();
+				$email_placement   = $document_settings['include_email_link_placement'] ?? '';
 
-			// Skip if no email placement is set.
-			if ( empty( $email_placement ) ) {
+				// Skip if no email placement is set.
+				if ( empty( $email_placement ) ) {
+					continue;
+				}
+
+				$email_id   = ( $email instanceof \WC_Email ) ? $email->id : '';
+				$is_allowed =
+					in_array( $document->get_type(), $allowed_document_types, true ) &&
+					in_array( $email_id, $selected_emails, true ) &&
+					( 'woocommerce_email_' . $email_placement ) === current_filter();
+
+				if ( ! apply_filters( 'wpo_wcpdf_add_document_link_to_email_is_allowed', $is_allowed, $order, $sent_to_admin, $plain_text, $email ) ) {
+					continue;
+				}
+
+				$document = wcpdf_get_document( $document->get_type(), $order );
+
+				if ( ! $document ) {
+					continue;
+				}
+
+				if (
+					! $document->exists() &&
+					apply_filters( 'wpo_wcpdf_add_document_link_to_email_skip_missing_documents', false, $document, $order, $sent_to_admin, $plain_text, $email )
+				) {
+					continue;
+				}
+
+				$link_text = sprintf(
+					/* translators: %s: Document type */
+					__( 'View %s (PDF)', 'woocommerce-pdf-invoices-packing-slips' ),
+					wp_kses_post( $document->get_type() )
+				);
+				$link_url  = $endpoint_instance->get_document_link( $order, $document->get_type(), array(), true );
+
+				$document_link = sprintf(
+					'<p><a id="%s" href="%s" target="_blank">%s</a></p>',
+					esc_attr( 'wpo_wcpdf_' . $document->get_type() . '_document_link' ),
+					esc_url( $link_url ),
+					esc_html( $link_text )
+				);
+
+				echo wp_kses_post( apply_filters( 'wpo_wcpdf_add_document_download_link_to_email', $document_link, $document, $order, $sent_to_admin, $plain_text, $email ) );
+			} catch ( \Throwable $e ) {
+				$document_type = is_object( $document ) && is_callable( array( $document, 'get_type' ) ) ? $document->get_type() : 'unknown';
+				wcpdf_log_error( sprintf( 'Document link (%s) could not be added to the email for order ID# %s: %s', $document_type, $order->get_id(), $e->getMessage() ), 'critical', $e );
 				continue;
 			}
-
-			$email_id   = ( $email instanceof \WC_Email ) ? $email->id : '';
-			$is_allowed =
-				in_array( $document->get_type(), $allowed_document_types, true ) &&
-				in_array( $email_id, $selected_emails, true ) &&
-				( 'woocommerce_email_' . $email_placement ) === current_filter();
-
-			if ( ! apply_filters( 'wpo_wcpdf_add_document_link_to_email_is_allowed', $is_allowed, $order, $sent_to_admin, $plain_text, $email ) ) {
-				continue;
-			}
-
-			$document = wcpdf_get_document( $document->get_type(), $order );
-
-			if ( ! $document ) {
-				continue;
-			}
-
-			if (
-				! $document->exists() &&
-				apply_filters( 'wpo_wcpdf_add_document_link_to_email_skip_missing_documents', false, $document, $order, $sent_to_admin, $plain_text, $email )
-			) {
-				continue;
-			}
-
-			$link_text = sprintf(
-				/* translators: %s: Document type */
-				__( 'View %s (PDF)', 'woocommerce-pdf-invoices-packing-slips' ),
-				wp_kses_post( $document->get_type() )
-			);
-			$link_url  = $endpoint_instance->get_document_link( $order, $document->get_type(), array(), true );
-
-			$document_link = sprintf(
-				'<p><a id="%s" href="%s" target="_blank">%s</a></p>',
-				esc_attr( 'wpo_wcpdf_' . $document->get_type() . '_document_link' ),
-				esc_url( $link_url ),
-				esc_html( $link_text )
-			);
-
-			echo wp_kses_post( apply_filters( 'wpo_wcpdf_add_document_download_link_to_email', $document_link, $document, $order, $sent_to_admin, $plain_text, $email ) );
 		}
 	}
 

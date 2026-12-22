@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.0.0-rc.5\n"
+"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-pdf-invoices-packing-slips\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-29T09:06:17+00:00\n"
+"POT-Creation-Date: 2026-12-21T12:39:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-pdf-invoices-packing-slips\n"
@@ -44,201 +44,201 @@ msgstr ""
 msgid "Enterprise number"
 msgstr ""
 
-#: edi/IdentifierMappings.php:150
+#: edi/IdentifierMappings.php:153
 msgid "Company Code"
 msgstr ""
 
-#: edi/IdentifierMappings.php:183
+#: edi/IdentifierMappings.php:186
 msgid "Organization Identifier"
 msgstr ""
 
-#: edi/IdentifierMappings.php:208
+#: edi/IdentifierMappings.php:211
 msgid "SIREN"
 msgstr ""
 
-#: edi/IdentifierMappings.php:297
+#: edi/IdentifierMappings.php:300
 msgid "Codice Fiscale"
 msgstr ""
 
-#: edi/IdentifierMappings.php:316
+#: edi/IdentifierMappings.php:319
 msgid "Legal entity code"
 msgstr ""
 
-#: edi/IdentifierMappings.php:349
+#: edi/IdentifierMappings.php:352
 msgid "Unified registration number"
 msgstr ""
 
-#: edi/IdentifierMappings.php:382
+#: edi/IdentifierMappings.php:385
 msgid "KVK number"
 msgstr ""
 
-#: edi/IdentifierMappings.php:401
+#: edi/IdentifierMappings.php:407
 #: edi/Standards/EN16931.php:536
 msgid "Organisasjonsnummer"
 msgstr ""
 
-#: edi/IdentifierMappings.php:462
+#: edi/IdentifierMappings.php:471
 #: edi/Standards/EN16931.php:237
 #: edi/Standards/EN16931.php:355
 msgid "Organisationsnummer"
 msgstr ""
 
-#: edi/IdentifierMappings.php:562
+#: edi/IdentifierMappings.php:574
 #: includes/CheckoutField.php:61
-#: includes/CheckoutField.php:258
+#: includes/CheckoutField.php:268
 msgid "Company registration number"
 msgstr ""
 
-#: edi/Peppol.php:91
+#: edi/Peppol.php:89
 msgid "Peppol is not available."
 msgstr ""
 
-#: edi/Peppol.php:117
+#: edi/Peppol.php:115
 msgid "Peppol Settings"
 msgstr ""
 
-#: edi/Peppol.php:119
-#: includes/Settings/SettingsEDI.php:216
+#: edi/Peppol.php:117
+#: includes/Settings/SettingsEDI.php:218
 msgid "Peppol Endpoint ID"
 msgstr ""
 
-#: edi/Peppol.php:123
+#: edi/Peppol.php:121
 msgid "Specify the Peppol Endpoint ID."
 msgstr ""
 
-#: edi/Peppol.php:127
+#: edi/Peppol.php:125
 msgid "Example: 0088:123456789"
 msgstr ""
 
 #. translators: %1$s: open link anchor, %2$s: close link anchor
-#: edi/Peppol.php:132
-#: includes/Settings/SettingsEDI.php:224
+#: edi/Peppol.php:130
+#: includes/Settings/SettingsEDI.php:226
 #, php-format
 msgid "If you don't know the ID, you can search for it in the %1$sPeppol Directory%2$s."
 msgstr ""
 
-#: edi/Peppol.php:144
-#: edi/Peppol.php:491
-#: includes/Settings/SettingsEDI.php:245
+#: edi/Peppol.php:142
+#: edi/Peppol.php:489
+#: includes/Settings/SettingsEDI.php:247
 msgid "Peppol Endpoint Scheme (EAS)"
 msgstr ""
 
-#: edi/Peppol.php:146
-#: edi/Peppol.php:495
-#: includes/Settings/SettingsEDI.php:251
-#: includes/Settings/SettingsEDI.php:1299
+#: edi/Peppol.php:144
+#: edi/Peppol.php:493
+#: includes/Settings/SettingsEDI.php:253
+#: includes/Settings/SettingsEDI.php:1360
 #: views/advanced-tools.php:275
 #: views/advanced-tools.php:323
 msgid "Select"
 msgstr ""
 
-#: edi/Peppol.php:157
+#: edi/Peppol.php:155
 msgid "Specify the Electronic Address Scheme (EAS) for the Endpoint above."
 msgstr ""
 
 #. translators: %1$s: open link anchor, %2$s: close link anchor
-#: edi/Peppol.php:160
-#: includes/Settings/SettingsEDI.php:262
+#: edi/Peppol.php:158
+#: includes/Settings/SettingsEDI.php:264
 #, php-format
 msgid "For more information on each Endpoint Address Scheme (EAS), refer to the %1$sofficial Peppol EAS list%2$s."
 msgstr ""
 
-#: edi/Peppol.php:172
-#: includes/Admin.php:1391
+#: edi/Peppol.php:170
+#: includes/Admin.php:1472
 msgid "Save changes"
 msgstr ""
 
-#: edi/Peppol.php:192
+#: edi/Peppol.php:190
 msgid "Peppol settings could not be saved. Please try again."
 msgstr ""
 
-#: edi/Peppol.php:213
+#: edi/Peppol.php:211
 msgid "Peppol settings saved."
 msgstr ""
 
-#: edi/Peppol.php:238
-#: edi/Peppol.php:466
+#: edi/Peppol.php:236
+#: edi/Peppol.php:464
 msgid "I need a Peppol invoice (business purchase)"
 msgstr ""
 
-#: edi/Peppol.php:256
-#: edi/Peppol.php:482
+#: edi/Peppol.php:254
+#: edi/Peppol.php:480
 msgid "Peppol identifier"
 msgstr ""
 
-#: edi/Peppol.php:280
+#: edi/Peppol.php:278
 msgid "Endpoint Scheme (EAS)"
 msgstr ""
 
-#: edi/Peppol.php:293
+#: edi/Peppol.php:291
 msgid "Invalid Endpoint Scheme."
 msgstr ""
 
-#: edi/Peppol.php:743
+#: edi/Peppol.php:741
 msgid "Missing billing country or VAT number."
 msgstr ""
 
-#: edi/Peppol.php:752
+#: edi/Peppol.php:750
 msgid "No valid Peppol Endpoint ID could be derived from the VAT number."
 msgstr ""
 
-#: edi/Peppol.php:905
-#: edi/Peppol.php:973
+#: edi/Peppol.php:917
+#: edi/Peppol.php:985
 msgid "Override (edit manually)"
 msgstr ""
 
-#: edi/Peppol.php:1072
-#: includes/Admin.php:2407
+#: edi/Peppol.php:1084
+#: includes/Admin.php:2458
 msgid "The identifier must be in \"scheme:value\" format (for example 0088:123456789)."
 msgstr ""
 
-#: edi/Peppol.php:1086
-#: edi/Peppol.php:1184
+#: edi/Peppol.php:1098
+#: edi/Peppol.php:1196
 msgid "Peppol Endpoint ID is empty."
 msgstr ""
 
 #. translators: 1: entered identifier, 2: Peppol Directory URL
-#: edi/Peppol.php:1108
+#: edi/Peppol.php:1120
 #, php-format
 msgid "The identifier \"%1$s\" was found without a scheme. Please enter it in \"scheme:value\" format. You can search for the correct scheme and identifier in the %2$s."
 msgstr ""
 
-#: edi/Peppol.php:1113
-#: edi/Peppol.php:1139
-#: edi/Peppol.php:1162
+#: edi/Peppol.php:1125
+#: edi/Peppol.php:1151
+#: edi/Peppol.php:1174
 msgid "Peppol Directory"
 msgstr ""
 
 #. translators: 1: entered identifier, 2: Peppol Directory URL
-#: edi/Peppol.php:1134
+#: edi/Peppol.php:1146
 #, php-format
 msgid "No Peppol participant was found for \"%1$s\". Please confirm the scheme and identifier in the %2$s."
 msgstr ""
 
 #. translators: 1: entered identifier, 2: Peppol Directory URL
-#: edi/Peppol.php:1157
+#: edi/Peppol.php:1169
 #, php-format
 msgid "We could not find a Peppol participant with this scheme and identifier. Please check the scheme or search in the %2$s. Below are participants found for this identifier value:"
 msgstr ""
 
 #. translators: %s: error message
-#: edi/Peppol.php:1305
+#: edi/Peppol.php:1317
 #, php-format
 msgid "Peppol Directory request failed: %s"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: edi/Peppol.php:1319
+#: edi/Peppol.php:1331
 #, php-format
 msgid "Peppol Directory returned an unexpected status code: %d"
 msgstr ""
 
-#: edi/Peppol.php:1330
+#: edi/Peppol.php:1342
 msgid "Peppol Directory returned an invalid JSON response."
 msgstr ""
 
 #. translators: %s: endpoint ID
-#: edi/Peppol.php:1453
+#: edi/Peppol.php:1465
 #, php-format
 msgid "We found the following participant(s) related to \"%s\":"
 msgstr ""
@@ -276,7 +276,7 @@ msgid "Services outside scope of tax"
 msgstr ""
 
 #: edi/Standards/EN16931.php:50
-#: includes/Settings/SettingsEDI.php:950
+#: includes/Settings/SettingsEDI.php:1011
 msgid "Standard rate"
 msgstr ""
 
@@ -2200,426 +2200,438 @@ msgstr ""
 msgid "Payment due within %d days"
 msgstr ""
 
-#: includes/Admin.php:249
-#: includes/Admin.php:2049
+#: includes/Admin.php:248
 #: includes/Assets.php:372
-#: includes/Documents/Invoice.php:405
-#: includes/Main.php:1678
+#: includes/Documents/Invoice.php:430
+#: includes/Main.php:1780
+#: includes/Main.php:2279
 #: views/setup-wizard/display-options.php:83
 msgid "Invoice Number"
 msgstr ""
 
-#: includes/Admin.php:250
-#: includes/Documents/Invoice.php:373
-#: includes/Main.php:1679
+#: includes/Admin.php:249
+#: includes/Documents/Invoice.php:398
+#: includes/Main.php:1781
 #: views/setup-wizard/display-options.php:62
 msgid "Invoice Date"
 msgstr ""
 
-#: includes/Admin.php:448
+#: includes/Admin.php:434
+msgid "The \"All\" search option does not include invoice numbers while the WooCommerce HPOS full-text search index is enabled."
+msgstr ""
+
+#: includes/Admin.php:435
+msgid "Search with the \"Invoice numbers\" option instead"
+msgstr ""
+
+#: includes/Admin.php:508
 msgid "Send order email"
 msgstr ""
 
-#: includes/Admin.php:459
+#: includes/Admin.php:519
 msgid "Create PDF"
 msgstr ""
 
-#: includes/Admin.php:469
+#: includes/Admin.php:529
 msgid "PDF document data"
 msgstr ""
 
-#: includes/Admin.php:481
-#: includes/Settings.php:249
-#: includes/Settings/SettingsDebug.php:808
+#: includes/Admin.php:541
+#: includes/Settings.php:250
+#: includes/Settings/SettingsDebug.php:843
 msgid "E-Documents"
 msgstr ""
 
-#: includes/Admin.php:502
+#: includes/Admin.php:588
 msgid "Choose an email to send&hellip;"
 msgstr ""
 
-#: includes/Admin.php:523
+#: includes/Admin.php:607
 msgid "Save order & send email"
 msgstr ""
 
-#: includes/Admin.php:601
+#: includes/Admin.php:682
 msgid "Mark printed"
 msgstr ""
 
-#: includes/Admin.php:603
+#: includes/Admin.php:684
 msgid "Unmark"
 msgstr ""
 
-#: includes/Admin.php:688
+#: includes/Admin.php:769
 msgid "E-Documents require that the PDF version of the same document type is generated first."
 msgstr ""
 
 #. translators: settings link
-#: includes/Admin.php:698
+#: includes/Admin.php:779
 #, php-format
 msgid "Tax Classification for E-Documents is not set. Please configure it in %s."
 msgstr ""
 
-#: includes/Admin.php:699
+#: includes/Admin.php:780
 msgid "the settings"
 msgstr ""
 
-#: includes/Admin.php:714
+#: includes/Admin.php:795
 msgid "Actions"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:740
+#: includes/Admin.php:821
 #, php-format
 msgid "%s sent to Network"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:760
+#: includes/Admin.php:841
 #, php-format
 msgid "%s dispatch already scheduled"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:775
+#: includes/Admin.php:856
 #, php-format
 msgid "Send %s to Network"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:793
+#: includes/Admin.php:874
 #, php-format
 msgid "Resend %s to Network"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:806
+#: includes/Admin.php:887
 #, php-format
 msgid "Update %s"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:837
+#: includes/Admin.php:918
 #, php-format
 msgid "Download %s"
 msgstr ""
 
-#: includes/Admin.php:861
-#: includes/Admin.php:1845
+#: includes/Admin.php:942
+#: includes/Admin.php:1944
 msgid "Invalid security token."
 msgstr ""
 
-#: includes/Admin.php:870
+#: includes/Admin.php:951
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: includes/Admin.php:883
+#: includes/Admin.php:964
 msgid "Invalid order ID or values."
 msgstr ""
 
-#: includes/Admin.php:894
+#: includes/Admin.php:975
 msgid "Order not found."
 msgstr ""
 
-#: includes/Admin.php:904
+#: includes/Admin.php:985
 msgid "You do not have permission to edit this order."
 msgstr ""
 
-#: includes/Admin.php:917
+#: includes/Admin.php:998
 msgid "Peppol identifiers saved successfully."
 msgstr ""
 
-#: includes/Admin.php:941
+#: includes/Admin.php:1022
 msgid "Invoice number:"
 msgstr ""
 
-#: includes/Admin.php:944
+#: includes/Admin.php:1025
 msgid "Invoice date:"
 msgstr ""
 
-#: includes/Admin.php:947
+#: includes/Admin.php:1028
 msgid "Invoice display date:"
 msgstr ""
 
-#: includes/Admin.php:950
+#: includes/Admin.php:1031
 msgid "Invoice created via:"
 msgstr ""
 
-#: includes/Admin.php:953
+#: includes/Admin.php:1034
 msgid "Notes (displayed in the invoice):"
 msgstr ""
 
-#: includes/Admin.php:1194
+#: includes/Admin.php:1275
 msgid "View more details"
 msgstr ""
 
-#: includes/Admin.php:1195
+#: includes/Admin.php:1276
 msgid "Hide details"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:1206
+#: includes/Admin.php:1287
 #, php-format
 msgid "Set %s number & date"
 msgstr ""
 
-#: includes/Admin.php:1215
+#: includes/Admin.php:1296
 msgid "You do not have sufficient permissions to edit this document."
 msgstr ""
 
-#: includes/Admin.php:1228
+#: includes/Admin.php:1309
 msgid "Number prefix"
 msgstr ""
 
-#: includes/Admin.php:1232
-#: includes/Documents/Invoice.php:441
+#: includes/Admin.php:1313
+#: includes/Documents/Invoice.php:466
 msgid "If set, this value will be used as number prefix."
 msgstr ""
 
 #. translators: 1. document slug, 2-3 placeholders
-#: includes/Admin.php:1235
-#: includes/Admin.php:1255
-#: includes/Documents/Invoice.php:443
-#: includes/Documents/Invoice.php:452
+#: includes/Admin.php:1316
+#: includes/Admin.php:1336
+#: includes/Documents/Invoice.php:468
+#: includes/Documents/Invoice.php:477
 #, php-format
 msgid "You can use the %1$s year and/or month with the %2$s or %3$s placeholders respectively."
 msgstr ""
 
-#: includes/Admin.php:1248
+#: includes/Admin.php:1329
 msgid "Number suffix"
 msgstr ""
 
-#: includes/Admin.php:1252
-#: includes/Documents/Invoice.php:450
+#: includes/Admin.php:1333
+#: includes/Documents/Invoice.php:475
 msgid "If set, this value will be used as number suffix."
 msgstr ""
 
-#: includes/Admin.php:1268
+#: includes/Admin.php:1349
 msgid "Number padding"
 msgstr ""
 
 #. translators: 1. example number, 2. document type, 3. example number without padding, 4. example number with padding
-#: includes/Admin.php:1272
-#: includes/Documents/Invoice.php:463
+#: includes/Admin.php:1353
+#: includes/Documents/Invoice.php:488
 #, php-format
 msgid "Enter the number of digits you want to use as padding. For instance, enter %1$s to display the %2$s number %3$s as %4$s, filling it with zeros until the number set as padding is reached."
 msgstr ""
 
 #. translators: %1$s: open anchor tag, %2$s: close anchor tag
-#: includes/Admin.php:1288
-#: includes/Documents/Invoice.php:473
+#: includes/Admin.php:1369
+#: includes/Documents/Invoice.php:498
 #, php-format
 msgid "For more information about setting up the number format and see the available placeholders for the prefix and suffix, check this article: %1$sNumber format explained%2$s"
 msgstr ""
 
 #. translators: %s document title
-#: includes/Admin.php:1302
+#: includes/Admin.php:1383
 #, php-format
 msgid "%s number"
 msgstr ""
 
-#: includes/Admin.php:1310
+#: includes/Admin.php:1391
 msgid "Formatted number"
 msgstr ""
 
 #. translators: %1$s: open anchor tag, %2$s: close anchor tag
-#: includes/Admin.php:1317
+#: includes/Admin.php:1398
 #, php-format
 msgid "Manually changing the document's plain number also requires updating the next document number in the %1$sdocument settings%2$s."
 msgstr ""
 
-#: includes/Admin.php:1321
+#: includes/Admin.php:1402
 msgid "Please note that changing the document number may create gaps in the numbering sequence."
 msgstr ""
 
 #. translators: %s document title
-#: includes/Admin.php:1334
+#: includes/Admin.php:1415
 #, php-format
 msgid "%s date"
 msgstr ""
 
-#: includes/Admin.php:1342
+#: includes/Admin.php:1423
 msgid "Hour"
 msgstr ""
 
-#: includes/Admin.php:1343
+#: includes/Admin.php:1424
 msgid "h"
 msgstr ""
 
-#: includes/Admin.php:1346
+#: includes/Admin.php:1427
 msgid "Minute"
 msgstr ""
 
-#: includes/Admin.php:1347
+#: includes/Admin.php:1428
 msgid "m"
 msgstr ""
 
-#: includes/Admin.php:1373
+#: includes/Admin.php:1454
 msgid "Notes"
 msgstr ""
 
-#: includes/Admin.php:1378
+#: includes/Admin.php:1459
 msgid "Displayed in the document!"
 msgstr ""
 
-#: includes/Admin.php:1392
-#: includes/Admin.php:2411
+#: includes/Admin.php:1473
+#: includes/Admin.php:2462
 msgid "Cancel"
 msgstr ""
 
 #. translators: %s: email title
-#: includes/Admin.php:1590
+#: includes/Admin.php:1673
 #, php-format
 msgid "%s email notification manually sent."
 msgstr ""
 
-#: includes/Admin.php:1645
+#: includes/Admin.php:1739
 msgid "Nonce expired!"
 msgstr ""
 
-#: includes/Admin.php:1653
+#: includes/Admin.php:1747
 msgid "Bad action!"
 msgstr ""
 
-#: includes/Admin.php:1659
+#: includes/Admin.php:1753
 msgid "Incomplete request!"
 msgstr ""
 
-#: includes/Admin.php:1665
+#: includes/Admin.php:1759
 msgid "No permissions!"
 msgstr ""
 
-#: includes/Admin.php:1691
+#: includes/Admin.php:1772
+msgid "Invalid form data!"
+msgstr ""
+
+#: includes/Admin.php:1790
 msgid "Document data saved!"
 msgstr ""
 
-#: includes/Admin.php:1692
+#: includes/Admin.php:1791
 msgid "An error occurred while saving the document data!"
 msgstr ""
 
-#: includes/Admin.php:1695
+#: includes/Admin.php:1794
 msgid "Document regenerated!"
 msgstr ""
 
-#: includes/Admin.php:1696
+#: includes/Admin.php:1795
 msgid "An error occurred while regenerating the document!"
 msgstr ""
 
-#: includes/Admin.php:1699
+#: includes/Admin.php:1798
 msgid "Document deleted!"
 msgstr ""
 
-#: includes/Admin.php:1700
+#: includes/Admin.php:1799
 msgid "An error occurred while deleting the document!"
 msgstr ""
 
-#: includes/Admin.php:1766
+#: includes/Admin.php:1865
 msgid "Document does not exist."
 msgstr ""
 
-#: includes/Admin.php:1780
+#: includes/Admin.php:1879
 msgid "Document is empty."
 msgstr ""
 
-#: includes/Admin.php:1824
+#: includes/Admin.php:1923
 msgid "DEBUG output enabled"
 msgstr ""
 
-#: includes/Admin.php:1857
+#: includes/Admin.php:1956
 msgid "You do not have sufficient permissions to perform this action."
 msgstr ""
 
-#: includes/Admin.php:1861
+#: includes/Admin.php:1960
 msgid "Invalid order ID."
 msgstr ""
 
-#: includes/Admin.php:1867
+#: includes/Admin.php:1966
 msgid "Invalid order."
 msgstr ""
 
-#: includes/Admin.php:1871
+#: includes/Admin.php:1970
 msgid "Invalid document type."
 msgstr ""
 
-#: includes/Admin.php:1877
+#: includes/Admin.php:1976
 msgid "Invalid document."
 msgstr ""
 
-#: includes/Admin.php:2152
+#: includes/Admin.php:2209
 msgid "Invoice numbers"
 msgstr ""
 
-#: includes/Admin.php:2252
+#: includes/Admin.php:2303
 msgid "RFND"
 msgstr ""
 
-#: includes/Admin.php:2252
+#: includes/Admin.php:2303
 msgid "ORD"
 msgstr ""
 
 #. translators: document title
-#: includes/Admin.php:2260
+#: includes/Admin.php:2311
 #, php-format
 msgid "XML %s"
 msgstr ""
 
-#: includes/Admin.php:2291
+#: includes/Admin.php:2342
 msgid "Identifier"
 msgstr ""
 
-#: includes/Admin.php:2293
+#: includes/Admin.php:2344
 #: includes/Assets.php:89
 msgid "Show"
 msgstr ""
 
-#: includes/Admin.php:2312
-#: includes/Admin.php:2345
-#: includes/Admin.php:2391
+#: includes/Admin.php:2363
+#: includes/Admin.php:2396
+#: includes/Admin.php:2442
 #: includes/Assets.php:343
-#: includes/Settings/SettingsEDI.php:869
+#: includes/Settings/SettingsEDI.php:895
 msgid "Missing"
 msgstr ""
 
-#: includes/Admin.php:2313
-#: includes/Admin.php:2346
-#: includes/Admin.php:2392
+#: includes/Admin.php:2364
+#: includes/Admin.php:2397
+#: includes/Admin.php:2443
 #: includes/Assets.php:344
-#: includes/Settings/SettingsEDI.php:870
+#: includes/Settings/SettingsEDI.php:896
 msgid "Optional"
 msgstr ""
 
-#: includes/Admin.php:2359
-#: includes/Settings/SettingsEDI.php:878
+#: includes/Admin.php:2410
+#: includes/Settings/SettingsEDI.php:904
 msgid "VAT number is missing the country prefix"
 msgstr ""
 
-#: includes/Admin.php:2374
+#: includes/Admin.php:2425
 msgid "Peppol"
 msgstr ""
 
-#: includes/Admin.php:2376
+#: includes/Admin.php:2427
 msgid "Edit"
 msgstr ""
 
-#: includes/Admin.php:2410
+#: includes/Admin.php:2461
 #: includes/Settings/SettingsCallbacks.php:919
 msgid "Save"
 msgstr ""
 
 #. translators: %s document title
-#: includes/Admin.php:2453
+#: includes/Admin.php:2504
 #, php-format
 msgid "Editing of %s number and date is currently disabled."
 msgstr ""
 
 #. translators: %1$s: open anchor tag, %2$s: close anchor tag, %3$s: setting name
-#: includes/Admin.php:2458
+#: includes/Admin.php:2509
 #, php-format
 msgid "If you need to enable this feature, you can do so in the %1$sAdvanced Settings%2$s section under %3$s."
 msgstr ""
 
-#: includes/Admin.php:2461
-#: includes/Settings/SettingsDebug.php:973
+#: includes/Admin.php:2512
+#: includes/Settings/SettingsDebug.php:1008
 msgid "Enable document data editing"
 msgstr ""
 
@@ -2660,8 +2672,8 @@ msgid "Preview"
 msgstr ""
 
 #: includes/Assets.php:123
-#: includes/Settings.php:168
-#: includes/Settings/SettingsDebug.php:1606
+#: includes/Settings.php:169
+#: includes/Settings/SettingsDebug.php:1641
 #: includes/Settings/SettingsEDI.php:34
 msgid "Settings"
 msgstr ""
@@ -2710,10 +2722,16 @@ msgid "Please select a document type"
 msgstr ""
 
 #: includes/Assets.php:307
+#: includes/Settings.php:1907
 #: includes/Settings/SettingsDebug.php:349
-#: includes/Settings/SettingsDebug.php:628
-#: includes/Settings/SettingsDebug.php:1768
-#: includes/Settings/SettingsDebug.php:2031
+#: includes/Settings/SettingsDebug.php:655
+#: includes/Settings/SettingsDebug.php:665
+#: includes/Settings/SettingsDebug.php:1803
+#: includes/Settings/SettingsDebug.php:2066
+#: includes/Settings/SettingsEDI.php:795
+#: includes/Settings/SettingsEDI.php:832
+#: includes/Settings/SettingsEDI.php:854
+#: includes/Settings/SettingsGeneral.php:961
 msgid "You are not allowed to perform this action."
 msgstr ""
 
@@ -2728,12 +2746,12 @@ msgid "<strong>Enabled</strong>: %1$sclick here%2$s to start using the tools."
 msgstr ""
 
 #: includes/Assets.php:339
-#: includes/Settings/SettingsEDI.php:1074
-#: includes/Settings/SettingsEDI.php:1084
-#: includes/Settings/SettingsEDI.php:1094
-#: includes/Settings/SettingsEDI.php:1192
-#: includes/Settings/SettingsEDI.php:1196
-#: includes/Settings/SettingsEDI.php:1200
+#: includes/Settings/SettingsEDI.php:1135
+#: includes/Settings/SettingsEDI.php:1145
+#: includes/Settings/SettingsEDI.php:1155
+#: includes/Settings/SettingsEDI.php:1253
+#: includes/Settings/SettingsEDI.php:1257
+#: includes/Settings/SettingsEDI.php:1261
 msgid "Code"
 msgstr ""
 
@@ -2770,26 +2788,26 @@ msgid "No customer identifiers found."
 msgstr ""
 
 #: includes/CheckoutField.php:59
-#: includes/Settings.php:854
+#: includes/Settings.php:870
 msgid "Custom"
 msgstr ""
 
 #: includes/CheckoutField.php:60
-#: includes/CheckoutField.php:249
-#: wpo-ips-functions-edi.php:1111
-#: wpo-ips-functions-edi.php:1187
+#: includes/CheckoutField.php:259
+#: wpo-ips-functions-edi.php:1208
+#: wpo-ips-functions-edi.php:1284
 msgid "VAT number"
 msgstr ""
 
-#: includes/CheckoutField.php:262
+#: includes/CheckoutField.php:272
 #: includes/Install.php:783
 msgid "Customer identification"
 msgstr ""
 
 #: includes/Documents/Invoice.php:20
 #: includes/Documents/Invoice.php:72
-#: includes/Frontend.php:90
-#: includes/Settings/SettingsDebug.php:983
+#: includes/Frontend.php:105
+#: includes/Settings/SettingsDebug.php:1018
 #: views/settings-page.php:182
 msgid "Invoice"
 msgstr ""
@@ -2813,160 +2831,185 @@ msgid "Ship To:"
 msgstr ""
 
 #: includes/Documents/Invoice.php:178
-#: includes/Documents/Invoice.php:444
-#: includes/Documents/Invoice.php:453
-#: includes/Documents/Invoice.php:465
-#: includes/Documents/Invoice.php:479
+#: includes/Documents/Invoice.php:469
+#: includes/Documents/Invoice.php:478
+#: includes/Documents/Invoice.php:490
+#: includes/Documents/Invoice.php:504
 msgid "invoice"
 msgid_plural "invoices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Documents/Invoice.php:268
+#: includes/Documents/Invoice.php:258
+msgid "Enables searching orders by invoice number. On HPOS stores, this adds an \"Invoice numbers\" option to the order search type selector and supports searching multiple invoice numbers using a comma-separated list. The search process may be slower on non-HPOS stores."
+msgstr ""
+
+#: includes/Documents/Invoice.php:260
+msgid "Note: while the HPOS full-text search index is enabled, the \"All\" option in the orders list search does not match invoice numbers. Use the \"Invoice numbers\" option instead."
+msgstr ""
+
+#: includes/Documents/Invoice.php:273
 #: includes/Documents/PackingSlip.php:159
 #: includes/Settings/SettingsGeneral.php:586
 msgid "Enable"
 msgstr ""
 
-#: includes/Documents/Invoice.php:279
+#: includes/Documents/Invoice.php:284
 #: includes/Documents/PackingSlip.php:235
 msgid "Attach to:"
 msgstr ""
 
 #. translators: 1. directory path
-#: includes/Documents/Invoice.php:290
+#: includes/Documents/Invoice.php:295
 #, php-format
 msgid "It looks like the temp folder (%s) is not writable, check the permissions for this folder! Without having write access to this folder, the plugin will not be able to email documents."
 msgstr ""
 
-#: includes/Documents/Invoice.php:299
+#: includes/Documents/Invoice.php:304
 msgid "Disable for:"
 msgstr ""
 
-#: includes/Documents/Invoice.php:308
+#: includes/Documents/Invoice.php:313
 msgid "Select one or more statuses"
 msgstr ""
 
-#: includes/Documents/Invoice.php:314
+#: includes/Documents/Invoice.php:319
 msgid "Display shipping address"
 msgstr ""
 
-#: includes/Documents/Invoice.php:321
-#: includes/Documents/Invoice.php:372
-#: includes/Documents/Invoice.php:404
+#: includes/Documents/Invoice.php:326
+#: includes/Documents/Invoice.php:397
+#: includes/Documents/Invoice.php:429
 #: includes/Documents/PackingSlip.php:177
-#: views/advanced-status.php:156
-#: views/advanced-status.php:160
-#: views/advanced-status.php:186
-#: views/advanced-status.php:211
+#: views/advanced-status.php:158
+#: views/advanced-status.php:162
+#: views/advanced-status.php:188
+#: views/advanced-status.php:213
 #: views/setup-wizard/display-options.php:20
 #: views/setup-wizard/display-options.php:61
 #: views/setup-wizard/display-options.php:82
 msgid "No"
 msgstr ""
 
-#: includes/Documents/Invoice.php:322
+#: includes/Documents/Invoice.php:327
 #: views/setup-wizard/display-options.php:21
 msgid "Only when different from billing address"
 msgstr ""
 
-#: includes/Documents/Invoice.php:323
-#: includes/Documents/Invoice.php:506
+#: includes/Documents/Invoice.php:328
+#: includes/Documents/Invoice.php:531
 #: includes/Documents/PackingSlip.php:179
-#: includes/Settings/SettingsEDI.php:318
+#: includes/Settings/SettingsEDI.php:320
 #: views/setup-wizard/display-options.php:22
 msgid "Always"
 msgstr ""
 
-#: includes/Documents/Invoice.php:330
+#: includes/Documents/Invoice.php:335
 #: includes/Documents/PackingSlip.php:186
 msgid "Display email address"
 msgstr ""
 
-#: includes/Documents/Invoice.php:341
+#: includes/Documents/Invoice.php:346
 #: includes/Documents/PackingSlip.php:197
 msgid "Display phone number"
 msgstr ""
 
-#: includes/Documents/Invoice.php:352
+#: includes/Documents/Invoice.php:357
 #: includes/Documents/PackingSlip.php:208
 msgid "Display customer notes"
 msgstr ""
 
-#: includes/Documents/Invoice.php:365
+#. translators: %s: checkout field label
+#: includes/Documents/Invoice.php:372
+#, php-format
+msgid "Display %s (Checkout Field)"
+msgstr ""
+
+#. translators: %s: General settings link
+#: includes/Documents/Invoice.php:382
+#, php-format
+msgid "Display the value customers enter in the checkout field, configured in the %s."
+msgstr ""
+
+#: includes/Documents/Invoice.php:383
+#: includes/Settings/SettingsGeneral.php:115
+msgid "General settings"
+msgstr ""
+
+#: includes/Documents/Invoice.php:390
 msgid "Display invoice date"
 msgstr ""
 
-#: includes/Documents/Invoice.php:374
+#: includes/Documents/Invoice.php:399
 #: includes/Documents/OrderDocumentMethods.php:1654
 #: views/setup-wizard/display-options.php:63
 msgid "Order Date"
 msgstr ""
 
-#: includes/Documents/Invoice.php:381
+#: includes/Documents/Invoice.php:406
 msgid "Display due date"
 msgstr ""
 
 #. translators: number of days
-#: includes/Documents/Invoice.php:388
+#: includes/Documents/Invoice.php:413
 #, php-format
 msgid "%s days"
 msgstr ""
 
-#: includes/Documents/Invoice.php:397
+#: includes/Documents/Invoice.php:422
 msgid "Display invoice number"
 msgstr ""
 
-#: includes/Documents/Invoice.php:406
+#: includes/Documents/Invoice.php:431
 #: views/setup-wizard/display-options.php:84
 msgid "Order Number"
 msgstr ""
 
-#: includes/Documents/Invoice.php:410
+#: includes/Documents/Invoice.php:435
 #: includes/Settings/SettingsCallbacks.php:41
 msgid "Warning!"
 msgstr ""
 
-#: includes/Documents/Invoice.php:411
+#: includes/Documents/Invoice.php:436
 msgid "Using the Order Number as invoice number is not recommended as this may lead to gaps in the invoice number sequence (even when order numbers are sequential)."
 msgstr ""
 
-#: includes/Documents/Invoice.php:412
+#: includes/Documents/Invoice.php:437
 msgid "More information"
 msgstr ""
 
-#: includes/Documents/Invoice.php:419
+#: includes/Documents/Invoice.php:444
 msgid "Next invoice number (without prefix/suffix etc.)"
 msgstr ""
 
-#: includes/Documents/Invoice.php:425
+#: includes/Documents/Invoice.php:450
 msgid "This is the number that will be used for the next document. By default, numbering starts from 1 and increases for every new document. Note that if you override this and set it lower than the current/highest number, this could create duplicate numbers!"
 msgstr ""
 
-#: includes/Documents/Invoice.php:431
+#: includes/Documents/Invoice.php:456
 msgid "Number format"
 msgstr ""
 
-#: includes/Documents/Invoice.php:439
+#: includes/Documents/Invoice.php:464
 msgid "Prefix"
 msgstr ""
 
-#: includes/Documents/Invoice.php:445
-#: includes/Documents/Invoice.php:454
+#: includes/Documents/Invoice.php:470
+#: includes/Documents/Invoice.php:479
 msgid "Check the Docs article below to see all the available placeholders for prefix/suffix."
 msgstr ""
 
-#: includes/Documents/Invoice.php:448
+#: includes/Documents/Invoice.php:473
 msgid "Suffix"
 msgstr ""
 
-#: includes/Documents/Invoice.php:457
+#: includes/Documents/Invoice.php:482
 msgid "Padding"
 msgstr ""
 
-#: includes/Documents/Invoice.php:476
-#: includes/Settings/SettingsDebug.php:944
-#: includes/Settings/SettingsDebug.php:980
+#: includes/Documents/Invoice.php:501
+#: includes/Settings/SettingsDebug.php:979
+#: includes/Settings/SettingsDebug.php:1015
 #: includes/Settings/SettingsGeneral.php:481
 #: includes/Settings/SettingsGeneral.php:500
 #: includes/Settings/SettingsGeneral.php:530
@@ -2976,165 +3019,161 @@ msgid "Note"
 msgstr ""
 
 #. translators: document type
-#: includes/Documents/Invoice.php:478
+#: includes/Documents/Invoice.php:503
 #, php-format
 msgid "Changes made to the number format will only be reflected on new orders. Also, if you have already created a custom %s number format with a filter, the above settings will be ignored."
 msgstr ""
 
-#: includes/Documents/Invoice.php:486
+#: includes/Documents/Invoice.php:511
 msgid "Reset invoice number yearly"
 msgstr ""
 
-#: includes/Documents/Invoice.php:497
+#: includes/Documents/Invoice.php:522
 msgid "Allow My Account invoice download"
 msgstr ""
 
-#: includes/Documents/Invoice.php:504
+#: includes/Documents/Invoice.php:529
 msgid "Only when an invoice is already created/emailed"
 msgstr ""
 
-#: includes/Documents/Invoice.php:505
+#: includes/Documents/Invoice.php:530
 msgid "Only for specific order statuses (define below)"
 msgstr ""
 
-#: includes/Documents/Invoice.php:507
+#: includes/Documents/Invoice.php:532
 msgid "Never"
 msgstr ""
 
-#: includes/Documents/Invoice.php:522
+#: includes/Documents/Invoice.php:547
 msgid "Enable invoice number column in the orders list"
 msgstr ""
 
-#: includes/Documents/Invoice.php:533
+#: includes/Documents/Invoice.php:558
 msgid "Enable invoice date column in the orders list"
 msgstr ""
 
-#: includes/Documents/Invoice.php:544
+#: includes/Documents/Invoice.php:569
 msgid "Enable invoice number search in the orders list"
 msgstr ""
 
-#: includes/Documents/Invoice.php:550
-msgid "Enables searching orders by invoice number. On HPOS stores, this adds an \"Invoice numbers\" option to the order search type selector and supports searching multiple invoice numbers using a comma-separated list. The search process may be slower on non-HPOS stores."
-msgstr ""
-
-#: includes/Documents/Invoice.php:556
+#: includes/Documents/Invoice.php:581
 msgid "Enable partial invoice number matching"
 msgstr ""
 
-#: includes/Documents/Invoice.php:562
+#: includes/Documents/Invoice.php:587
 msgid "When enabled, searching for an invoice number will also match partial values (e.g. searching \"123\" will match \"INV-123\"). Requires invoice number search to be enabled."
 msgstr ""
 
-#: includes/Documents/Invoice.php:573
+#: includes/Documents/Invoice.php:598
 msgid "Disable for free orders"
 msgstr ""
 
 #. translators: zero number
-#: includes/Documents/Invoice.php:581
+#: includes/Documents/Invoice.php:606
 #, php-format
 msgid "Disable document when the order total is %s"
 msgstr ""
 
-#: includes/Documents/Invoice.php:589
+#: includes/Documents/Invoice.php:614
 msgid "Mark as printed"
 msgstr ""
 
-#: includes/Documents/Invoice.php:597
+#: includes/Documents/Invoice.php:622
 msgid "Manually"
 msgstr ""
 
-#: includes/Documents/Invoice.php:600
+#: includes/Documents/Invoice.php:625
 msgid "On single order action"
 msgstr ""
 
-#: includes/Documents/Invoice.php:601
+#: includes/Documents/Invoice.php:626
 msgid "On bulk order action"
 msgstr ""
 
-#: includes/Documents/Invoice.php:602
+#: includes/Documents/Invoice.php:627
 msgid "On my account"
 msgstr ""
 
-#: includes/Documents/Invoice.php:603
+#: includes/Documents/Invoice.php:628
 msgid "On email attachment"
 msgstr ""
 
-#: includes/Documents/Invoice.php:604
+#: includes/Documents/Invoice.php:629
 msgid "On order document data (number and/or date set manually)"
 msgstr ""
 
-#: includes/Documents/Invoice.php:609
+#: includes/Documents/Invoice.php:634
 msgid "Allows you to mark the document as printed, manually (in the order page) or automatically (based on the document creation context you have selected)."
 msgstr ""
 
-#: includes/Documents/Invoice.php:615
+#: includes/Documents/Invoice.php:640
 msgid "Unmark as printed"
 msgstr ""
 
-#: includes/Documents/Invoice.php:621
+#: includes/Documents/Invoice.php:646
 msgid "Adds a link in the order page to allow to remove the printed mark."
 msgstr ""
 
-#: includes/Documents/Invoice.php:627
+#: includes/Documents/Invoice.php:652
 msgid "Always use most current settings"
 msgstr ""
 
-#: includes/Documents/Invoice.php:635
+#: includes/Documents/Invoice.php:660
 msgid "When enabled, the document will always reflect the most current settings (such as footer text, document name, etc.) rather than using historical settings."
 msgstr ""
 
-#: includes/Documents/Invoice.php:636
+#: includes/Documents/Invoice.php:661
 msgid "Caution: Enabling this will also mean that if you change your company name or address in the future, previously generated documents will also be affected."
 msgstr ""
 
-#: includes/Documents/Invoice.php:638
+#: includes/Documents/Invoice.php:663
 msgid "Learn more about this setting"
 msgstr ""
 
-#: includes/Documents/Invoice.php:648
+#: includes/Documents/Invoice.php:673
 msgid "Include document link in emails"
 msgstr ""
 
-#: includes/Documents/Invoice.php:657
+#: includes/Documents/Invoice.php:682
 msgid "Select emails to include the document link."
 msgstr ""
 
-#: includes/Documents/Invoice.php:664
+#: includes/Documents/Invoice.php:689
 msgid "Document link position in emails"
 msgstr ""
 
-#: includes/Documents/Invoice.php:671
+#: includes/Documents/Invoice.php:696
 msgid "Select the placement of the document link in the guest customer emails."
 msgstr ""
 
-#: includes/Documents/Invoice.php:684
+#: includes/Documents/Invoice.php:709
 msgid "Invoice numbers are created by a third-party extension."
 msgstr ""
 
 #. translators: link
-#: includes/Documents/Invoice.php:687
+#: includes/Documents/Invoice.php:712
 #, php-format
 msgid "Configure it <a href=\"%s\">here</a>."
 msgstr ""
 
-#: includes/Documents/Invoice.php:716
+#: includes/Documents/Invoice.php:741
 #: includes/Documents/PackingSlip.php:273
-#: includes/Settings.php:241
-#: includes/Settings/SettingsDebug.php:806
+#: includes/Settings.php:242
+#: includes/Settings/SettingsDebug.php:841
 msgid "General"
 msgstr ""
 
-#: includes/Documents/Invoice.php:727
+#: includes/Documents/Invoice.php:752
 #: includes/Documents/PackingSlip.php:280
 msgid "Document details"
 msgstr ""
 
-#: includes/Documents/Invoice.php:741
+#: includes/Documents/Invoice.php:767
 msgid "Admin"
 msgstr ""
 
-#: includes/Documents/Invoice.php:750
-#: includes/Settings.php:256
+#: includes/Documents/Invoice.php:776
+#: includes/Settings.php:257
 #: includes/Settings/SettingsCallbacks.php:818
 msgid "Advanced"
 msgstr ""
@@ -3152,73 +3191,73 @@ msgid "%s was regenerated"
 msgstr ""
 
 #. translators: %s: document name
-#: includes/Documents/OrderDocument.php:1169
+#: includes/Documents/OrderDocument.php:1178
 #, php-format
 msgid "%s Number:"
 msgstr ""
 
 #. translators: %s: document name
-#: includes/Documents/OrderDocument.php:1177
+#: includes/Documents/OrderDocument.php:1186
 #, php-format
 msgid "%s Date:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1183
-#: includes/Main.php:2304
+#: includes/Documents/OrderDocument.php:1192
+#: includes/Main.php:2427
 msgid "Due Date:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1187
+#: includes/Documents/OrderDocument.php:1196
 msgid "Billing Address:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1190
+#: includes/Documents/OrderDocument.php:1199
 msgid "Shipping Address:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1193
+#: includes/Documents/OrderDocument.php:1202
 msgid "Order Number:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1196
+#: includes/Documents/OrderDocument.php:1205
 msgid "Order Date:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1199
+#: includes/Documents/OrderDocument.php:1208
 msgid "Payment Method:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1202
+#: includes/Documents/OrderDocument.php:1211
 #: languages/strings.php:8
 msgid "Payment Date:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1205
+#: includes/Documents/OrderDocument.php:1214
 msgid "Shipping Method:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1208
+#: includes/Documents/OrderDocument.php:1217
 msgid "SKU:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1211
+#: includes/Documents/OrderDocument.php:1220
 msgid "Weight:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1214
+#: includes/Documents/OrderDocument.php:1223
 msgid "Notes:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1217
+#: includes/Documents/OrderDocument.php:1226
 msgid "Customer Notes:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:2477
-#: includes/Documents/OrderDocument.php:2484
+#: includes/Documents/OrderDocument.php:2497
+#: includes/Documents/OrderDocument.php:2504
 msgid "Admin email"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:2480
+#: includes/Documents/OrderDocument.php:2500
 msgid "Manual email"
 msgstr ""
 
@@ -3250,7 +3289,7 @@ msgid "Total ex. VAT"
 msgstr ""
 
 #: includes/Documents/OrderDocumentMethods.php:1463
-#: includes/Settings.php:553
+#: includes/Settings.php:566
 msgid "Total"
 msgstr ""
 
@@ -3301,91 +3340,93 @@ msgid "Upgrade to our Professional extension to attach packing slips to any emai
 msgstr ""
 
 #. translators: %s: Document type
-#: includes/Frontend.php:291
+#: includes/Frontend.php:306
 #, php-format
 msgid "Download %s (PDF)"
 msgstr ""
 
-#: includes/Frontend.php:904
+#: includes/Frontend.php:919
 msgid "Please include the country prefix (for example NL123456789)."
 msgstr ""
 
-#: includes/Frontend.php:1019
+#: includes/Frontend.php:1037
 msgid "Please enter a VAT number including a valid country prefix (for example PT123456789)."
 msgstr ""
 
 #. translators: 1. output format, 2. document title, 3. email title
-#: includes/Main.php:196
+#: includes/Main.php:201
 #, php-format
 msgid "%1$s %2$s successfully attached to the %3$s email."
 msgstr ""
 
-#: includes/Main.php:441
+#: includes/Main.php:446
 msgid "You do not have sufficient permissions to access this page. Reason: empty access key"
 msgstr ""
 
-#: includes/Main.php:447
+#: includes/Main.php:452
 msgid "You do not have sufficient permissions to access this page. Reason: empty action"
 msgstr ""
 
-#: includes/Main.php:453
-msgid "You do not have sufficient permissions to access this page. Reason: invalid nonce"
-msgstr ""
-
-#: includes/Main.php:463
+#: includes/Main.php:462
 msgid "You haven't selected any orders"
 msgstr ""
 
-#: includes/Main.php:468
+#: includes/Main.php:467
 msgid "Some of the export parameters are missing."
 msgstr ""
 
-#: includes/Main.php:487
-msgid "You have to save the order before generating a PDF document for it."
+#: includes/Main.php:500
+msgid "You do not have sufficient permissions to access this page. Reason: invalid nonce"
+msgstr ""
+
+#: includes/Main.php:519
+#: includes/Main.php:653
+#: includes/Main.php:668
+#: includes/Settings.php:305
+#: includes/Settings.php:507
+#: includes/SetupWizard.php:344
+msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
 #. translators: %s: Order ID
-#: includes/Main.php:492
+#: includes/Main.php:526
 #, php-format
 msgid "Could not find the order #%s."
 msgstr ""
 
-#: includes/Main.php:575
-#: includes/Settings.php:304
-#: includes/Settings.php:494
-#: includes/SetupWizard.php:342
-msgid "You do not have sufficient permissions to access this page."
+#: includes/Main.php:530
+msgid "You have to save the order before generating a PDF document for it."
 msgstr ""
 
 #. translators: document type
-#: includes/Main.php:644
+#: includes/Main.php:738
 #, php-format
 msgid "Document of type '%s' for the selected order(s) could not be generated"
 msgstr ""
 
-#: includes/Main.php:681
+#: includes/Main.php:775
 msgid "Invalid request. Nonce check failed."
 msgstr ""
 
-#: includes/Main.php:689
-#: includes/Main.php:715
+#: includes/Main.php:783
+#: includes/Main.php:809
 msgid "No orders were provided."
 msgstr ""
 
-#: includes/Main.php:704
+#: includes/Main.php:798
 msgid "You do not have permission to access one or more of these orders."
 msgstr ""
 
-#: includes/Main.php:725
+#: includes/Main.php:819
 msgid "No refunds found for the selected orders."
 msgstr ""
 
-#: includes/Main.php:1584
+#: includes/Main.php:1686
 msgid "Nothing to delete!"
 msgstr ""
 
 #. translators: %1$d is the number of files that couldn't be deleted, %2$d is the number of successfully deleted files
-#: includes/Main.php:1591
+#: includes/Main.php:1693
 #, php-format
 msgid "Unable to delete %1$d file! (deleted %2$d)"
 msgid_plural "Unable to delete %1$d files! (deleted %2$d)"
@@ -3393,358 +3434,371 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d is the number of files successfully deleted
-#: includes/Main.php:1604
+#: includes/Main.php:1706
 #, php-format
 msgid "Successfully deleted %d file!"
 msgid_plural "Successfully deleted %d files!"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Main.php:1739
-#: includes/Main.php:1769
+#: includes/Main.php:1814
+#: includes/Main.php:1844
 msgid "User"
 msgstr ""
 
 #. translators: 1. document title, 2. creation trigger
-#: includes/Main.php:1747
+#: includes/Main.php:1822
 #, php-format
 msgid "PDF %1$s created via %2$s."
 msgstr ""
 
 #. translators: document title
-#: includes/Main.php:1776
+#: includes/Main.php:1851
 #, php-format
 msgid "PDF %s deleted."
 msgstr ""
 
-#: includes/Main.php:1793
+#: includes/Main.php:1868
 msgid "manually"
 msgstr ""
 
 #. translators: 1. document title, 2. creation trigger
-#: includes/Main.php:1799
+#: includes/Main.php:1874
 #, php-format
 msgid "%1$s document marked as printed via %2$s."
 msgstr ""
 
 #. translators: 1. document title, 2. creation trigger
-#: includes/Main.php:1814
+#: includes/Main.php:1889
 #, php-format
 msgid "%1$s document unmark printed."
 msgstr ""
 
-#: includes/Main.php:1901
+#: includes/Main.php:1976
 msgid "single order action"
 msgstr ""
 
-#: includes/Main.php:1902
+#: includes/Main.php:1977
 msgid "bulk order action"
 msgstr ""
 
-#: includes/Main.php:1903
+#: includes/Main.php:1978
 msgid "my account"
 msgstr ""
 
-#: includes/Main.php:1904
+#: includes/Main.php:1979
 msgid "order document data (number and/or date set manually)"
 msgstr ""
 
-#: includes/Main.php:1908
+#: includes/Main.php:1983
 msgid "email attachment"
 msgstr ""
 
 #. translators: 1. document type, 2. mark/unmark
-#: includes/Main.php:2024
+#: includes/Main.php:2099
 #, php-format
 msgid "Document of type %1$s for the selected order could not be marked as printed."
 msgstr ""
 
 #. translators: document title
-#: includes/Main.php:2175
+#: includes/Main.php:2250
 #, php-format
 msgid "Order %s Saved"
 msgstr ""
 
 #. translators: %s: Document type
-#: includes/Main.php:2418
+#: includes/Main.php:2616
 #, php-format
 msgid "View %s (PDF)"
 msgstr ""
 
 #. translators: 1. open anchor tag, 2. close anchor tag, 3. Woo version
-#: includes/Notices.php:250
+#: includes/Notices.php:257
 #, php-format
 msgid "PDF Invoices & Packing Slips for WooCommerce requires %1$sWooCommerce%2$s version %3$s or higher to be installed & activated!"
 msgstr ""
 
 #. translators: PHP version
-#: includes/Notices.php:272
+#: includes/Notices.php:279
 #, php-format
 msgid "PDF Invoices & Packing Slips for WooCommerce requires PHP %s or higher."
 msgstr ""
 
 #. translators: <a> tags
-#: includes/Notices.php:278
+#: includes/Notices.php:285
 #, php-format
 msgid "We strongly recommend to %1$supdate your PHP version%2$s."
 msgstr ""
 
 #. translators: 1: Plugin name, 2: Open anchor tag, 3: Close anchor tag
-#: includes/Notices.php:303
+#: includes/Notices.php:310
 #, php-format
 msgid "Your server does not meet the requirements for %1$s. Please check the %2$sStatus page%3$s for more information."
 msgstr ""
 
-#: includes/Notices.php:311
-#: includes/Notices.php:340
-#: includes/Notices.php:508
-#: includes/Notices.php:565
-#: includes/Notices.php:594
-#: includes/Notices.php:644
-#: includes/Notices.php:723
-#: includes/Notices.php:757
+#: includes/Notices.php:318
+#: includes/Notices.php:347
+#: includes/Notices.php:534
+#: includes/Notices.php:591
+#: includes/Notices.php:620
+#: includes/Notices.php:670
+#: includes/Notices.php:749
+#: includes/Notices.php:783
 #: views/attachment-settings-hint.php:12
 #: views/extensions.php:135
-#: views/promo.php:34
 msgid "Hide this message"
 msgstr ""
 
 #. translators: 1. directory path, 2. NGINX
-#: includes/Notices.php:334
+#: includes/Notices.php:341
 #, php-format
 msgid "The PDF files in %1$s are not currently protected due to your site running on %2$s."
 msgstr ""
 
-#: includes/Notices.php:338
+#: includes/Notices.php:345
 msgid "To protect them, you must click the button below."
 msgstr ""
 
-#: includes/Notices.php:339
+#: includes/Notices.php:346
 msgid "Generate random temporary folder name"
 msgstr ""
 
-#: includes/Notices.php:372
+#: includes/Notices.php:379
 msgid "The year-end is approaching, and we noticed that your PDF Invoices & Packing Slips for WooCommerce plugin doesn't have the scheduled action to reset invoice numbers annually, even though you've explicitly enabled this setting in the document options. Click the button below to schedule the action before the year ends."
 msgstr ""
 
-#: includes/Notices.php:373
+#: includes/Notices.php:380
 msgid "Schedule the action now"
 msgstr ""
 
 #. translators: %s: Plugin name
-#: includes/Notices.php:412
+#: includes/Notices.php:419
 #, php-format
 msgid "We've added a new option to %s that lets you check for beta and pre-release versions."
 msgstr ""
 
-#: includes/Notices.php:418
+#: includes/Notices.php:425
 msgid "If you'd like to help improve the plugin by testing early releases on a staging site, you can enable this feature from the advanced settings."
 msgstr ""
 
-#: includes/Notices.php:422
+#: includes/Notices.php:429
 msgid "Go to settings"
 msgstr ""
 
-#: includes/Notices.php:425
+#: includes/Notices.php:432
 msgid "Dismiss this notice"
 msgstr ""
 
 #. translators: 1. new unstable version, 2. plugin name
-#: includes/Notices.php:461
+#: includes/Notices.php:468
 #, php-format
 msgid "A new unstable version (%1$s) of %2$s is available."
 msgstr ""
 
-#: includes/Notices.php:470
+#: includes/Notices.php:477
 msgid "Download from the status page"
 msgstr ""
 
-#: includes/Notices.php:475
+#: includes/Notices.php:482
 msgid "Hide this version"
 msgstr ""
 
+#. translators: 1: add-on name, 2: last deprecated add-on version
+#: includes/Notices.php:517
+#, php-format
+msgid "The %1$s add-on is not compatible with this version of PDF Invoices & Packing Slips for WooCommerce and cannot remain active. Please update the add-on to a version newer than %2$s to restore compatibility."
+msgstr ""
+
 #. translators: 1: legacy add-on name, 2: support contact URL
-#: includes/Notices.php:501
+#: includes/Notices.php:526
 #, php-format
 msgid "The legacy %1$s add-on is not compatible with this version of PDF Invoices & Packing Slips for WooCommerce and cannot remain active. If you need help finding a replacement or alternative solution, please <a href=\"%2$s\" target=\"_blank\" rel=\"noopener noreferrer\">contact our support team</a>."
 msgstr ""
 
 #. translators: 1: MailPoet version, 2: MailPoet sending method, 3: MailPoet sending method, 4: plugin name.
-#: includes/Notices.php:546
+#: includes/Notices.php:572
 #, php-format
 msgid "When sending emails with %1$s and the active sending method is %2$s or %3$s, MailPoet does not include the %4$s attachments in the emails."
 msgstr ""
 
 #. translators: 1: The default WordPress sending method (default), 2: Advanced tab.
-#: includes/Notices.php:558
+#: includes/Notices.php:584
 #, php-format
 msgid "To fix this you should select %1$s on the %2$s."
 msgstr ""
 
-#: includes/Notices.php:560
+#: includes/Notices.php:586
 msgid "Advanced tab"
 msgstr ""
 
-#: includes/Notices.php:564
+#: includes/Notices.php:590
 msgid "Change MailPoet sending method to WordPress (default)"
 msgstr ""
 
 #. translators: 1. plugin name, 2. compatible PDF engine
-#: includes/Notices.php:589
+#: includes/Notices.php:615
 #, php-format
 msgid "%1$s detected that your current site locale is right-to-left (RTL) which the current PDF engine does not support it. Please consider installing our %2$s extension that is compatible."
 msgstr ""
 
-#: includes/Notices.php:593
+#: includes/Notices.php:619
 msgid "Download mPDF extension"
 msgstr ""
 
 #. translators: rounded count
-#: includes/Notices.php:636
+#: includes/Notices.php:662
 #, php-format
 msgid "Wow, you have created more than %d invoices with our plugin!"
 msgstr ""
 
-#: includes/Notices.php:641
+#: includes/Notices.php:667
 msgid "It would mean a lot to us if you would quickly give our plugin a 5-star rating. Help us spread the word and boost our motivation!"
 msgstr ""
 
-#: includes/Notices.php:643
+#: includes/Notices.php:669
 msgid "Yes you deserve it!"
 msgstr ""
 
-#: includes/Notices.php:644
+#: includes/Notices.php:670
 msgid "Already did!"
 msgstr ""
 
-#: includes/Notices.php:645
+#: includes/Notices.php:671
 msgid "Actually, I have a complaint..."
 msgstr ""
 
 #. translators: plugin name
-#: includes/Notices.php:677
+#: includes/Notices.php:703
 #, php-format
 msgid "New to %s?"
 msgstr ""
 
-#: includes/Notices.php:679
+#: includes/Notices.php:705
 msgid "Jumpstart the plugin by following our wizard!"
 msgstr ""
 
-#: includes/Notices.php:680
+#: includes/Notices.php:706
 #: views/advanced-tools.php:152
 #: views/advanced-tools.php:154
 msgid "Run the Setup Wizard"
 msgstr ""
 
-#: includes/Notices.php:680
+#: includes/Notices.php:706
 msgid "I am the wizard"
 msgstr ""
 
 #. translators: 1. plugin name, 2. directory path
-#: includes/Notices.php:716
+#: includes/Notices.php:742
 #, php-format
 msgid "The %1$s directory %2$s couldn't be created or is not writable!"
 msgstr ""
 
-#: includes/Notices.php:722
+#: includes/Notices.php:748
 msgid "Please check your directories write permissions or contact your hosting service provider."
 msgstr ""
 
 #. translators: 1: Plugin name, 2: Open anchor tag, 3: Close anchor tag
-#: includes/Notices.php:748
+#: includes/Notices.php:774
 #, php-format
 msgid "%1$s: Your shop address is incomplete. Please fill in the missing fields in the %2$sGeneral settings%3$s."
 msgstr ""
 
-#: includes/Settings.php:152
 #: includes/Settings.php:153
+#: includes/Settings.php:154
 msgid "PDF Invoices"
 msgstr ""
 
-#: includes/Settings.php:185
+#: includes/Settings.php:186
 msgid "Documentation"
 msgstr ""
 
-#: includes/Settings.php:186
+#: includes/Settings.php:187
 msgid "Support Forum"
 msgstr ""
 
-#: includes/Settings.php:245
+#: includes/Settings.php:246
 msgid "Documents"
 msgstr ""
 
-#: includes/Settings.php:261
+#: includes/Settings.php:262
 msgid "Upgrade"
 msgstr ""
 
-#: includes/Settings.php:344
-#: includes/Settings/SettingsEDI.php:790
+#: includes/Settings.php:345
+#: includes/Settings/SettingsEDI.php:808
 msgid "Order not found!"
 msgstr ""
 
-#: includes/Settings.php:347
+#: includes/Settings.php:348
 msgid "Object found is not an order!"
 msgstr ""
 
+#: includes/Settings.php:354
+msgid "Invalid preview data."
+msgstr ""
+
 #. translators: 1. order ID, 2. documentation page link, 3. documentation page link closing tag
-#: includes/Settings.php:453
+#: includes/Settings.php:466
 #, php-format
 msgid "The PDF preview for order #%1$d is not available. This can happen if some settings prevent the document from being generated. Please review your configuration or check the %2$sdocumentation%3$s for more details."
 msgstr ""
 
-#: includes/Settings.php:462
+#: includes/Settings.php:475
 msgid "No WooCommerce orders found! Please consider adding your first order to see this preview."
 msgstr ""
 
 #. translators: error message
-#: includes/Settings.php:472
+#: includes/Settings.php:485
 #, php-format
 msgid "Error trying to generate document: %s"
 msgstr ""
 
-#: includes/Settings.php:552
+#: includes/Settings.php:565
 #: includes/Tables/NumberStoreListTable.php:149
 msgid "Date"
 msgstr ""
 
-#: includes/Settings.php:560
+#: includes/Settings.php:573
 msgid "No order(s) found!"
 msgstr ""
 
-#: includes/Settings.php:563
+#: includes/Settings.php:576
 msgid "An error occurred when trying to process your request!"
 msgstr ""
 
 #. translators: error message
-#: includes/Settings.php:570
+#: includes/Settings.php:583
 #, php-format
 msgid "Error trying to get orders: %s"
 msgstr ""
 
-#: includes/Settings.php:851
+#: includes/Settings.php:867
 msgid "Extension"
 msgstr ""
 
+#: includes/Settings.php:977
+msgid "The selected PDF template could not be verified. The previous selection has been retained."
+msgstr ""
+
 #. translators: total scheduled actions
-#: includes/Settings.php:1391
+#: includes/Settings.php:1490
 #, php-format
 msgid "Only 1 scheduled action should exist for the yearly reset of the numbering system, but %s were found"
 msgstr ""
 
-#: includes/Settings.php:1634
+#: includes/Settings.php:1733
 msgid "Additional settings"
 msgstr ""
 
-#: includes/Settings.php:1812
+#: includes/Settings.php:1915
 msgid "Address field is required."
 msgstr ""
 
-#: includes/Settings.php:1828
+#: includes/Settings.php:1931
 msgid "Invalid address field."
 msgstr ""
 
-#: includes/Settings.php:1837
+#: includes/Settings.php:1940
 msgid "The field is empty."
 msgstr ""
 
@@ -3781,206 +3835,210 @@ msgid "Search settings"
 msgstr ""
 
 #: includes/Settings/SettingsDebug.php:363
-#: includes/Settings/SettingsEDI.php:810
+#: includes/Settings/SettingsEDI.php:828
 msgid "Invalid request."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:373
+#: includes/Settings/SettingsDebug.php:386
 msgid "Debug tool is not available."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:391
+#: includes/Settings/SettingsDebug.php:404
 msgid "Export settings type is empty!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:430
+#: includes/Settings/SettingsDebug.php:443
 msgid "Exported settings data is empty!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:456
+#: includes/Settings/SettingsDebug.php:469
 msgid "Failed to get contents from JSON file!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:463
+#: includes/Settings/SettingsDebug.php:476
 msgid "JSON file not found!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:469
+#: includes/Settings/SettingsDebug.php:482
 msgid "The JSON file data is corrupted!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:480
+#: includes/Settings/SettingsDebug.php:493
 msgid "The JSON file settings type is not supported on this store!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:505
+#: includes/Settings/SettingsDebug.php:518
 msgid "Couldn't determine the settings option for the import!"
 msgstr ""
 
+#: includes/Settings/SettingsDebug.php:533
+msgid "Other settings were imported."
+msgstr ""
+
 #. translators: settings type
-#: includes/Settings/SettingsDebug.php:514
+#: includes/Settings/SettingsDebug.php:541
 #, php-format
 msgid "%s settings imported successfully!"
 msgstr ""
 
 #. translators: settings type
-#: includes/Settings/SettingsDebug.php:522
+#: includes/Settings/SettingsDebug.php:549
 #, php-format
 msgid "The %s settings file you are trying to import is identical to your current settings, therefore, the settings were not imported."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:540
+#: includes/Settings/SettingsDebug.php:567
 msgid "Reset settings type is empty!"
 msgstr ""
 
 #. translators: settings type
-#: includes/Settings/SettingsDebug.php:580
+#: includes/Settings/SettingsDebug.php:607
 #, php-format
 msgid "%s settings reset not supported!"
 msgstr ""
 
 #. translators: settings type
-#: includes/Settings/SettingsDebug.php:593
+#: includes/Settings/SettingsDebug.php:620
 #, php-format
 msgid "%s settings are already reset!"
 msgstr ""
 
 #. translators: settings type
-#: includes/Settings/SettingsDebug.php:605
+#: includes/Settings/SettingsDebug.php:632
 #, php-format
 msgid "%s settings reset successfully!"
 msgstr ""
 
 #. translators: settings type
-#: includes/Settings/SettingsDebug.php:613
+#: includes/Settings/SettingsDebug.php:640
 #, php-format
 msgid "An error occurred when trying to reset the %s settings."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:637
+#: includes/Settings/SettingsDebug.php:672
 msgid "One or more request parameters missing."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:649
+#: includes/Settings/SettingsDebug.php:684
 msgid "documents deleted."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:649
+#: includes/Settings/SettingsDebug.php:684
 msgid "documents renumbered."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:680
+#: includes/Settings/SettingsDebug.php:715
 msgid "Wrong date type selected."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:697
+#: includes/Settings/SettingsDebug.php:732
 msgid "Unexpected results from the orders query."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:807
+#: includes/Settings/SettingsDebug.php:842
 msgid "Debug"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:809
+#: includes/Settings/SettingsDebug.php:844
 msgid "E-Document Taxes"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:851
+#: includes/Settings/SettingsDebug.php:886
 msgid "File System Method"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:859
+#: includes/Settings/SettingsDebug.php:894
 msgid "PHP Filesystem Functions (recommended)"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:860
-#: includes/Settings/SettingsDebug.php:866
+#: includes/Settings/SettingsDebug.php:895
+#: includes/Settings/SettingsDebug.php:901
 msgid "WP Filesystem API"
 msgstr ""
 
 #. translators: 1. PHP Filesystem Functions, 2. WP Filesystem API, 3. direct
-#: includes/Settings/SettingsDebug.php:864
+#: includes/Settings/SettingsDebug.php:899
 #, php-format
 msgid "Choose the filesystem method for file operations. By default, our plugin uses %1$s. If you prefer to use the %2$s, please note that only the %3$s method is supported."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:865
+#: includes/Settings/SettingsDebug.php:900
 msgid "PHP Filesystem Functions"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:869
+#: includes/Settings/SettingsDebug.php:904
 msgid "Warning:"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:869
+#: includes/Settings/SettingsDebug.php:904
 msgid "A code snippet is overriding this setting."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:877
+#: includes/Settings/SettingsDebug.php:912
 msgid "Document link access type"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:885
+#: includes/Settings/SettingsDebug.php:920
 msgid "Logged in (recommended)"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:886
-#: includes/Settings/SettingsDebug.php:1210
+#: includes/Settings/SettingsDebug.php:921
+#: includes/Settings/SettingsDebug.php:1245
 msgid "Full"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:903
+#: includes/Settings/SettingsDebug.php:938
 msgid "Document access denied redirect page"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:911
+#: includes/Settings/SettingsDebug.php:946
 msgid "Blank page with message (default)"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:912
+#: includes/Settings/SettingsDebug.php:947
 msgid "Login page"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:913
+#: includes/Settings/SettingsDebug.php:948
 msgid "My Account page"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:914
+#: includes/Settings/SettingsDebug.php:949
 msgid "Custom page (enter below)"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:916
+#: includes/Settings/SettingsDebug.php:951
 msgid "Select a frontend page to be used to redirect users when the document access is denied."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:929
+#: includes/Settings/SettingsDebug.php:964
 msgid "Custom external URLs not allowed."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:935
+#: includes/Settings/SettingsDebug.php:970
 msgid "Pretty document links"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:942
+#: includes/Settings/SettingsDebug.php:977
 msgid "Changes the document links to a prettier URL scheme."
 msgstr ""
 
 #. translators: 1. Permalinks type, 2. Setting link, 3. Documentation link
-#: includes/Settings/SettingsDebug.php:946
+#: includes/Settings/SettingsDebug.php:981
 #, php-format
 msgid "Pretty document links will not work when the %1$s is set to %2$s."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:947
+#: includes/Settings/SettingsDebug.php:982
 msgid "permalink setting"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:948
+#: includes/Settings/SettingsDebug.php:983
 msgid "Plain"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:950
-#: includes/Settings/SettingsEDI.php:369
+#: includes/Settings/SettingsDebug.php:985
+#: includes/Settings/SettingsEDI.php:371
 #: includes/Settings/SettingsUpgrade.php:111
 #: includes/Settings/SettingsUpgrade.php:121
 #: includes/Settings/SettingsUpgrade.php:131
@@ -3988,426 +4046,426 @@ msgstr ""
 msgid "Learn more"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:956
+#: includes/Settings/SettingsDebug.php:991
 msgid "Calculate document numbers (slow)"
 msgstr ""
 
 #. translators: 1. AUTO_INCREMENT, 2. one
-#: includes/Settings/SettingsDebug.php:964
+#: includes/Settings/SettingsDebug.php:999
 #, php-format
 msgid "Document numbers (such as invoice numbers) are generated using %1$s by default. Use this setting if your database auto increments with more than %2$s."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:979
+#: includes/Settings/SettingsDebug.php:1014
 msgid "Allow editing of document number and date on the order page."
 msgstr ""
 
 #. translators: %s: document types
-#: includes/Settings/SettingsDebug.php:982
+#: includes/Settings/SettingsDebug.php:1017
 #, php-format
 msgid "Changing document data is prohibited in some countries. This setting is disabled by default to comply with legal requirements. Only the following document types are affected: %s."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:983
+#: includes/Settings/SettingsDebug.php:1018
 msgid "Credit Note"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:994
+#: includes/Settings/SettingsDebug.php:1029
 msgid "Default manual document number"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:999
+#: includes/Settings/SettingsDebug.php:1034
 msgid "0 (zero)"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1000
+#: includes/Settings/SettingsDebug.php:1035
 msgid "Next document number"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1002
+#: includes/Settings/SettingsDebug.php:1037
 msgid "Select the default value for the document number field in the \"PDF document data\" meta box when manually creating a new document."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1012
+#: includes/Settings/SettingsDebug.php:1047
 msgid "Enable automatic cleanup"
 msgstr ""
 
 #. translators: number of days
-#: includes/Settings/SettingsDebug.php:1019
+#: includes/Settings/SettingsDebug.php:1054
 #, php-format
 msgid "every %s days"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1023
+#: includes/Settings/SettingsDebug.php:1058
 msgid "Automatically clean up PDF files stored in the temporary folder (used for email attachments), and remove old document locks that prevent conflicts when generating document numbers."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1029
+#: includes/Settings/SettingsDebug.php:1064
 msgid "Output to HTML"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1035
+#: includes/Settings/SettingsDebug.php:1070
 msgid "Send the template output as HTML to the browser instead of creating a PDF."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1036
+#: includes/Settings/SettingsDebug.php:1071
 msgid "You can also add <code>&output=html</code> to the URL to apply this on a per-order basis."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1042
+#: includes/Settings/SettingsDebug.php:1077
 msgid "Embed Images"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1048
+#: includes/Settings/SettingsDebug.php:1083
 msgid "Embed images only if you are experiencing issues with them loading in your PDF. Please note that this option can significantly increase the file size."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1054
+#: includes/Settings/SettingsDebug.php:1089
 msgid "Allowed image hosts"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1063
+#: includes/Settings/SettingsDebug.php:1098
 msgid "By default, images and other resources in PDFs are only loaded from this website and from the hosts serving the shop logo and product images. Add allowed hostnames here, one per line (for example cdn.example.com). Each entry allows only that exact hostname. List subdomains separately; wildcards and leading-dot notation are not supported."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1069
+#: includes/Settings/SettingsDebug.php:1104
 msgid "Reload translations for attachments"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1075
+#: includes/Settings/SettingsDebug.php:1110
 msgid "If enabled, the plugin will reload translations when generating documents for email attachments. Disable this if you are experiencing incomplete or incorrect translations in the attached PDFs."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1081
+#: includes/Settings/SettingsDebug.php:1116
 msgid "Disable document preview"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1087
+#: includes/Settings/SettingsDebug.php:1122
 msgid "Disables the document preview on the plugin settings pages."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1093
+#: includes/Settings/SettingsDebug.php:1128
 msgid "Check for unstable versions"
 msgstr ""
 
 #. translators: %1$s: open status page link anchor, %2$s: close status page link anchor
-#: includes/Settings/SettingsDebug.php:1101
+#: includes/Settings/SettingsDebug.php:1136
 #, php-format
 msgid "Enable this to check for new beta or pre-release versions and display them in the %1$sstatus page%2$s. A notice will appear when a new version is available."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1110
+#: includes/Settings/SettingsDebug.php:1145
 msgid "Enable debug output"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1126
+#: includes/Settings/SettingsDebug.php:1161
 msgid "Enable this option to output plugin errors if you're getting a blank page or other PDF generation issues."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1127
+#: includes/Settings/SettingsDebug.php:1162
 msgid "<b>Caution!</b> This setting may reveal errors (from other plugins) in other places on your site too, therefore this is not recommended to leave it enabled on live sites."
 msgstr ""
 
 #. translators: %s: &debug=true
-#: includes/Settings/SettingsDebug.php:1130
+#: includes/Settings/SettingsDebug.php:1165
 #, php-format
 msgid "You can also add %s to the URL to apply this on a per-order basis."
 msgstr ""
 
 #. translators: %s: log.htm link
-#: includes/Settings/SettingsDebug.php:1135
+#: includes/Settings/SettingsDebug.php:1170
 #, php-format
 msgid "When enabled, Dompdf logs will be saved to %s."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1145
+#: includes/Settings/SettingsDebug.php:1180
 msgid "Log to order notes"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1151
+#: includes/Settings/SettingsDebug.php:1186
 msgid "Log PDF document creation, deletion, and mark/unmark as printed to order notes."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1157
+#: includes/Settings/SettingsDebug.php:1192
 msgid "Log missing translations"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1163
+#: includes/Settings/SettingsDebug.php:1198
 msgid "Enable this option to log dynamic strings that could not be translated. This can help you identify which strings need to be registered for translation."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1169
+#: includes/Settings/SettingsDebug.php:1204
 msgid "Enable semaphore logs"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1175
+#: includes/Settings/SettingsDebug.php:1210
 msgid "Our plugin uses a semaphore class that prevents race conditions in multiple places in the code. Enable this setting only if you are having issues with document numbers, yearly reset or documents being assigned to the wrong order."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1181
+#: includes/Settings/SettingsDebug.php:1216
 msgid "Enable danger zone tools"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1187
+#: includes/Settings/SettingsDebug.php:1222
 msgid "Enables the danger zone tools. The actions performed by these tools are irreversible!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1206
+#: includes/Settings/SettingsDebug.php:1241
 msgid "Logged in"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1207
-msgid "Document can be accessed by logged in users only."
+#: includes/Settings/SettingsDebug.php:1242
+msgid "Only the customer who placed the order, when logged in, and shop managers can open the document. Guest customers cannot use document links."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1211
-msgid "Document can be accessed by everyone with the link."
+#: includes/Settings/SettingsDebug.php:1246
+msgid "Anyone with the link can view the document, and links never expire, so only share them with the customer. Opening a link creates the document if it does not exist yet."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1248
+#: includes/Settings/SettingsDebug.php:1283
 msgid "Unknown"
 msgstr ""
 
 #. translators: %s dependency min version
-#: includes/Settings/SettingsDebug.php:1257
-#: includes/Settings/SettingsDebug.php:1266
-#: includes/Settings/SettingsDebug.php:1280
+#: includes/Settings/SettingsDebug.php:1292
+#: includes/Settings/SettingsDebug.php:1301
+#: includes/Settings/SettingsDebug.php:1315
 #, php-format
 msgid "%s or superior"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1273
+#: includes/Settings/SettingsDebug.php:1308
 msgid "Recommended"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1274
-#: views/advanced-status.php:177
+#: includes/Settings/SettingsDebug.php:1309
+#: views/advanced-status.php:179
 msgid "Enabled"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1274
+#: includes/Settings/SettingsDebug.php:1309
 msgid "Disabled"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1287
+#: includes/Settings/SettingsDebug.php:1322
 msgid "MySQL, MariaDB, or SQLite"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1290
+#: includes/Settings/SettingsDebug.php:1325
 msgid "Unable to detect the database server"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1301
+#: includes/Settings/SettingsDebug.php:1336
 msgid "Recommended, will use fallback functions"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1307
+#: includes/Settings/SettingsDebug.php:1342
 msgid "Required if you have images in your documents"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1310
+#: includes/Settings/SettingsDebug.php:1345
 msgid "Required when using .webp images"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1313
+#: includes/Settings/SettingsDebug.php:1348
 msgid "Required if you have .webp images in your documents"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1316
+#: includes/Settings/SettingsDebug.php:1351
 msgid "To compress PDF documents"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1319
+#: includes/Settings/SettingsDebug.php:1354
 msgid "Recommended to compress PDF documents"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1322
+#: includes/Settings/SettingsDebug.php:1357
 msgid "For better performances"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1325
-#: includes/Settings/SettingsDebug.php:1331
+#: includes/Settings/SettingsDebug.php:1360
+#: includes/Settings/SettingsDebug.php:1366
 msgid "Recommended for better performances"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1328
+#: includes/Settings/SettingsDebug.php:1363
 msgid "Better with transparent PNG images"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1334
+#: includes/Settings/SettingsDebug.php:1369
 msgid "Required to detect custom templates and to clear the temp folder periodically"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1337
+#: includes/Settings/SettingsDebug.php:1372
 msgid "Check PHP disable_functions"
 msgstr ""
 
 #. translators: <a> tags
-#: includes/Settings/SettingsDebug.php:1341
+#: includes/Settings/SettingsDebug.php:1376
 msgid "Recommended: 128MB (especially for plugin-heavy setups)"
 msgstr ""
 
 #. translators: 1: opening anchor tag, 2: closing anchor tag
-#: includes/Settings/SettingsDebug.php:1343
+#: includes/Settings/SettingsDebug.php:1378
 #, php-format
 msgid "See: %1$sIncreasing the WordPress Memory Limit%2$s"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1351
+#: includes/Settings/SettingsDebug.php:1386
 msgid "Required to save documents to the server"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1354
+#: includes/Settings/SettingsDebug.php:1389
 msgid "Check your server configuration"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1357
+#: includes/Settings/SettingsDebug.php:1392
 msgid "Allow remote stylesheets and images"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1360
+#: includes/Settings/SettingsDebug.php:1395
 msgid "allow_url_fopen disabled"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1363
+#: includes/Settings/SettingsDebug.php:1398
 msgid "Necessary to verify the MIME type of local images."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1366
+#: includes/Settings/SettingsDebug.php:1401
 msgid "fileinfo disabled"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1369
+#: includes/Settings/SettingsDebug.php:1404
 msgid "To compress and decompress font and image data"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1372
+#: includes/Settings/SettingsDebug.php:1407
 msgid "base64_decode disabled"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1380
+#: includes/Settings/SettingsDebug.php:1415
 msgid "Required for IMagick"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1383
+#: includes/Settings/SettingsDebug.php:1418
 msgid "ImageMagick library, integrated via the IMagick PHP extension for advanced image processing capabilities"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1494
+#: includes/Settings/SettingsDebug.php:1529
 msgid "Writable"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1495
+#: includes/Settings/SettingsDebug.php:1530
 msgid "Not writable"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1503
+#: includes/Settings/SettingsDebug.php:1538
 msgid "Central temporary plugin folder"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1509
+#: includes/Settings/SettingsDebug.php:1544
 msgid "Temporary attachments folder"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1515
+#: includes/Settings/SettingsDebug.php:1550
 msgid "Temporary DOMPDF folder"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1521
+#: includes/Settings/SettingsDebug.php:1556
 msgid "DOMPDF fonts folder (needs to be writable for custom/remote fonts)"
 msgstr ""
 
 #. translators: %s action date
-#: includes/Settings/SettingsDebug.php:1567
+#: includes/Settings/SettingsDebug.php:1602
 #, php-format
 msgid "Scheduled to: %s"
 msgstr ""
 
 #. translators: total scheduled actions
-#: includes/Settings/SettingsDebug.php:1576
+#: includes/Settings/SettingsDebug.php:1611
 #, php-format
 msgid "Only 1 scheduled action should exist, but %s were found"
 msgstr ""
 
 #. translators: 1. open anchor tag, 2. close anchor tag
-#: includes/Settings/SettingsDebug.php:1586
+#: includes/Settings/SettingsDebug.php:1621
 #, php-format
 msgid "Scheduled action not found. Please reschedule it %1$shere%2$s."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1607
-#: views/advanced-status.php:52
-#: views/advanced-status.php:246
+#: includes/Settings/SettingsDebug.php:1642
+#: views/advanced-status.php:54
+#: views/advanced-status.php:248
 msgid "Status"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1608
+#: includes/Settings/SettingsDebug.php:1643
 msgid "Tools"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1609
+#: includes/Settings/SettingsDebug.php:1644
 msgid "Numbers"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1622
+#: includes/Settings/SettingsDebug.php:1657
 msgid "File System & Access"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1632
+#: includes/Settings/SettingsDebug.php:1667
 msgid "Document Display & Interaction"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1642
+#: includes/Settings/SettingsDebug.php:1677
 msgid "Document Management & Behavior"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1651
+#: includes/Settings/SettingsDebug.php:1686
 msgid "Localization & Translation"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1658
+#: includes/Settings/SettingsDebug.php:1693
 msgid "Debugging & Logging"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1666
+#: includes/Settings/SettingsDebug.php:1701
 msgid "Versioning & Stability"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1672
+#: includes/Settings/SettingsDebug.php:1707
 msgid "Advanced / Experimental"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:1787
+#: includes/Settings/SettingsDebug.php:1822
 msgid "Invalid request"
 msgstr ""
 
 #. translators: %s: comma-separated list of invalid entries.
-#: includes/Settings/SettingsDebug.php:2127
+#: includes/Settings/SettingsDebug.php:2162
 #, php-format
 msgid "These entries were ignored in Allowed image hosts: %s. Enter exact hostnames such as cdn.example.com. Wildcards, leading-dot notation, IP addresses, and localhost are not supported."
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:2147
+#: includes/Settings/SettingsDebug.php:2182
 msgid "Temporary folder moved to"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:2163
+#: includes/Settings/SettingsDebug.php:2198
 msgid "Fonts reinstalled!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:2178
+#: includes/Settings/SettingsDebug.php:2213
 msgid "Yearly reset numbering system rescheduled!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:2218
+#: includes/Settings/SettingsDebug.php:2253
 msgid "Released semaphore locks have been cleaned up!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:2233
+#: includes/Settings/SettingsDebug.php:2268
 msgid "Released legacy semaphore locks have been cleaned up!"
 msgstr ""
 
-#: includes/Settings/SettingsDebug.php:2248
+#: includes/Settings/SettingsDebug.php:2283
 msgid "Extensions' license cache cleared successfully!"
 msgstr ""
 
@@ -4438,376 +4496,376 @@ msgstr ""
 msgid "Network"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:145
+#: includes/Settings/SettingsEDI.php:147
 msgid "Enable Electronic Documents"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:151
+#: includes/Settings/SettingsEDI.php:153
 msgid "Allow your store to generate and send electronic documents."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:157
+#: includes/Settings/SettingsEDI.php:159
 msgid "Preferred Syntax"
 msgstr ""
 
 #. translators: %s: link to documentation
-#: includes/Settings/SettingsEDI.php:166
+#: includes/Settings/SettingsEDI.php:168
 #, php-format
 msgid "Choose the preferred XML syntax standard for electronic documents. Need help deciding? %s"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:167
+#: includes/Settings/SettingsEDI.php:169
 msgid "See the format comparison guide"
 msgstr ""
 
 #. translators: %s syntax
-#: includes/Settings/SettingsEDI.php:177
+#: includes/Settings/SettingsEDI.php:179
 #, php-format
 msgid "Choose the preferred %s format."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:188
+#: includes/Settings/SettingsEDI.php:190
 msgid "Format"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:221
+#: includes/Settings/SettingsEDI.php:223
 msgid "Specify the Peppol Endpoint ID for the supplier. Do not include the scheme (e.g., \"0208:\"), as it can be selected below."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:259
+#: includes/Settings/SettingsEDI.php:261
 msgid "Specify the Electronic Address Scheme (EAS) for the supplier Endpoint above."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:285
+#: includes/Settings/SettingsEDI.php:287
 msgid "Customer Peppol Endpoint ID field location"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:290
-#: includes/Settings/SettingsEDI.php:1287
+#: includes/Settings/SettingsEDI.php:292
+#: includes/Settings/SettingsEDI.php:1348
 #: includes/Settings/SettingsGeneral.php:643
 msgid "None"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:291
+#: includes/Settings/SettingsEDI.php:293
 msgid "Checkout only"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:292
+#: includes/Settings/SettingsEDI.php:294
 msgid "My Account only"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:293
+#: includes/Settings/SettingsEDI.php:295
 msgid "Both Checkout and My Account"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:295
+#: includes/Settings/SettingsEDI.php:297
 msgid "Controls where the Customer Peppol Endpoint ID field is displayed."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:313
+#: includes/Settings/SettingsEDI.php:315
 msgid "Customer Peppol Endpoint ID field visibility"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:319
+#: includes/Settings/SettingsEDI.php:321
 msgid "On business purchase selection"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:320
+#: includes/Settings/SettingsEDI.php:322
 msgid "When company name is present"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:322
+#: includes/Settings/SettingsEDI.php:324
 msgid "Controls when the customer Peppol Endpoint ID field is shown at checkout."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:340
+#: includes/Settings/SettingsEDI.php:342
 msgid "Validate Customer Peppol Endpoint ID"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:343
+#: includes/Settings/SettingsEDI.php:345
 msgid "When enabled, the customer Peppol Endpoint ID entered at checkout or in the My Account area is validated against the Peppol Directory. If no matching participant is found, an error is shown so the value can be corrected."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:363
+#: includes/Settings/SettingsEDI.php:365
 msgid "Automatic Peppol Endpoint ID derivation"
 msgstr ""
 
 #. translators: %s: link to documentation
-#: includes/Settings/SettingsEDI.php:368
+#: includes/Settings/SettingsEDI.php:370
 #, php-format
-msgid "Automatically generate Peppol IDs from VAT numbers for supported countries. This can help ensure the correct format and reduce errors. %s"
+msgid "Look up customer Peppol Endpoint IDs from VAT numbers for the selected billing countries. When the customer field is enabled at checkout, the lookup fills that field during checkout. Otherwise, it runs when the order is created. A matching participant must be found in the Peppol Directory. %s"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:423
+#: includes/Settings/SettingsEDI.php:425
 msgid "Select countries for deriving the Peppol Endpoint ID"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:429
+#: includes/Settings/SettingsEDI.php:431
 msgid "Select one or more countries"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:447
+#: includes/Settings/SettingsEDI.php:449
 msgid "Supplier Registration Number Scheme (ICD)"
 msgstr ""
 
 #. translators: %1$s: ICD scheme code, %2$s: registration number label
-#: includes/Settings/SettingsEDI.php:463
+#: includes/Settings/SettingsEDI.php:465
 #, php-format
 msgid "Automatic ([%1$s] %2$s)"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:467
+#: includes/Settings/SettingsEDI.php:469
 msgid "Automatic (no scheme)"
 msgstr ""
 
 #. translators: %1$s: registration number label, %2$s: registration number
-#: includes/Settings/SettingsEDI.php:480
+#: includes/Settings/SettingsEDI.php:482
 #, php-format
 msgid "This scheme identifies the supplier %1$s in electronic documents. %1$s: %2$s"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:482
+#: includes/Settings/SettingsEDI.php:484
 msgid "Not set"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:484
+#: includes/Settings/SettingsEDI.php:486
 msgid "Automatic uses the current Shop Country in General Settings. Select a specific scheme to override it, including after the Shop Country changes."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:497
+#: includes/Settings/SettingsEDI.php:499
 msgid "Checkout Script Loading"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:502
+#: includes/Settings/SettingsEDI.php:504
 msgid "Automatic detection"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:503
+#: includes/Settings/SettingsEDI.php:505
 msgid "Force classic checkout scripts"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:504
+#: includes/Settings/SettingsEDI.php:506
 msgid "Force block checkout scripts"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:506
+#: includes/Settings/SettingsEDI.php:508
 msgid "Use this only if the Peppol Endpoint ID derivation scripts are not loading correctly on the checkout page. Leave it on Automatic detection unless you are experiencing issues."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:524
+#: includes/Settings/SettingsEDI.php:526
 msgid "Supplier Identifiers Language"
 msgstr ""
 
 #. translators: %1$s: open link anchor, %2$s: close link anchor
-#: includes/Settings/SettingsEDI.php:533
+#: includes/Settings/SettingsEDI.php:535
 #, php-format
 msgid "Select the language for the supplier identifiers data. This option is available because multilingual support is enabled. You can check the currently available data %1$shere%2$s."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:548
+#: includes/Settings/SettingsEDI.php:550
 msgid "Embed Encrypted PDF"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:551
+#: includes/Settings/SettingsEDI.php:553
 msgid "Embed the encrypted PDF invoice file within the e-document."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:564
+#: includes/Settings/SettingsEDI.php:566
 msgid "Show supplier bank details"
 msgstr ""
 
 #. translators: %1$s: open link anchor, %2$s: close link anchor
-#: includes/Settings/SettingsEDI.php:574
+#: includes/Settings/SettingsEDI.php:576
 #, php-format
 msgid "Select the payment methods for which the supplier bank details should be included in the exported Peppol invoice. Bank details are taken from the %1$sWooCommerce Direct bank transfer accounts%2$s."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:580
+#: includes/Settings/SettingsEDI.php:582
 msgid "Select one or more payment methods"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:595
+#: includes/Settings/SettingsEDI.php:597
 msgid "Supplier bank account"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:600
+#: includes/Settings/SettingsEDI.php:602
 msgid "Select which WooCommerce Direct bank transfer account should be used for the supplier bank details in the exported Peppol invoice."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:612
+#: includes/Settings/SettingsEDI.php:614
 msgid "Send Attachments"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:618
+#: includes/Settings/SettingsEDI.php:620
 msgid "When sending a document by e-mail, automatically include the electronic version attachment along with the PDF."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:625
+#: includes/Settings/SettingsEDI.php:627
 msgid "Include Item Meta Data"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:633
+#: includes/Settings/SettingsEDI.php:635
 msgid "Include item meta data in the e-document."
 msgstr ""
 
 #. translators: 1: opening link tag, 2: closing link tag
-#: includes/Settings/SettingsEDI.php:636
+#: includes/Settings/SettingsEDI.php:638
 #, php-format
 msgid "Advanced customization is possible, see the %1$sdocumentation page%2$s for details."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:647
+#: includes/Settings/SettingsEDI.php:649
 msgid "Enable XML Preview"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:653
+#: includes/Settings/SettingsEDI.php:655
 msgid "Enable the XML preview for electronic documents."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:660
+#: includes/Settings/SettingsEDI.php:662
 msgid "Enable Debug Logs"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:666
+#: includes/Settings/SettingsEDI.php:668
 msgid "Enable logging for debugging purposes."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:777
-#: includes/Settings/SettingsEDI.php:828
+#: includes/Settings/SettingsEDI.php:791
+#: includes/Settings/SettingsEDI.php:850
 #: includes/Settings/SettingsGeneral.php:957
 msgid "Invalid nonce."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:784
+#: includes/Settings/SettingsEDI.php:802
 msgid "Order ID is required."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:818
+#: includes/Settings/SettingsEDI.php:840
 msgid "Tax settings saved successfully."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:855
+#: includes/Settings/SettingsEDI.php:881
 msgid "Supplier"
 msgstr ""
 
 #. translators: General settings link
-#: includes/Settings/SettingsEDI.php:891
+#: includes/Settings/SettingsEDI.php:917
 #, php-format
 msgid "Missing details can be completed in the %s."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:892
+#: includes/Settings/SettingsEDI.php:918
 #: includes/Settings/SettingsGeneral.php:784
 msgid "Shop Information"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:912
+#: includes/Settings/SettingsEDI.php:938
 msgid "Customer"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:917
+#: includes/Settings/SettingsEDI.php:943
 msgid "Order ID"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:918
+#: includes/Settings/SettingsEDI.php:944
 msgid "Search"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:925
+#: includes/Settings/SettingsEDI.php:951
 msgid "Retrieve customer identifiers by loading an order."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:980
+#: includes/Settings/SettingsEDI.php:1041
 msgid "To ensure compliance with e-invoicing requirements, please complete the Taxes Classification. This information is essential for accurately generating legally compliant invoices."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:992
+#: includes/Settings/SettingsEDI.php:1053
 msgid "Save Taxes"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1049
+#: includes/Settings/SettingsEDI.php:1110
 msgid "Configure default tax classifications"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1052
+#: includes/Settings/SettingsEDI.php:1113
 msgid "These defaults will be applied when \"Default\" is selected for individual tax rates."
 msgstr ""
 
 #. translators: %1$s: open link anchor, %2$s: close link anchor
-#: includes/Settings/SettingsEDI.php:1062
+#: includes/Settings/SettingsEDI.php:1123
 #, php-format
 msgid "For more information on setting up the tax table, please see our %1$sarticle%2$s."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1070
+#: includes/Settings/SettingsEDI.php:1131
 msgid "Tax Scheme"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1080
+#: includes/Settings/SettingsEDI.php:1141
 msgid "Tax Category"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1090
-#: includes/Settings/SettingsEDI.php:1140
+#: includes/Settings/SettingsEDI.php:1151
+#: includes/Settings/SettingsEDI.php:1201
 msgid "Reason"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1133
+#: includes/Settings/SettingsEDI.php:1194
 msgid "Country code"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1134
+#: includes/Settings/SettingsEDI.php:1195
 msgid "State code"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1135
+#: includes/Settings/SettingsEDI.php:1196
 msgid "Postcode / ZIP"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1136
-#: wpo-ips-functions-edi.php:1096
-#: wpo-ips-functions-edi.php:1172
+#: includes/Settings/SettingsEDI.php:1197
+#: wpo-ips-functions-edi.php:1193
+#: wpo-ips-functions-edi.php:1269
 msgid "City"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1137
+#: includes/Settings/SettingsEDI.php:1198
 msgid "Rate"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1138
+#: includes/Settings/SettingsEDI.php:1199
 msgid "Scheme"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1139
+#: includes/Settings/SettingsEDI.php:1200
 msgid "Category"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1141
+#: includes/Settings/SettingsEDI.php:1202
 msgid "Remarks"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1216
+#: includes/Settings/SettingsEDI.php:1277
 msgid "No taxes found for this class."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1232
+#: includes/Settings/SettingsEDI.php:1293
 msgid "Send your documents through supported delivery networks directly from the plugin."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1234
+#: includes/Settings/SettingsEDI.php:1295
 msgid "Network Products"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1240
+#: includes/Settings/SettingsEDI.php:1301
 msgid "Peppol is a network for electronic document exchange, enabling businesses to send and receive electronic invoices and other documents securely and efficiently."
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1241
+#: includes/Settings/SettingsEDI.php:1302
 #: views/upgrade-table.php:159
 msgid "Buy now"
 msgstr ""
 
-#: includes/Settings/SettingsEDI.php:1276
+#: includes/Settings/SettingsEDI.php:1337
 msgid "Default"
 msgstr ""
 
@@ -4826,10 +4884,6 @@ msgstr ""
 
 #: includes/Settings/SettingsGeneral.php:107
 msgid "A VAT plugin is currently active. When the field type is set to VAT number, this checkout field will not be displayed to avoid conflicts and duplicate VAT fields. Other field types remain available."
-msgstr ""
-
-#: includes/Settings/SettingsGeneral.php:115
-msgid "General settings"
 msgstr ""
 
 #: includes/Settings/SettingsGeneral.php:121
@@ -5187,36 +5241,36 @@ msgstr ""
 msgid "Static Files"
 msgstr ""
 
-#: includes/Settings/SettingsGeneral.php:963
+#: includes/Settings/SettingsGeneral.php:967
 msgid "No country code provided."
 msgstr ""
 
-#: includes/Settings/SettingsGeneral.php:1065
+#: includes/Settings/SettingsGeneral.php:1072
 msgid "a file"
 msgid_plural "files"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: "file"/"files" label (singular/plural), 2: list of document titles
-#: includes/Settings/SettingsGeneral.php:1070
+#: includes/Settings/SettingsGeneral.php:1077
 #, php-format
 msgid "Your custom template folder does not contain %1$s for: %2$s."
 msgstr ""
 
 #. translators: 1: Opening <strong>, 2: Closing </strong>
-#: includes/Settings/SettingsGeneral.php:1077
+#: includes/Settings/SettingsGeneral.php:1084
 #, php-format
 msgid "Documents where files are missing will remain functional and will use the default %1$sSimple%2$s template."
 msgstr ""
 
 #. translators: %s: Template folder path
-#: includes/Settings/SettingsGeneral.php:1093
+#: includes/Settings/SettingsGeneral.php:1100
 #, php-format
 msgid "If you are not using the latest version of the Premium Templates extension, please update it. Otherwise, copy the template files from the newest version in %s and adapt them to your custom template."
 msgstr ""
 
 #. translators: 1: opening <a>, 2: closing </a>
-#: includes/Settings/SettingsGeneral.php:1102
+#: includes/Settings/SettingsGeneral.php:1109
 #, php-format
 msgid "Please refer to the %1$sCreating a custom PDF template%2$s article to learn how to update your template."
 msgstr ""
@@ -5411,19 +5465,19 @@ msgstr ""
 msgid "Setup Wizard"
 msgstr ""
 
-#: includes/SetupWizard.php:284
+#: includes/SetupWizard.php:285
 msgid "Previous"
 msgstr ""
 
-#: includes/SetupWizard.php:289
+#: includes/SetupWizard.php:290
 msgid "Next"
 msgstr ""
 
-#: includes/SetupWizard.php:290
+#: includes/SetupWizard.php:291
 msgid "Skip this step"
 msgstr ""
 
-#: includes/SetupWizard.php:292
+#: includes/SetupWizard.php:293
 msgid "Finish"
 msgstr ""
 
@@ -5496,17 +5550,17 @@ msgid "SKU"
 msgstr ""
 
 #: languages/strings.php:14
-#: wpo-ips-functions.php:1056
+#: wpo-ips-functions.php:1063
 msgid "Product"
 msgstr ""
 
 #: languages/strings.php:15
-#: wpo-ips-functions.php:1057
+#: wpo-ips-functions.php:1064
 msgid "Quantity"
 msgstr ""
 
 #: languages/strings.php:16
-#: wpo-ips-functions.php:1058
+#: wpo-ips-functions.php:1065
 msgid "Price"
 msgstr ""
 
@@ -5602,114 +5656,114 @@ msgstr ""
 msgid "Download a report with plugin, environment, and store information that you can attach to support requests made to %s."
 msgstr ""
 
-#: views/advanced-status.php:23
+#: views/advanced-status.php:24
 msgid "Include sensitive data in the report (license keys, logs, user name and email, directory permissions)."
 msgstr ""
 
-#: views/advanced-status.php:30
+#: views/advanced-status.php:32
 msgid "Output report as HTML instead of PDF."
 msgstr ""
 
-#: views/advanced-status.php:35
+#: views/advanced-status.php:37
 msgid "Download report"
 msgstr ""
 
-#: views/advanced-status.php:43
+#: views/advanced-status.php:45
 msgid "Installed Plugin Versions"
 msgstr ""
 
-#: views/advanced-status.php:46
+#: views/advanced-status.php:48
 msgid "Plugin Name"
 msgstr ""
 
-#: views/advanced-status.php:47
+#: views/advanced-status.php:49
 msgid "Current"
 msgstr ""
 
-#: views/advanced-status.php:48
+#: views/advanced-status.php:50
 msgid "Last stable"
 msgstr ""
 
-#: views/advanced-status.php:50
+#: views/advanced-status.php:52
 msgid "Last unstable"
 msgstr ""
 
-#: views/advanced-status.php:77
-#: views/advanced-status.php:84
+#: views/advanced-status.php:79
+#: views/advanced-status.php:86
 msgid "Active"
 msgstr ""
 
-#: views/advanced-status.php:84
+#: views/advanced-status.php:86
 msgid "Inactive"
 msgstr ""
 
-#: views/advanced-status.php:110
+#: views/advanced-status.php:112
 msgid "If you choose to test an unstable version, we recommend using a staging environment before deploying it to a live site. Early testing helps us identify potential issues faster and contributes to a more stable final release."
 msgstr ""
 
-#: views/advanced-status.php:119
+#: views/advanced-status.php:121
 msgid "System Configuration"
 msgstr ""
 
-#: views/advanced-status.php:126
+#: views/advanced-status.php:128
 msgid "Configuration"
 msgstr ""
 
-#: views/advanced-status.php:127
+#: views/advanced-status.php:129
 msgid "Required"
 msgstr ""
 
-#: views/advanced-status.php:128
+#: views/advanced-status.php:130
 msgid "Present"
 msgstr ""
 
-#: views/advanced-status.php:145
-#: views/advanced-status.php:152
-#: views/advanced-status.php:186
-#: views/advanced-status.php:211
-#: views/advanced-status.php:232
+#: views/advanced-status.php:147
+#: views/advanced-status.php:154
+#: views/advanced-status.php:188
+#: views/advanced-status.php:213
+#: views/advanced-status.php:234
 msgid "Yes"
 msgstr ""
 
-#: views/advanced-status.php:173
+#: views/advanced-status.php:175
 msgid "Documents' Status"
 msgstr ""
 
-#: views/advanced-status.php:176
+#: views/advanced-status.php:178
 msgid "Document"
 msgstr ""
 
-#: views/advanced-status.php:178
-#: views/advanced-status.php:227
+#: views/advanced-status.php:180
+#: views/advanced-status.php:229
 msgid "Yearly reset"
 msgstr ""
 
 #. translators: 1. Opening anchor tag, 2. Closing anchor tag
-#: views/advanced-status.php:204
+#: views/advanced-status.php:206
 #, php-format
 msgid "%1$sUpgrade to our Professional extension.%2$s"
 msgstr ""
 
-#: views/advanced-status.php:241
+#: views/advanced-status.php:243
 msgid "Directory Permissions"
 msgstr ""
 
-#: views/advanced-status.php:244
+#: views/advanced-status.php:246
 msgid "Directory"
 msgstr ""
 
-#: views/advanced-status.php:245
+#: views/advanced-status.php:247
 msgid "Path"
 msgstr ""
 
 #. translators: 1,2. directory paths, 3. UPLOADS, 4. wpo_wcpdf_tmp_path, 5. attachments, 6. dompdf, 7. fonts
-#: views/advanced-status.php:267
+#: views/advanced-status.php:269
 #, php-format
 msgid "The central temp folder is %1$s. By default, this folder is created in the WordPress uploads folder (%2$s), which can be defined by setting %3$s in wp-config.php. Alternatively, you can control the specific folder for PDF invoices by using the %4$s filter. Make sure this folder is writable and that the subfolders %5$s, %6$s and %7$s are present (these will be created by the plugin if the central temp folder is writable)."
 msgstr ""
 
 #. translators: directory path
-#: views/advanced-status.php:284
+#: views/advanced-status.php:286
 #, php-format
 msgid "If the temporary folders were not automatically created by the plugin, verify that all the font files (from %s) are copied to the fonts folder. Normally, this is fully automated, but if your server has strict security settings, this automated copying may have been prohibited. In that case, you also need to make sure these folders get synchronized on plugin updates!"
 msgstr ""
@@ -6071,8 +6125,46 @@ msgstr ""
 msgid "For custom templates, contact us at %s."
 msgstr ""
 
+#: views/promo.php:24
+msgid "Explore store productivity upgrades"
+msgstr ""
+
+#: views/promo.php:26
+msgid "Black Friday"
+msgstr ""
+
+#: views/promo.php:26
+msgid "Last chance to save!"
+msgstr ""
+
 #: views/promo.php:27
-msgid "Last chance to use your Black Friday discount!"
+msgid "Upgrade your workflow."
+msgstr ""
+
+#: views/promo.php:27
+msgid "40% discount."
+msgstr ""
+
+#: views/promo.php:28
+msgid "Explore extensions for PDF Invoices & Packing Slips, or browse our other tools to find new ways to streamline your store’s workflow."
+msgstr ""
+
+#. translators: %s: promotional code wrapped in a code element.
+#: views/promo.php:33
+#, php-format
+msgid "Use code %s at checkout."
+msgstr ""
+
+#: views/promo.php:40
+msgid "Explore upgrades"
+msgstr ""
+
+#: views/promo.php:42
+msgid "Offer ends December 2."
+msgstr ""
+
+#: views/promo.php:46
+msgid "Hide upgrade message"
 msgstr ""
 
 #: views/settings-page.php:5
@@ -6249,58 +6341,68 @@ msgstr ""
 msgid "Visit shop"
 msgstr ""
 
+#. translators: 1: legacy add-on name, 2: last deprecated add-on version
+#: woocommerce-pdf-invoices-packingslips.php:581
+#, php-format
+msgid "The %1$s add-on cannot be activated because the installed version is not compatible with this version of PDF Invoices & Packing Slips for WooCommerce. Please update the add-on to a version newer than %2$s first."
+msgstr ""
+
 #. translators: %s: legacy add-on name
-#: woocommerce-pdf-invoices-packingslips.php:503
+#: woocommerce-pdf-invoices-packingslips.php:588
 #, php-format
 msgid "The legacy %s add-on cannot be activated because it is not compatible with this version of PDF Invoices & Packing Slips for WooCommerce."
 msgstr ""
 
-#: woocommerce-pdf-invoices-packingslips.php:521
+#: woocommerce-pdf-invoices-packingslips.php:607
 msgid "Plugin activation blocked"
 msgstr ""
 
-#: woocommerce-pdf-invoices-packingslips.php:591
+#: woocommerce-pdf-invoices-packingslips.php:681
+msgid "Outdated version — update to activate"
+msgstr ""
+
+#: woocommerce-pdf-invoices-packingslips.php:683
 msgid "Legacy add-on — activation unavailable"
 msgstr ""
 
-#: wpo-ips-functions-edi.php:1081
-#: wpo-ips-functions-edi.php:1157
+#: wpo-ips-functions-edi.php:1178
+#: wpo-ips-functions-edi.php:1254
 msgid "Name"
 msgstr ""
 
-#: wpo-ips-functions-edi.php:1086
+#: wpo-ips-functions-edi.php:1183
 msgid "Street address"
 msgstr ""
 
-#: wpo-ips-functions-edi.php:1091
-#: wpo-ips-functions-edi.php:1167
+#: wpo-ips-functions-edi.php:1188
+#: wpo-ips-functions-edi.php:1264
 msgid "Postcode"
 msgstr ""
 
-#: wpo-ips-functions-edi.php:1101
-#: wpo-ips-functions-edi.php:1177
+#: wpo-ips-functions-edi.php:1198
+#: wpo-ips-functions-edi.php:1274
 msgid "State"
 msgstr ""
 
-#: wpo-ips-functions-edi.php:1106
-#: wpo-ips-functions-edi.php:1182
+#: wpo-ips-functions-edi.php:1203
+#: wpo-ips-functions-edi.php:1279
 msgid "Country Code"
 msgstr ""
 
-#: wpo-ips-functions-edi.php:1121
-#: wpo-ips-functions-edi.php:1192
+#: wpo-ips-functions-edi.php:1218
+#: wpo-ips-functions-edi.php:1289
 msgid "Email"
 msgstr ""
 
-#: wpo-ips-functions-edi.php:1132
+#: wpo-ips-functions-edi.php:1229
 msgid "PEPPOL Endpoint ID"
 msgstr ""
 
-#: wpo-ips-functions-edi.php:1162
+#: wpo-ips-functions-edi.php:1259
 msgid "Address"
 msgstr ""
 
-#: wpo-ips-functions-edi.php:1225
+#: wpo-ips-functions-edi.php:1322
 msgid "Endpoint ID"
 msgstr ""
 
@@ -6314,30 +6416,30 @@ msgstr ""
 msgid "Error creating PDF, please contact the site owner."
 msgstr ""
 
-#: wpo-ips-functions.php:2417
+#: wpo-ips-functions.php:2490
 msgid "Unnamed account"
 msgstr ""
 
-#: wpo-ips-functions.php:2846
+#: wpo-ips-functions.php:2951
 msgid "Order details"
 msgstr ""
 
-#: wpo-ips-functions.php:2847
+#: wpo-ips-functions.php:2952
 msgid "Order meta"
 msgstr ""
 
-#: wpo-ips-functions.php:2848
+#: wpo-ips-functions.php:2953
 msgid "Before order table"
 msgstr ""
 
-#: wpo-ips-functions.php:2849
+#: wpo-ips-functions.php:2954
 msgid "After order table"
 msgstr ""
 
-#: wpo-ips-functions.php:2850
+#: wpo-ips-functions.php:2955
 msgid "Customer address section"
 msgstr ""
 
-#: wpo-ips-functions.php:2851
+#: wpo-ips-functions.php:2956
 msgid "Customer details"
 msgstr ""

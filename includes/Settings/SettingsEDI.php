@@ -45,6 +45,8 @@ class SettingsEDI {
 		// WP
 		add_filter( 'pre_update_option_wpo_ips_edi_settings', array( $this, 'preserve_peppol_settings' ), 10, 3 );
 		add_filter( 'pre_update_option_wpo_ips_edi_settings', array( $this, 'preserve_registration_number_scheme' ), 10, 2 );
+		add_action( 'add_option_wpo_ips_edi_settings', array( $this, 'maybe_set_flush_rewrite_rules_transient' ) );
+		add_action( 'update_option_wpo_ips_edi_settings', array( $this, 'maybe_set_flush_rewrite_rules_transient' ) );
 		
 		// IPS
 		add_action( 'wpo_wcpdf_settings_output_edi', array( $this, 'output_settings' ), 10, 2 );
@@ -365,7 +367,7 @@ class SettingsEDI {
 				'id'                => 'peppol_automatic_endpoint_id_derivation',
 				'description'       => sprintf(
 					/* translators: %s: link to documentation */
-					__( 'Automatically generate Peppol IDs from VAT numbers for supported countries. This can help ensure the correct format and reduce errors. %s', 'woocommerce-pdf-invoices-packing-slips' ),
+					__( 'Look up customer Peppol Endpoint IDs from VAT numbers for the selected billing countries. When the customer field is enabled at checkout, the lookup fills that field during checkout. Otherwise, it runs when the order is created. A matching participant must be found in the Peppol Directory. %s', 'woocommerce-pdf-invoices-packing-slips' ),
 					'<a href="https://docs.wpovernight.com/e-documents/automatic-peppol-endpoint-id-derivation-from-vat-number/" rel="noopener noreferrer" target="_blank">' . __( 'Learn more', 'woocommerce-pdf-invoices-packing-slips' ) . '</a>'
 				),
 				'custom_attributes' => array(
@@ -700,6 +702,18 @@ class SettingsEDI {
 	}
 
 	/**
+	 * Set the flush rewrite rules transient when Peppol for My Account is enabled,
+	 * so the peppol endpoint rule is added on the next admin/AJAX request.
+	 *
+	 * @return void
+	 */
+	public function maybe_set_flush_rewrite_rules_transient(): void {
+		if ( wpo_ips_edi_peppol_enabled_for_location( 'my_account' ) ) {
+			set_transient( 'wpo_wcpdf_flush_rewrite_rules', true, MINUTE_IN_SECONDS );
+		}
+	}
+
+	/**
 	 * Preserve a saved scheme when the disabled selector is omitted from the form.
 	 * An explicitly submitted empty value selects Automatic.
 	 *
@@ -777,6 +791,10 @@ class SettingsEDI {
 			wp_send_json_error( __( 'Invalid nonce.', 'woocommerce-pdf-invoices-packing-slips' ) );
 		}
 
+		if ( ! \WPO_WCPDF()->get_instance( 'settings' )->user_can_manage_settings() ) {
+			wp_send_json_error( __( 'You are not allowed to perform this action.', 'woocommerce-pdf-invoices-packing-slips' ), 403 );
+		}
+
 		$request  = stripslashes_deep( $_GET );
 		$order_id = absint( $request['order_id'] );
 
@@ -810,6 +828,10 @@ class SettingsEDI {
 			wp_send_json_error( __( 'Invalid request.', 'woocommerce-pdf-invoices-packing-slips' ) );
 		}
 
+		if ( ! \WPO_WCPDF()->get_instance( 'settings' )->user_can_manage_settings() ) {
+			wp_send_json_error( __( 'You are not allowed to perform this action.', 'woocommerce-pdf-invoices-packing-slips' ), 403 );
+		}
+
 		$request      = stripslashes_deep( $_POST );
 		$tax_settings = isset( $request['wpo_ips_edi_tax_settings'] ) ? $request['wpo_ips_edi_tax_settings'] : array();
 
@@ -826,6 +848,10 @@ class SettingsEDI {
 	public function ajax_reload_tax_table(): void {
 		if ( ! check_ajax_referer( 'wpo_ips_edi_nonce', 'nonce', false ) ) {
 			wp_send_json_error( __( 'Invalid nonce.', 'woocommerce-pdf-invoices-packing-slips' ) );
+		}
+
+		if ( ! \WPO_WCPDF()->get_instance( 'settings' )->user_can_manage_settings() ) {
+			wp_die( esc_html( __( 'You are not allowed to perform this action.', 'woocommerce-pdf-invoices-packing-slips' ) ), '', array( 'response' => 403 ) );
 		}
 
 		$request   = stripslashes_deep( $_GET );
@@ -937,7 +963,42 @@ class SettingsEDI {
 	 * @return void
 	 */
 	private function save_tax_settings( array $tax_settings = array() ): void {
-		update_option( 'wpo_ips_edi_tax_settings', $tax_settings );
+		$allowed_types  = array( 'class', 'rate' );
+		$allowed_fields = array( 'scheme', 'category', 'reason' );
+
+		$sanitized = array();
+
+		foreach ( $tax_settings as $type => $entries ) {
+			if ( ! is_array( $entries ) ) {
+				continue;
+			}
+
+			$type = sanitize_text_field( (string) $type );
+
+			if ( ! in_array( $type, $allowed_types, true ) ) {
+				continue;
+			}
+
+			foreach ( $entries as $id => $fields ) {
+				if ( ! is_array( $fields ) ) {
+					continue;
+				}
+
+				$id = sanitize_text_field( (string) $id );
+
+				foreach ( $fields as $field => $value ) {
+					$field = sanitize_text_field( (string) $field );
+
+					if ( ! in_array( $field, $allowed_fields, true ) || ! is_scalar( $value ) ) {
+						continue;
+					}
+
+					$sanitized[ $type ][ $id ][ $field ] = sanitize_text_field( (string) $value );
+				}
+			}
+		}
+
+		update_option( 'wpo_ips_edi_tax_settings', $sanitized );
 	}
 
 	/**

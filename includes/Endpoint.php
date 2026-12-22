@@ -129,6 +129,32 @@ class Endpoint {
 	}
 
 	/**
+	 * Get the nonce action for a document link, bound to the document type, order(s), output and context.
+	 *
+	 * @param string $document_type
+	 * @param int|string|array $order_ids
+	 * @param string $output
+	 * @param string $context 'my-account', 'shortcode' or empty
+	 * @return string
+	 */
+	public function get_document_nonce_action( string $document_type, int|string|array $order_ids, string $output = 'pdf', string $context = '' ): string {
+		if ( is_array( $order_ids ) ) {
+			$order_ids = implode( 'x', array_map( 'absint', $order_ids ) );
+		} else {
+			$order_ids = (string) absint( $order_ids );
+		}
+
+		$output = sanitize_key( $output );
+		if ( '' === $output ) {
+			$output = 'pdf';
+		}
+
+		$context = sanitize_key( $context );
+
+		return implode( '_', array( $this->actions['generate'], sanitize_key( $document_type ), $order_ids, $output, $context ) );
+	}
+
+	/**
 	 * Get document link for a given order and document type.
 	 *
 	 * @param \WC_Abstract_Order $order
@@ -145,10 +171,25 @@ class Endpoint {
 		$access_type       = $this->get_document_link_access_type();
 		$is_user_logged_in = is_user_logged_in() && ! $bypass_login_access;
 
+		// handle additional query vars (before creating the nonce)
+		$additional_vars = apply_filters( 'wpo_wcpdf_document_link_additional_vars', $additional_vars, $order, $document_type );
+
+		// output and context, normalised as in Main::generate_document_ajax()
+		$output  = isset( $additional_vars['output'] ) && is_string( $additional_vars['output'] ) ? sanitize_key( $additional_vars['output'] ) : '';
+		if ( '' === $output ) {
+			$output = 'pdf';
+		}
+		$context = '';
+		if ( isset( $additional_vars['my-account'] ) ) {
+			$context = 'my-account';
+		} elseif ( isset( $additional_vars['shortcode'] ) ) {
+			$context = 'shortcode';
+		}
+
 		switch ( $access_type ) {
 			case 'logged_in':
 			default:
-				$access_key = $is_user_logged_in ? wp_create_nonce( $this->actions['generate'] ) : '';
+				$access_key = $is_user_logged_in ? wp_create_nonce( $this->get_document_nonce_action( $document_type, $order->get_id(), $output, $context ) ) : '';
 				break;
 			case 'full':
 				if ( $order instanceof \WC_Order_Refund ) { // EDI Credit Note specific
@@ -165,13 +206,12 @@ class Endpoint {
 		}
 
 		if ( $this->pretty_links_enabled() ) {
-			$output     = isset( $additional_vars['output'] ) ? esc_attr( $additional_vars['output'] ) : 'pdf';
 			$parameters = array(
 				$this->get_identifier(),
 				$document_type,
 				$order->get_id(),
 				$access_key,
-				$output
+				esc_attr( $output )
 			);
 			$document_link = trailingslashit( get_home_url() ) . implode( '/', $parameters );
 		} else {
@@ -183,8 +223,6 @@ class Endpoint {
 			), admin_url( 'admin-ajax.php' ) );
 		}
 
-		// handle additional query vars
-		$additional_vars = apply_filters( 'wpo_wcpdf_document_link_additional_vars', $additional_vars, $order, $document_type );
 		if ( ! empty( $additional_vars ) && is_array( $additional_vars ) ) {
 			if ( isset( $additional_vars['output'] ) && $this->pretty_links_enabled() ) {
 				unset( $additional_vars['output'] );

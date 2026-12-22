@@ -874,7 +874,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function title(): void {
-		echo esc_html( $this->get_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -892,7 +892,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function plural_title(): void {
-		echo esc_html( $this->get_plural_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_plural_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -910,7 +910,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function number_title(): void {
-		echo esc_html( $this->get_number_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_number_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -928,7 +928,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function date_title(): void {
-		echo esc_html( $this->get_date_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_date_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -946,7 +946,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function due_date_title(): void {
-		echo esc_html( $this->get_due_date_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_due_date_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -964,7 +964,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function billing_address_title(): void {
-		echo esc_html( $this->get_billing_address_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_billing_address_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -982,7 +982,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shipping_address_title(): void {
-		echo esc_html( $this->get_shipping_address_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shipping_address_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1000,7 +1000,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function order_number_title(): void {
-		echo esc_html( $this->get_order_number_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_order_number_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1018,7 +1018,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function order_date_title(): void {
-		echo esc_html( $this->get_order_date_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_order_date_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1036,7 +1036,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function payment_method_title(): void {
-		echo esc_html( $this->get_payment_method_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_payment_method_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1054,7 +1054,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function payment_date_title(): void {
-		echo esc_html( $this->get_payment_date_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_payment_date_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1072,7 +1072,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shipping_method_title(): void {
-		echo esc_html( $this->get_shipping_method_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shipping_method_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1090,7 +1090,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function sku_title(): void {
-		echo esc_html( $this->get_sku_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_sku_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1108,7 +1108,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function weight_title(): void {
-		echo esc_html( $this->get_weight_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_weight_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1126,7 +1126,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function notes_title(): void {
-		echo esc_html( $this->get_notes_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_notes_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1144,7 +1144,16 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function customer_notes_title(): void {
-		echo esc_html( $this->get_customer_notes_title() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_customer_notes_title(), 'title' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
+	}
+
+	/**
+	 * Get the checkout field title
+	 *
+	 * @return string
+	 */
+	public function get_checkout_field_title(): string {
+		return $this->get_title_for( 'checkout_field' );
 	}
 
 	/**
@@ -1216,6 +1225,12 @@ abstract class OrderDocument {
 			case 'customer_notes':
 				$title = __( 'Customer Notes:', 'woocommerce-pdf-invoices-packing-slips' );
 				break;
+			case 'checkout_field':
+				$type  = $this->get_checkout_field_type();
+				$title = $type
+					? \WPO_WCPDF()->get_instance( 'checkout_field' )->get_order_label( $this->order, $type, $this->get_settings() ) . ':'
+					: '';
+				break;
 			default:
 				$title = '';
 				break;
@@ -1237,7 +1252,10 @@ abstract class OrderDocument {
 	 */
 	public function due_date(): void {
 		$due_date_timestamp = $this->get_due_date();
-		$due_date           = apply_filters( "wpo_wcpdf_{$this->slug}_formatted_due_date", date_i18n( wcpdf_date_format( $this, 'due_date' ), $due_date_timestamp ), $due_date_timestamp, $this );
+		$due_date_datetime  = new \WC_DateTime( "@{$due_date_timestamp}" );
+		$due_date_datetime->setTimezone( wp_timezone() );
+
+		$due_date = apply_filters( "wpo_wcpdf_{$this->slug}_formatted_due_date", $due_date_datetime->date_i18n( wcpdf_date_format( $this, 'due_date' ) ), $due_date_timestamp, $this );
 		echo esc_html( $due_date );
 	}
 
@@ -1663,7 +1681,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shop_name(): void {
-		echo esc_html( $this->get_shop_name() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shop_name(), 'shop_name' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1717,7 +1735,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shop_address_line_1(): void {
-		echo esc_html( $this->get_shop_address_line_1() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shop_address_line_1(), 'address' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1735,7 +1753,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shop_address_line_2(): void {
-		echo esc_html( $this->get_shop_address_line_2() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shop_address_line_2(), 'address' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1753,7 +1771,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shop_address_country(): void {
-		echo esc_html( $this->get_shop_address_country() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shop_address_country(), 'address' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1771,7 +1789,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shop_address_country_code(): void {
-		echo esc_html( $this->get_shop_address_country_code() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shop_address_country_code(), 'address' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1789,7 +1807,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shop_address_state(): void {
-		echo esc_html( $this->get_shop_address_state() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shop_address_state(), 'address' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1807,7 +1825,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shop_address_city(): void {
-		echo esc_html( $this->get_shop_address_city() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shop_address_city(), 'address' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -1825,7 +1843,7 @@ abstract class OrderDocument {
 	 * @return void
 	 */
 	public function shop_address_postcode(): void {
-		echo esc_html( $this->get_shop_address_postcode() );
+		echo wpo_wcpdf_sanitize_html_content( $this->get_shop_address_postcode(), 'address' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized by wpo_wcpdf_sanitize_html_content()
 	}
 
 	/**
@@ -2028,18 +2046,20 @@ abstract class OrderDocument {
 		$pdf_filters = apply_filters( 'wpo_wcpdf_pdf_filters', array(), $this );
 		\wpo_ips_add_filters( $pdf_filters );
 
-		$pdf_settings = array(
-			'paper_size'        => apply_filters( 'wpo_wcpdf_paper_format', $this->get_setting( 'paper_size', 'A4' ), $this->get_type(), $this ),
-			'paper_orientation' => apply_filters( 'wpo_wcpdf_paper_orientation', 'portrait', $this->get_type(), $this ),
-			'font_subsetting'   => $this->get_setting( 'font_subsetting', false ),
-		);
-		$pdf_maker    = wcpdf_get_pdf_maker( $this->get_html(), $pdf_settings, $this );
-		$pdf          = $pdf_maker->output();
+		try {
+			$pdf_settings = array(
+				'paper_size'        => apply_filters( 'wpo_wcpdf_paper_format', $this->get_setting( 'paper_size', 'A4' ), $this->get_type(), $this ),
+				'paper_orientation' => apply_filters( 'wpo_wcpdf_paper_orientation', 'portrait', $this->get_type(), $this ),
+				'font_subsetting'   => $this->get_setting( 'font_subsetting', false ),
+			);
+			$pdf_maker    = wcpdf_get_pdf_maker( $this->get_html(), $pdf_settings, $this );
+			$pdf          = $pdf_maker->output();
 
-		do_action( 'wpo_wcpdf_after_pdf', $this->get_type(), $this );
-
-		// remove temporary filters
-		\wpo_ips_remove_filters( $pdf_filters );
+			do_action( 'wpo_wcpdf_after_pdf', $this->get_type(), $this );
+		} finally {
+			// remove temporary filters, also when generating the PDF throws
+			\wpo_ips_remove_filters( $pdf_filters );
+		}
 
 		do_action( 'wpo_wcpdf_pdf_created', $pdf, $this );
 
@@ -2869,6 +2889,47 @@ abstract class OrderDocument {
 	}
 	
 	/**
+	 * Get the checkout field type that has a value on the order, preferring configured types.
+	 *
+	 * @return string Empty when the order has no checkout field value.
+	 */
+	public function get_checkout_field_type(): string {
+		if ( empty( $this->order ) ) {
+			return '';
+		}
+
+		return \WPO_WCPDF()->get_instance( 'checkout_field' )->get_order_types( $this->order, $this->get_settings() )[0] ?? '';
+	}
+
+	/**
+	 * Get the checkout field value.
+	 *
+	 * The filter only refines a stored value: without a stored type there is no label to show it under.
+	 *
+	 * @return string
+	 */
+	public function get_checkout_field_value(): string {
+		$type = $this->get_checkout_field_type();
+
+		if ( ! $type ) {
+			return '';
+		}
+
+		$value = (string) \WPO_WCPDF()->get_instance( 'checkout_field' )->get_order_value( $this->order, $type );
+
+		return (string) apply_filters( 'wpo_ips_checkout_field_document_value', $value, $type, $this );
+	}
+
+	/**
+	 * Check if the checkout field should be shown.
+	 *
+	 * @return bool
+	 */
+	public function show_checkout_field(): bool {
+		return ! empty( $this->get_setting( 'display_checkout_field' ) ) && '' !== $this->get_checkout_field_value();
+	}
+
+	/**
 	 * Get non historical settings keys.
 	 *
 	 * @return array
@@ -2932,6 +2993,20 @@ abstract class OrderDocument {
 	protected function normalize_filter_args( array $filter ): array {
 		\wcpdf_deprecated_function( __FUNCTION__, '5.0.0', 'wpo_ips_normalize_filter_args' );
 		return wpo_ips_normalize_filter_args( $filter );
+	}
+
+	/**
+	 * Escape ampersands, protecting the value from the document-wide entity decode in get_html().
+	 *
+	 * Deprecated without replacement: documents are no longer entity-decoded when rendered,
+	 * so the value is returned as is.
+	 *
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	public function protect_from_document_decode( mixed $value ): mixed {
+		\wcpdf_deprecated_function( __FUNCTION__, '6.0.0' );
+		return $value;
 	}
 
 	/**

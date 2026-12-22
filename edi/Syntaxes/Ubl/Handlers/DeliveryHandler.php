@@ -22,7 +22,10 @@ class DeliveryHandler extends AbstractUblHandler {
 		$country_code   = '';
 
 		if ( $has_k_category ) {
-			$completed_date = $this->document->order->get_date_completed();
+			// Delivery data lives on the parent order: for credit notes the
+			// document order is a WC_Order_Refund, which has no address data.
+			$order          = \wpo_ips_edi_get_parent_order( $this->document->order );
+			$completed_date = $order->get_date_completed();
 			$delivery_date  = ! empty( $completed_date ) ? $this->normalize_date( $completed_date, 'Y-m-d' ) : '';
 
 			if ( '' === $delivery_date ) {
@@ -30,10 +33,10 @@ class DeliveryHandler extends AbstractUblHandler {
 				$delivery_date = ! empty( $date_instance ) ? $this->normalize_date( $date_instance, 'Y-m-d' ) : '';
 			}
 
-			$country_code = strtoupper( (string) $this->document->order->get_shipping_country() );
+			$country_code = strtoupper( (string) $order->get_shipping_country() );
 
 			if ( '' === $country_code ) {
-				$country_code = strtoupper( (string) $this->document->order->get_billing_country() );
+				$country_code = strtoupper( (string) $order->get_billing_country() );
 			}
 		}
 

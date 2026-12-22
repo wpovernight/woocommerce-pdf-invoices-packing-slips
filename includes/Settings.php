@@ -18,24 +18,25 @@ if ( ! class_exists( '\\WPO\\IPS\\Settings' ) ) :
 
 class Settings {
 
-	public ?SettingsCallbacks $callbacks     = null;
-	public ?SettingsGeneral $general         = null;
-	public ?SettingsDocuments $documents     = null;
-	public ?SettingsDebug $debug             = null;
-	public ?SettingsUpgrade $upgrade         = null;
-	public ?SettingsEDI $edi                 = null;
-	
-	public string|false $options_page_hook   = false;
-	public array $general_settings           = array();
-	public array $debug_settings             = array();
-	public array $edi_settings               = array();
+	public ?SettingsCallbacks $callbacks       = null;
+	public ?SettingsGeneral $general           = null;
+	public ?SettingsDocuments $documents       = null;
+	public ?SettingsDebug $debug               = null;
+	public ?SettingsUpgrade $upgrade           = null;
+	public ?SettingsEDI $edi                   = null;
 
-	private array $installed_templates       = array();
-	private array $installed_templates_cache = array();
-	private array $template_list_cache       = array();
+	public string|false $options_page_hook     = false;
+	public array $general_settings             = array();
+	public array $debug_settings               = array();
+	public array $edi_settings                 = array();
 
-	protected bool $settings_loaded          = false;
-	protected static ?self $_instance        = null;
+	private array $installed_templates         = array();
+	private array $template_list_cache         = array();
+	private bool $template_fallback_logged     = false;
+	private ?string $template_validation_error = null;
+
+	protected bool $settings_loaded            = false;
+	protected static ?self $_instance          = null;
 
 	/**
 	 * Singleton instance accessor.
@@ -108,7 +109,7 @@ class Settings {
 		$this->get_instance( 'upgrade' );
 		$this->get_instance( 'edi' );
 	}
-	
+
 	/**
 	 * Get a settings instance by slug.
 	 *
@@ -143,7 +144,7 @@ class Settings {
 
 	/**
 	 * Add plugin settings page to WooCommerce menu.
-	 * 
+	 *
 	 * @return void
 	 */
 	public function menu(): void {
@@ -159,7 +160,7 @@ class Settings {
 
 	/**
 	 * Add settings link to plugins page
-	 * 
+	 *
 	 * @param array $links
 	 * @return array
 	 */
@@ -174,7 +175,7 @@ class Settings {
 	/**
 	 * Add various support links to plugin page
 	 * after meta (version, authors, site)
-	 * 
+	 *
 	 * @param array $links
 	 * @param string $file
 	 * @return array
@@ -220,7 +221,7 @@ class Settings {
 
 	/**
 	 * Check if user role can manage settings.
-	 * 
+	 *
 	 * @return bool
 	 */
 	public function user_can_manage_settings(): bool {
@@ -229,7 +230,7 @@ class Settings {
 
 	/**
 	 * Output the settings page.
-	 * 
+	 *
 	 * @return void
 	 */
 	public function settings_page(): void {
@@ -349,17 +350,29 @@ class Settings {
 
 				// process settings data
 				if ( ! empty( $_POST['data'] ) ) {
+					if ( ! is_string( $_POST['data'] ) ) {
+						wp_send_json_error( array( 'error' => esc_html__( 'Invalid preview data.', 'woocommerce-pdf-invoices-packing-slips' ) ), 400 );
+					}
 					// parse form data
 					parse_str( $_POST['data'], $form_data ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 					$form_data = stripslashes_deep( $form_data );
 
 					foreach ( $form_data as $option_key => $form_settings ) {
+						// Template discovery must not be replaced by submitted preview data.
+						if ( 'wpo_wcpdf_installed_template_paths' === $option_key ) {
+							continue;
+						}
+
 						if ( ! empty( $option_key ) && false === apply_filters( 'wpo_wcpdf_preview_filter_option', 0 === strpos( $option_key, 'wpo_wcpdf' ), $option_key ) ) {
 							continue; // not our business
 						}
 
 						// validate option values
 						$form_settings = $this->get_instance( 'callbacks' )->validate( $form_settings );
+
+						if ( null !== $this->get_template_validation_error() ) {
+							wp_send_json_error( array( 'error' => $this->get_template_validation_error() ) );
+						}
 
 						// filter the options
 						add_filter( "option_{$option_key}", function( $_value, $_option ) use ( $form_settings ) {
@@ -636,26 +649,29 @@ class Settings {
 		$general_settings = $this->get_settings( 'general' );
 
 		return array(
-			'paper_size'              => $general_settings['paper_size'] ?? '',
-			'font_subsetting'         => isset( $general_settings['font_subsetting'] ) || ( defined( "DOMPDF_ENABLE_FONTSUBSETTING" ) && DOMPDF_ENABLE_FONTSUBSETTING === true ),
-			'header_logo'             => $general_settings['header_logo'] ?? '',
-			'header_logo_height'      => $general_settings['header_logo_height'] ?? '',
-			'vat_number'              => $general_settings['vat_number'] ?? '',
-			'coc_number'              => $general_settings['coc_number'] ?? '',
-			'shop_name'               => $general_settings['shop_name'] ?? '',
-			'shop_phone_number'       => $general_settings['shop_phone_number'] ?? '',
-			'shop_email_address'      => $general_settings['shop_email_address'] ?? '',
-			'shop_address_line_1'     => $general_settings['shop_address_line_1'] ?? '',
-			'shop_address_line_2'     => $general_settings['shop_address_line_2'] ?? '',
-			'shop_address_country'    => $general_settings['shop_address_country'] ?? '',
-			'shop_address_state'      => $general_settings['shop_address_state'] ?? '',
-			'shop_address_city'       => $general_settings['shop_address_city'] ?? '',
-			'shop_address_postcode'   => $general_settings['shop_address_postcode'] ?? '',
-			'shop_address_additional' => $general_settings['shop_address_additional'] ?? '',
-			'footer'                  => $general_settings['footer'] ?? '',
-			'extra_1'                 => $general_settings['extra_1'] ?? '',
-			'extra_2'                 => $general_settings['extra_2'] ?? '',
-			'extra_3'                 => $general_settings['extra_3'] ?? '',
+			'paper_size'                      => $general_settings['paper_size'] ?? '',
+			'font_subsetting'                 => isset( $general_settings['font_subsetting'] ) || ( defined( "DOMPDF_ENABLE_FONTSUBSETTING" ) && DOMPDF_ENABLE_FONTSUBSETTING === true ),
+			'header_logo'                     => $general_settings['header_logo'] ?? '',
+			'header_logo_height'              => $general_settings['header_logo_height'] ?? '',
+			'vat_number'                      => $general_settings['vat_number'] ?? '',
+			'coc_number'                      => $general_settings['coc_number'] ?? '',
+			'shop_name'                       => $general_settings['shop_name'] ?? '',
+			'shop_phone_number'               => $general_settings['shop_phone_number'] ?? '',
+			'shop_email_address'              => $general_settings['shop_email_address'] ?? '',
+			'shop_address_line_1'             => $general_settings['shop_address_line_1'] ?? '',
+			'shop_address_line_2'             => $general_settings['shop_address_line_2'] ?? '',
+			'shop_address_country'            => $general_settings['shop_address_country'] ?? '',
+			'shop_address_state'              => $general_settings['shop_address_state'] ?? '',
+			'shop_address_city'               => $general_settings['shop_address_city'] ?? '',
+			'shop_address_postcode'           => $general_settings['shop_address_postcode'] ?? '',
+			'shop_address_additional'         => $general_settings['shop_address_additional'] ?? '',
+			'footer'                          => $general_settings['footer'] ?? '',
+			'extra_1'                         => $general_settings['extra_1'] ?? '',
+			'extra_2'                         => $general_settings['extra_2'] ?? '',
+			'extra_3'                         => $general_settings['extra_3'] ?? '',
+			'checkout_field_type'             => $general_settings['checkout_field_type'] ?? '',
+			'checkout_field_label'            => $general_settings['checkout_field_label'] ?? '',
+			'checkout_field_alternative_type' => $general_settings['checkout_field_alternative_type'] ?? '',
 		);
 	}
 
@@ -701,7 +717,7 @@ class Settings {
 	public function get_output_format( ?object $document = null, ?array $request = null ): string {
 		$output_format = 'pdf'; // default
 
-		if ( isset( $this->get_settings( 'debug' )['html_output'] ) || ( isset( $request['output'] ) && 'html' === $request['output'] ) ) {
+		if ( isset( $this->get_settings( 'debug' )['html_output'] ) || ( isset( $request['output'] ) && 'html' === $request['output'] && $this->user_can_manage_settings() ) ) {
 			$output_format = 'html';
 		} elseif ( isset( $request['output'] ) && ! empty( $request['output'] ) && ! empty( $document ) && in_array( $request['output'], $document->output_formats, true ) ) {
 			$output_format = esc_attr( $request['output'] );
@@ -733,7 +749,7 @@ class Settings {
 		} else {
 			$output_mode = 'download';
 		}
-		
+
 		return $output_mode;
 	}
 
@@ -862,43 +878,121 @@ class Settings {
 	}
 
 	/**
-	 * Get template path by template name or path.
+	 * Get an installed template path by ID or a recognized legacy path.
 	 *
-	 * @param string $template_path Template name or path.
+	 * @param string $template_path Template ID or legacy path.
 	 * @return string
 	 */
 	public function get_template_path( string $template_path = '' ): string {
-		$selected_template = $template_path
-			? sanitize_text_field( $template_path )
+		$selected_template = '' !== $template_path
+			? $template_path
 			: ( $this->get_settings( 'general' )['template_path'] ?? '' );
+		$template          = $this->find_installed_template( $selected_template, $this->get_installed_templates() );
 
-		// return default path if no template selected
-		if ( empty( $selected_template ) ) {
-			return wp_normalize_path( WPO_WCPDF()->plugin_path() . '/templates/Simple' );
+		if ( null !== $template ) {
+			return $template['path'];
 		}
 
-		$installed_templates = $this->get_installed_templates();
+		if ( ! empty( $selected_template ) && ! $this->template_fallback_logged ) {
+			$this->template_fallback_logged = true;
+			wcpdf_log_error( 'The selected PDF template is unavailable or invalid. Using the Simple template for this request.', 'warning' );
+		}
 
-		if ( in_array( $selected_template, $installed_templates, true ) ) {
-			return array_search( $selected_template, $installed_templates );
-		} else {
-			// unknown template or full template path (filter override)
-			$template_path = wp_normalize_path( $selected_template );
+		return wp_normalize_path( WPO_WCPDF()->plugin_path() . '/templates/Simple' );
+	}
 
-			// add base path, checking if it's not already there
-			// alternative setups like Bedrock have WP_CONTENT_DIR & ABSPATH separated
-			if ( defined( 'WP_CONTENT_DIR' ) && ! empty( WP_CONTENT_DIR ) && false !== strpos( WP_CONTENT_DIR, ABSPATH ) ) {
-				$base_path = wp_normalize_path( ABSPATH );
-			} else {
-				$base_path = wp_normalize_path( WP_CONTENT_DIR );
+	/**
+	 * Normalize a local template path or ID without accepting wrappers or traversal.
+	 *
+	 * @param mixed $path Template path or ID.
+	 * @return string|null
+	 */
+	private function normalize_template_path( mixed $path ): ?string {
+		if ( ! is_string( $path ) || '' === $path || str_contains( $path, "\0" ) ) {
+			return null;
+		}
+
+		$path = str_replace( '\\', '/', $path );
+
+		if ( str_contains( $path, '://' ) || preg_match( '#(^|/)\.\.(/|$)#', $path ) ) {
+			return null;
+		}
+
+		$path = untrailingslashit( wp_normalize_path( $path ) );
+
+		return '' !== $path ? $path : null;
+	}
+
+	/**
+	 * Match a selection against installed IDs and recognized legacy paths.
+	 *
+	 * @param mixed $selected_template Submitted or stored selection.
+	 * @param array $installed_templates Installed paths mapped to template IDs.
+	 * @return array|null Matched path and ID, or null when unavailable or invalid.
+	 */
+	private function find_installed_template( mixed $selected_template, array $installed_templates ): ?array {
+		$selected_template = $this->normalize_template_path( $selected_template );
+
+		if ( null === $selected_template ) {
+			return null;
+		}
+
+		foreach ( $installed_templates as $path => $template_id ) {
+			$path = $this->normalize_template_path( $path );
+
+			if ( null === $path || ! is_string( $template_id ) || '' === $template_id ) {
+				continue;
 			}
 
-			if ( ! empty( $template_path ) && false === strpos( $template_path, $base_path ) ) {
-				$template_path = wp_normalize_path( $base_path . $template_path );
+			if (
+				$selected_template === $template_id ||
+				$selected_template === $path ||
+				ltrim( $selected_template, '/' ) === ltrim( $this->get_relative_template_path( $path ), '/' )
+			) {
+				return array(
+					'path' => $path,
+					'id'   => $template_id,
+				);
 			}
 		}
 
-		return $template_path;
+		return null;
+	}
+
+	/**
+	 * Normalize a template setting to an installed ID, retaining the previous selection on failure.
+	 *
+	 * @param mixed $template_path Submitted template ID or legacy path.
+	 * @return string
+	 */
+	public function validate_template_path( mixed $template_path ): string {
+		$this->template_validation_error = null;
+
+		$template = $this->find_installed_template( $template_path, $this->get_installed_templates( true ) );
+
+		if ( null !== $template ) {
+			return $template['id'];
+		}
+
+		$this->template_validation_error = __( 'The selected PDF template could not be verified. The previous selection has been retained.', 'woocommerce-pdf-invoices-packing-slips' );
+
+		if ( function_exists( 'add_settings_error' ) && empty( get_settings_errors( 'wpo_wcpdf_template_path' ) ) ) {
+			add_settings_error( 'wpo_wcpdf_template_path', 'wpo_wcpdf_invalid_template', $this->template_validation_error, 'warning' );
+		}
+
+		$current_settings  = get_option( 'wpo_wcpdf_settings_general', array() );
+		$previous_template = is_array( $current_settings ) ? ( $current_settings['template_path'] ?? 'default/Simple' ) : 'default/Simple';
+
+		return is_string( $previous_template ) ? $previous_template : 'default/Simple';
+	}
+
+	/**
+	 * Get the latest template validation error for AJAX and wizard feedback.
+	 *
+	 * @return string|null
+	 */
+	public function get_template_validation_error(): ?string {
+		return $this->template_validation_error;
 	}
 
 	/**
@@ -908,15 +1002,15 @@ class Settings {
 	 * @return array
 	 */
 	public function get_installed_templates( bool $force_reload = false ): array {
-		// because this method can be called (too) early we load from a cached list in those cases
-		// this cache is updated each time the template settings are saved/updated
-		if ( ! did_action( 'wpo_wcpdf_init_documents' ) && ( $cached_template_list = $this->get_template_list_cache() ) ) {
-			return $cached_template_list;
+		// Prefer discovery already performed in this request, including a forced refresh.
+		if ( ! $force_reload && ! empty( $this->installed_templates ) ) {
+			return $this->installed_templates;
 		}
 
-		// to save resources on the disk operations we only do this once
-		if ( $force_reload === false && ! empty ( $this->installed_templates ) ) {
-			return $this->installed_templates;
+		// because this method can be called (too) early we load from a cached list in those cases
+		// this cache is updated each time the template settings are saved/updated
+		if ( ! $force_reload && ! did_action( 'wpo_wcpdf_init_documents' ) && ( $cached_template_list = $this->get_template_list_cache() ) ) {
+			return $cached_template_list;
 		}
 
 		$installed_templates = array();
@@ -954,8 +1048,11 @@ class Settings {
 
 		$this->installed_templates = $installed_templates;
 
-		if ( ! empty( $this->template_list_cache ) && array_diff_assoc( $this->template_list_cache, $this->installed_templates ) ) {
-			$this->set_template_list_cache( $this->installed_templates );
+		$cached = get_option( 'wpo_wcpdf_installed_template_paths', array() );
+		$cached = is_array( $cached ) ? $cached : array();
+
+		if ( array_diff_key( $this->installed_templates, $cached ) ) {
+			$this->set_template_list_cache( $this->installed_templates + $cached );
 		}
 
 		return $installed_templates;
@@ -969,37 +1066,39 @@ class Settings {
 	public function get_template_list_cache(): array {
 		$template_list        = get_option( 'wpo_wcpdf_installed_template_paths', array() );
 		$file_system_instance = WPO_WCPDF()->get_instance( 'file_system' );
-		
-		if ( ! empty( $template_list ) ) {
+
+		if ( is_array( $template_list ) && ! empty( $template_list ) ) {
 			$checked_list = array();
-			$outdated     = false;
-			
+
 			// cache could be outdated, so we check whether the folders exist
 			foreach ( $template_list as $path => $template_id ) {
+				$normalized_path = $this->normalize_template_path( $path );
+
+				if ( null === $normalized_path || ! is_string( $template_id ) || '' === $template_id ) {
+					continue;
+				}
+
+				if ( $normalized_path !== $path ) {
+					$path = $normalized_path;
+				}
+
 				if ( $file_system_instance->is_dir( $path ) ) {
 					$checked_list[$path] = $template_id; // folder exists
 					continue;
 				}
 
-				$outdated = true;
 				// folder does not exist, try replacing base if we can locate wp-content
 				$wp_content_folder = 'wp-content';
-				if ( ! empty( $path ) && false !== strpos( $path, $wp_content_folder ) && defined( WP_CONTENT_DIR ) ) {
+				if ( ! empty( $path ) && false !== strpos( $path, $wp_content_folder ) && defined( 'WP_CONTENT_DIR' ) ) {
 					// try wp-content
 					$relative_path = substr( $path, strrpos( $path, $wp_content_folder ) + strlen( $wp_content_folder ) );
 					$new_path      = WP_CONTENT_DIR . $relative_path;
-					
+
 					if ( $file_system_instance->is_dir( $new_path ) ) {
 						$checked_list[$new_path] = $template_id;
 					}
 				}
 			}
-
-			if ( $outdated ) {
-				$this->set_template_list_cache( $checked_list );
-			}
-
-			$this->installed_templates_cache = $checked_list;
 
 			return $checked_list;
 		} else {
@@ -1187,7 +1286,7 @@ class Settings {
 	 */
 	public function get_sequential_number_store_method(): string {
 		global $wpdb;
-		
+
 		$method = isset( $this->get_settings( 'debug' )['calculate_document_numbers'] ) ? 'calculate' : 'auto_increment';
 
 		// safety first - always use calculate when auto_increment_increment is not 1
@@ -1803,6 +1902,10 @@ class Settings {
 	 */
 	public function sync_shop_address_with_woo(): void {
 		check_ajax_referer( 'wpo_wcpdf_admin_nonce', 'security' );
+
+		if ( ! $this->user_can_manage_settings() ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to perform this action.', 'woocommerce-pdf-invoices-packing-slips' ) ), 403 );
+		}
 
 		$address_field = ! empty( $_POST['address_field'] )
 			? sanitize_text_field( wp_unslash( $_POST['address_field'] ) )

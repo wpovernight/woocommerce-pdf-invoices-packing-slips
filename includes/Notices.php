@@ -172,8 +172,9 @@ class Notices {
 			return;
 		}
 
-		$is_settings_page = \wpo_ips_is_settings_page();
-		$is_plugins_page  = \wpo_ips_is_plugins_page();
+		$is_settings_page    = \wpo_ips_is_settings_page();
+		$is_plugins_page     = \wpo_ips_is_plugins_page();
+		$can_manage_settings = \WPO_WCPDF()->get_instance( 'settings' )->user_can_manage_settings();
 
 		$notices = array(
 			array( array( $this, 'nginx_detected_notice' ), $is_settings_page ),
@@ -184,9 +185,9 @@ class Notices {
 			array( array( $this, 'install_wizard_notice' ), $is_settings_page ),
 			array( array( $this, 'display_admin_notice_for_shop_address' ), $is_settings_page ),
 			array( array( $this, 'legacy_addon_notices' ), $is_settings_page || $is_plugins_page ),
-			array( array( $this, 'mailpoet_mta_detected_notice' ), true ),
+			array( array( $this, 'mailpoet_mta_detected_notice' ), $can_manage_settings ),
 			array( array( $this, 'rtl_detected_notice' ), true ),
-			array( array( $this, 'no_dir_notice' ), true ),
+			array( array( $this, 'no_dir_notice' ), $can_manage_settings ),
 		);
 
 		foreach ( $notices as $notice ) {
@@ -228,6 +229,12 @@ class Notices {
 
 		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), $nonce_action ) ) {
 			wcpdf_log_error( 'Invalid nonce for action: ' . $query_arg );
+			wp_safe_redirect( $redirect_url );
+			exit;
+		}
+
+		if ( ! \WPO_WCPDF()->get_instance( 'settings' )->user_can_manage_settings() ) {
+			wcpdf_log_error( 'Insufficient permissions for action: ' . $query_arg );
 			wp_safe_redirect( $redirect_url );
 			exit;
 		}
@@ -485,16 +492,34 @@ class Notices {
 	 * @return void
 	 */
 	public function legacy_addon_notices(): void {
-		foreach ( $this->plugin->legacy_addons as $filename => $name ) {
-			$transient_name = $this->plugin->get_legacy_addon_transient_name( $filename );
-			$query_arg      = "{$transient_name}_notice";
+		foreach ( array_keys( $this->plugin->legacy_addons ) as $filename ) {
+			$name               = $this->plugin->get_legacy_addon_name( $filename );
+			$deprecated_version = $this->plugin->get_legacy_addon_deprecated_version( $filename );
+			$transient_name     = $this->plugin->get_legacy_addon_transient_name( $filename );
+			$query_arg          = "{$transient_name}_notice";
 
 			if ( get_transient( $transient_name ) ) {
+				// The add-on has since been updated to a compatible version: clear the stale deactivation notice.
+				if ( ! $this->plugin->is_legacy_addon( $filename ) ) {
+					delete_transient( $transient_name );
+					continue;
+				}
+
 				ob_start();
 				?>
 				<div class="notice notice-warning">
 					<p>
 						<?php
+						if ( null !== $deprecated_version ) {
+							echo wp_kses_post(
+								sprintf(
+									/* translators: 1: add-on name, 2: last deprecated add-on version */
+									__( 'The %1$s add-on is not compatible with this version of PDF Invoices & Packing Slips for WooCommerce and cannot remain active. Please update the add-on to a version newer than %2$s to restore compatibility.', 'woocommerce-pdf-invoices-packing-slips' ),
+									'<strong>' . esc_html( $name ) . '</strong>',
+									'<strong>' . esc_html( $deprecated_version ) . '</strong>'
+								)
+							);
+						} else {
 							echo wp_kses_post(
 								sprintf(
 									/* translators: 1: legacy add-on name, 2: support contact URL */
@@ -503,6 +528,7 @@ class Notices {
 									esc_url( 'https://wpovernight.com/contact/' )
 								)
 							);
+						}
 						?>
 					</p>
 					<p><a href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( $query_arg => true ) ), 'wcpdf_legacy_addon_notice' ) ); ?>"><?php esc_html_e( 'Hide this message', 'woocommerce-pdf-invoices-packing-slips' ); ?></a></p>

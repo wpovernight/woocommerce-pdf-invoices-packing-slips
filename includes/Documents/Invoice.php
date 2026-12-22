@@ -255,6 +255,11 @@ class Invoice extends OrderDocumentMethods {
 	 * @return array
 	 */
 	public function get_pdf_settings_fields( string $option_name ): array {
+		$invoice_number_search_description = __( 'Enables searching orders by invoice number. On HPOS stores, this adds an "Invoice numbers" option to the order search type selector and supports searching multiple invoice numbers using a comma-separated list. The search process may be slower on non-HPOS stores.', 'woocommerce-pdf-invoices-packing-slips' );
+		if ( WPO_WCPDF()->get_instance( 'admin' )->hpos_fulltext_search_enabled() ) {
+			$invoice_number_search_description .= ' <strong>' . __( 'Note: while the HPOS full-text search index is enabled, the "All" option in the orders list search does not match invoice numbers. Use the "Invoice numbers" option instead.', 'woocommerce-pdf-invoices-packing-slips' ) . '</strong>';
+		}
+
 		$settings_fields = array(
 			array(
 				'type'     => 'section',
@@ -357,6 +362,26 @@ class Invoice extends OrderDocumentMethods {
 					'id'              => 'display_customer_notes',
 					'store_unchecked' => true,
 					'default'         => 1,
+				)
+			),
+			array(
+				'type'     => 'setting',
+				'id'       => 'display_checkout_field',
+				'title'    => sprintf(
+					/* translators: %s: checkout field label */
+					esc_html__( 'Display %s (Checkout Field)', 'woocommerce-pdf-invoices-packing-slips' ),
+					esc_html( \WPO_WCPDF()->get_instance( 'checkout_field' )->get_label() )
+				),
+				'callback' => 'checkbox',
+				'section'  => $this->type,
+				'args'     => array(
+					'option_name' => $option_name,
+					'id'          => 'display_checkout_field',
+					'description' => sprintf(
+						/* translators: %s: General settings link */
+						__( 'Display the value customers enter in the checkout field, configured in the %s.', 'woocommerce-pdf-invoices-packing-slips' ),
+						'<a href="' . esc_url( admin_url( 'admin.php?page=wpo_wcpdf_options_page&tab=general#checkout_field' ) ) . '">' . esc_html__( 'General settings', 'woocommerce-pdf-invoices-packing-slips' ) . '</a>'
+					),
 				)
 			),
 			array(
@@ -570,7 +595,7 @@ class Invoice extends OrderDocumentMethods {
 				'args'     => array(
 					'option_name' => $option_name,
 					'id'          => 'invoice_number_search',
-					'description' => __( 'Enables searching orders by invoice number. On HPOS stores, this adds an "Invoice numbers" option to the order search type selector and supports searching multiple invoice numbers using a comma-separated list. The search process may be slower on non-HPOS stores.', 'woocommerce-pdf-invoices-packing-slips' ),
+					'description' => $invoice_number_search_description,
 				)
 			),
 			array(
@@ -752,6 +777,7 @@ class Invoice extends OrderDocumentMethods {
 						'display_email',
 						'display_phone',
 						'display_customer_notes',
+						'display_checkout_field',
 						'display_shipping_address',
 						'display_number',
 						'next_invoice_number', // this should follow 'display_number'

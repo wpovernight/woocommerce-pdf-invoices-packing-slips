@@ -374,6 +374,29 @@ class Document {
 				$name = ! empty( $tax_item['label'] ) ? $tax_item['label'] : $tax_item['name'];
 			}
 
+			// A positive VAT rate can never carry a zero-tax category.
+			// Resolve the rated classification instead and persist the correction.
+			if ( is_numeric( $percentage ) && (float) $percentage > 0.0 && wpo_ips_edi_is_zero_tax_category( (string) $category ) ) {
+				$rated_category = wpo_ips_edi_get_tax_data_from_fallback( 'category', (int) $tax_data_key, $this->order );
+				$category       = ( '' !== $rated_category && 'default' !== $rated_category && ! wpo_ips_edi_is_zero_tax_category( $rated_category ) )
+					? $rated_category
+					: 'S';
+
+				$rated_reason = wpo_ips_edi_get_tax_data_from_fallback( 'reason', (int) $tax_data_key, $this->order );
+				$reason       = ( '' !== $rated_reason && 'default' !== $rated_reason && 0 !== stripos( $rated_reason, 'VATEX' ) )
+					? $rated_reason
+					: 'NONE';
+
+				if ( $use_historical_settings ) {
+					foreach ( $tax_items as $tax_item_key => $tax_item ) {
+						if ( $tax_item['rate_id'] === $tax_data_key ) {
+							wc_update_order_item_meta( $tax_item_key, '_wpo_ips_edi_tax_category', $category );
+							wc_update_order_item_meta( $tax_item_key, '_wpo_ips_edi_tax_reason', $reason );
+						}
+					}
+				}
+			}
+
 			// Normalize tiny float residue and keep numbers as numbers.
 			$order_tax_data[ $tax_data_key ]['total_ex']   = (float) wc_format_decimal( $order_tax_data[ $tax_data_key ]['total_ex'] ?? 0.0, 2, false );
 			$order_tax_data[ $tax_data_key ]['total_tax']  = (float) wc_format_decimal( $order_tax_data[ $tax_data_key ]['total_tax'] ?? 0.0, 2, false );

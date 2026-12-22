@@ -135,6 +135,7 @@ function wpo_ips_edi_get_tax_data_from_fallback( string $key, ?int $rate_id, ?\W
 	$tax_rate_class   = '';
 	$edi_tax_settings = wpo_ips_edi_get_tax_settings();
 	$is_vat_exempt    = $order instanceof \WC_Abstract_Order && wpo_wcpdf_order_is_vat_exempt( $order );
+	$rate_is_positive = false;
 
 	if ( ! is_null( $rate_id ) && class_exists( '\WC_Tax' ) && is_callable( array( '\WC_Tax', '_get_tax_rate' ) ) ) {
 		$tax_rate = \WC_Tax::_get_tax_rate( $rate_id, OBJECT );
@@ -144,12 +145,17 @@ function wpo_ips_edi_get_tax_data_from_fallback( string $key, ?int $rate_id, ?\W
 				? (string) $edi_tax_settings['rate'][ $tax_rate->tax_rate_id ][ $key ]
 				: '';
 			$tax_rate_class = (string) $tax_rate->tax_rate_class;
+			$rate_is_positive = (float) $tax_rate->tax_rate > 0.0;
 		}
 	}
 
+	// A positive VAT rate can never carry a zero-tax (exempt) classification,
+	// so the VAT-exempt override only applies when no positive rate is involved.
+	$apply_vat_exempt = $is_vat_exempt && ! $rate_is_positive;
+
 	// For VAT-exempt orders, generic lookups should resolve from the zero-rate
 	// configuration instead of the standard class.
-	if ( $is_vat_exempt && is_null( $rate_id ) ) {
+	if ( $apply_vat_exempt && is_null( $rate_id ) ) {
 		$result = (string) wpo_ips_edi_get_preferred_zero_rate_tax_data( $edi_tax_settings, $key );
 
 		if ( 'category' === $key && ! $is_empty_or_default( $result ) && ! wpo_ips_edi_is_zero_tax_category( $result ) ) {
@@ -158,7 +164,7 @@ function wpo_ips_edi_get_tax_data_from_fallback( string $key, ?int $rate_id, ?\W
 	}
 
 	if ( '' === $tax_rate_class ) {
-		$tax_rate_class = $is_vat_exempt ? 'zero-rate' : 'standard';
+		$tax_rate_class = $apply_vat_exempt ? 'zero-rate' : 'standard';
 	}
 
 	if ( $is_empty_or_default( $result ) ) {
@@ -167,7 +173,7 @@ function wpo_ips_edi_get_tax_data_from_fallback( string $key, ?int $rate_id, ?\W
 			: '';
 	}
 
-	if ( $is_vat_exempt ) {
+	if ( $apply_vat_exempt ) {
 		$preferred_zero_rate = (string) wpo_ips_edi_get_preferred_zero_rate_tax_data( $edi_tax_settings, $key );
 
 		switch ( $key ) {
@@ -1028,9 +1034,12 @@ function wpo_ips_edi_get_identifier_mappings( string $country = '', string $type
 /**
  * Format a company registration number for EDI output.
  *
- * This intentionally avoids digits-only normalization because some countries use
- * alphanumeric company registration numbers. By default, it trims the value and
- * removes whitespace only.
+ * By default, it trims the value and removes whitespace only, because some
+ * countries use alphanumeric company registration numbers. When the country's
+ * registration_number identifier mapping defines normalization rules
+ * (strip_prefixes, keep_pattern, length), those are applied as well. Example:
+ * Belgian enterprise numbers (ICD 0208) must be 10 digits without the "BE"
+ * prefix (PEPPOL-COMMON-R043).
  *
  * @param string $registration_number Registration number to format.
  * @param string $country             Country code in ISO 3166-1 alpha-2 format.
@@ -1042,12 +1051,100 @@ function wpo_ips_edi_format_registration_number( string $registration_number, st
 	$registration_number     = preg_replace( '/\s+/', '', $registration_number ) ?? '';
 	$country                 = strtoupper( trim( $country ) );
 
+	$registration_number = wpo_ips_edi_apply_registration_number_mapping_rules( $registration_number, $country );
+
 	return (string) apply_filters(
 		'wpo_ips_edi_format_registration_number',
 		$registration_number,
 		$country,
 		$raw_registration_number
 	);
+}
+
+/**
+ * Apply country-specific registration number normalization rules from the identifier mappings.
+ *
+ * Rules are taken from the first registration_number mapping that defines any of
+ * strip_prefixes, keep_pattern or length. If the normalized value does not match
+ * the expected length(s), the original value is returned unchanged so malformed
+ * input is never mangled. Example: for Belgium, the "BE" prefix is only stripped
+ * when the remainder is exactly 10 digits (PEPPOL-COMMON-R043).
+ *
+ * @param string $registration_number Registration number with whitespace removed.
+ * @param string $country             Country code in ISO 3166-1 alpha-2 format.
+ * @return string
+ */
+function wpo_ips_edi_apply_registration_number_mapping_rules( string $registration_number, string $country ): string {
+	if ( '' === $registration_number || '' === $country ) {
+		return $registration_number;
+	}
+
+	$configs = wpo_ips_edi_get_identifier_mappings( $country, 'registration_number' );
+
+	if ( empty( $configs ) || ! is_array( $configs ) ) {
+		return $registration_number;
+	}
+
+	foreach ( $configs as $config ) {
+		if ( ! is_array( $config ) ) {
+			continue;
+		}
+
+		$has_rules = ! empty( $config['strip_prefixes'] ) || ! empty( $config['keep_pattern'] ) || ! empty( $config['length'] );
+
+		if ( ! $has_rules ) {
+			continue;
+		}
+
+		$value = $registration_number;
+
+		if ( ! empty( $config['strip_prefixes'] ) && is_array( $config['strip_prefixes'] ) ) {
+			foreach ( $config['strip_prefixes'] as $strip_prefix ) {
+				$strip_prefix = strtoupper( trim( (string) $strip_prefix ) );
+
+				if ( '' === $strip_prefix ) {
+					continue;
+				}
+
+				$value = (string) preg_replace(
+					'/^' . preg_quote( $strip_prefix, '/' ) . '/i',
+					'',
+					$value
+				);
+			}
+		}
+
+		if ( ! empty( $config['keep_pattern'] ) && is_string( $config['keep_pattern'] ) ) {
+			if ( preg_match_all( $config['keep_pattern'], $value, $matches ) ) {
+				$value = implode( '', $matches[0] );
+			} else {
+				$value = '';
+			}
+		}
+
+		$value = trim( $value );
+
+		if ( '' === $value ) {
+			return $registration_number;
+		}
+
+		if ( ! empty( $config['length'] ) ) {
+			$lengths = is_array( $config['length'] )
+				? $config['length']
+				: array( $config['length'] );
+
+			$lengths = array_values( array_filter( array_map( 'absint', $lengths ) ) );
+
+			if ( ! empty( $lengths ) && ! in_array( strlen( $value ), $lengths, true ) ) {
+				// The normalized value does not match the expected format: keep the original.
+				return $registration_number;
+			}
+		}
+
+		return $value;
+	}
+
+	return $registration_number;
 }
 
 /**
@@ -1265,6 +1362,23 @@ function wpo_ips_edi_peppol_enabled_for_location( string $location ): bool {
 
 	// Return true if location matches or if both locations are enabled
 	return $location === $location_setting || 'both' === $location_setting;
+}
+
+/**
+ * Register the Peppol My Account rewrite endpoint.
+ *
+ * Hooked to 'init' on every request (see WPO_WCPDF::includes()) so that rewrite
+ * rule rebuilds by this or any other plugin retain the peppol endpoint rule.
+ *
+ * @return void
+ */
+function wpo_ips_edi_register_peppol_rewrite_endpoint(): void {
+	if (
+		wpo_ips_edi_peppol_is_available() &&
+		wpo_ips_edi_peppol_enabled_for_location( 'my_account' )
+	) {
+		add_rewrite_endpoint( 'peppol', EP_PAGES );
+	}
 }
 
 /**

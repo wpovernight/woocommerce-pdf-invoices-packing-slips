@@ -60,6 +60,14 @@ class PDFMaker {
 
 		$hybrid = $this->is_hybrid_document();
 
+		// Hybrid documents require PDF/A, which needs an embeddable font file
+		// for every font used and does not allow CMYK images or colors:
+		// templates falling back to a core font (e.g. an unregistered custom
+		// font ending on the generic 'sans-serif') or using a CMYK logo make
+		// Dompdf throw when generating the document, so the failure surfaces
+		// instead of producing a PDF missing the metadata the format requires.
+		// Templates must use an embeddable font and RGB colors for these formats.
+
 		// set options
 		$options = new Options( apply_filters( 'wpo_wcpdf_dompdf_options', array(
 			'tempDir'                 => $tmp_path,
@@ -100,7 +108,32 @@ class PDFMaker {
 				}
 			}
 
-			$dompdf->render();
+			// php-svg-lib fetches nested SVG images with a raw file_get_contents(), so disable redirects in the default context during render() only (redirect targets are not validated)
+			$default_context_options = stream_context_get_options( stream_context_get_default() );
+			$restored_http_options   = array();
+
+			$default_http_options = array(
+				'follow_location' => 1,
+				'max_redirects'   => 20,
+			);
+
+			foreach ( $default_http_options as $option => $default_value ) {
+				$restored_http_options[ $option ] = $default_context_options['http'][ $option ] ?? $default_value;
+			}
+
+			stream_context_set_default( array(
+				'http' => array(
+					'follow_location' => 0,
+					'max_redirects'   => 0,
+				),
+			) );
+
+			try {
+				$dompdf->render();
+			} finally {
+				stream_context_set_default( array( 'http' => $restored_http_options ) );
+			}
+
 			$dompdf = apply_filters( 'wpo_wcpdf_after_dompdf_render', $dompdf, $this->html, $options, $this->document );
 
 			return $dompdf->output();
@@ -190,6 +223,24 @@ class PDFMaker {
 				$options->addAllowedProtocol( $protocol, ...array_merge( $protocols[ $protocol ]['rules'], array( $port_rule ) ) );
 			}
 		}
+
+		// never follow redirects in Dompdf's own fetches, the redirect target is not validated (the https wrapper also reads 'http')
+		$context_options = array();
+		$http_context    = $options->getHttpContext();
+
+		if ( is_resource( $http_context ) ) {
+			$context_options = stream_context_get_options( $http_context );
+		}
+
+		$context_options['http'] = array_merge(
+			$context_options['http'] ?? array(),
+			array(
+				'follow_location' => 0,
+				'max_redirects'   => 0,
+			)
+		);
+
+		$options->setHttpContext( $context_options );
 	}
 
 	/**
@@ -216,6 +267,13 @@ class PDFMaker {
 	 */
 	protected function is_hybrid_document(): bool {
 		if ( ! function_exists( 'wpo_ips_edi_is_available' ) || ! wpo_ips_edi_is_available() ) {
+			return false;
+		}
+
+		// The hybrid EDI document is built from a single order: only order
+		// documents qualify, excluding bulk documents (which combine multiple
+		// orders in one PDF) and any other document object.
+		if ( ! $this->document instanceof \WPO\IPS\Documents\OrderDocument ) {
 			return false;
 		}
 

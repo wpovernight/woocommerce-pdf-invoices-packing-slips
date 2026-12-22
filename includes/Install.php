@@ -848,6 +848,17 @@ class Install {
 			}
 		}
 
+		// 6.0.2-i1766.1: flush rewrite rules so the Peppol My Account endpoint rule is added when Peppol for My Account is enabled
+		if ( version_compare( $installed_version, '6.0.2-i1766.1', '<' ) ) {
+			if (
+				function_exists( 'wpo_ips_edi_peppol_is_available' ) &&
+				wpo_ips_edi_peppol_is_available() &&
+				wpo_ips_edi_peppol_enabled_for_location( 'my_account' )
+			) {
+				flush_rewrite_rules();
+			}
+		}
+
 		// Maybe reinstall fonts
 		$main_instance->maybe_reinstall_fonts( true );
 	}

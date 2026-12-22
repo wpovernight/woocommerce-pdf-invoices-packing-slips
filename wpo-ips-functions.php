@@ -266,12 +266,12 @@ function wcpdf_pdf_headers( string $filename, string $mode = 'inline', ?string $
 /**
  * Get the document file
  *
- * @param  \WPO\IPS\Documents\OrderDocument|\WPO\IPS\Documents\BulkDocument $document
+ * @param  \WPO\IPS\Documents\OrderDocument|\WPO\IPS\Documents\BulkDocument|\WPO\IPS\Documents\Summary $document
  * @param  string $output_format
  * @param  string $error_handling
  * @return string|false
  */
-function wcpdf_get_document_file( \WPO\IPS\Documents\OrderDocument|\WPO\IPS\Documents\BulkDocument $document, string $output_format = 'pdf', string $error_handling = 'exception' ): string|false {
+function wcpdf_get_document_file( \WPO\IPS\Documents\OrderDocument|\WPO\IPS\Documents\BulkDocument|\WPO\IPS\Documents\Summary $document, string $output_format = 'pdf', string $error_handling = 'exception' ): string|false {
 	$default_output_format = 'pdf';
 
 	if ( empty( $output_format ) ) {
@@ -470,11 +470,11 @@ function wcpdf_error_handling( string $message, string $handling_type = 'excepti
 /**
  * Date formatting function
  *
- * @param \WPO\IPS\Documents\OrderDocument|null $document
+ * @param \WPO\IPS\Documents\OrderDocument|\WPO\IPS\Documents\Summary|null $document
  * @param string|null $date_type Optional. A date type to be filtered eg. 'invoice_date', 'order_date_created', 'order_date_modified', 'order_date', 'order_date_paid', 'order_date_completed', 'current_date', 'document_date', 'packing_slip_date'.
  * @return string
  */
-function wcpdf_date_format( ?\WPO\IPS\Documents\OrderDocument $document = null, ?string $date_type = null ): string {
+function wcpdf_date_format( \WPO\IPS\Documents\OrderDocument|\WPO\IPS\Documents\Summary|null $document = null, ?string $date_type = null ): string {
 	return (string) apply_filters(
 		'wpo_wcpdf_date_format',
 		wc_date_format(),
@@ -651,6 +651,13 @@ function wpo_wcpdf_sanitize_html_content( string $html, string $context = '', ar
 				'div'  => array( 'class', 'style' ),
 			)
 		);
+	}
+
+	// Shop names and document titles may carry inline styling (e.g. a colored
+	// span), but stay inert: no URLs, no scripting, no event-capable attributes.
+	// Extend per context via the 'wpo_wcpdf_sanitize_html_default_allow_tags' filter.
+	if ( in_array( $context, array( 'shop_name', 'title' ), true ) ) {
+		$default_tags['span'] = array( 'class', 'style' );
 	}
 
 	$allow_tags = array_merge(
@@ -1206,10 +1213,18 @@ function wpo_wcpdf_order_is_vat_exempt( \WC_Abstract_Order $order ): bool {
 			true
 		);
 
-		if ( $is_eu_order && $order->get_total() > 0 && $order->get_total_tax() == 0 ) {
+		// Zero tax alone is not proof of exemption: only fall back to the VAT
+		// number when the order contains at least one taxable amount.
+		if ( $is_eu_order && $order->get_total() > 0 && $order->get_total_tax() == 0 && wpo_ips_order_has_taxable_item( $order ) ) {
 			$vat_number    = wpo_wcpdf_get_order_customer_vat_number( $order );
 			$is_vat_exempt = ! empty( $vat_number );
 		}
+	}
+
+	// An order that actually carries a positive VAT amount can never be VAT
+	// exempt, regardless of stale exemption meta or third-party filters.
+	if ( $is_vat_exempt && (float) $order->get_total_tax() > 0.0 ) {
+		$is_vat_exempt = false;
 	}
 
 	return (bool) apply_filters(
@@ -1217,6 +1232,64 @@ function wpo_wcpdf_order_is_vat_exempt( \WC_Abstract_Order $order ): bool {
 		$is_vat_exempt,
 		$order
 	);
+}
+
+/**
+ * Check whether an order has at least one taxable item with a non-zero amount.
+ *
+ * Stored item tax rows are preferred as evidence, because they reflect the
+ * configuration at purchase time; they count even when the stored amounts are
+ * zero (e.g. reverse charge). The item's tax status is only used when no rows
+ * are stored; for products it is read from the live product (and defaults to
+ * "taxable" when the product was deleted), and from WooCommerce 9.7 for shipping
+ * from the live method instance, so it is not trusted when those no longer exist.
+ *
+ * @param \WC_Abstract_Order $order The order to check.
+ * @return bool
+ */
+function wpo_ips_order_has_taxable_item( \WC_Abstract_Order $order ): bool {
+	$has_taxable_item = false;
+
+	foreach ( $order->get_items( array( 'line_item', 'fee', 'shipping' ) ) as $item ) {
+		// Zero-amount items cannot produce tax, so they never count — even
+		// when they carry stored tax rows or a taxable status.
+		if ( abs( (float) $item->get_total() ) <= 0.0 ) {
+			continue;
+		}
+
+		// Stored tax rows provide evidence of item taxability.
+		$taxes = $item->get_taxes();
+		foreach ( array( 'subtotal', 'total' ) as $bucket ) {
+			if ( ! empty( $taxes[ $bucket ] ) && is_array( $taxes[ $bucket ] ) ) {
+				$has_taxable_item = true;
+				break 2;
+			}
+		}
+
+		// For deleted products the tax status falls back to "taxable" in
+		// WooCommerce, which is not reliable evidence.
+		if ( $item instanceof \WC_Order_Item_Product && ! $item->get_product() ) {
+			continue;
+		}
+
+		// From WooCommerce 9.7 the shipping tax status is read from the live
+		// method instance; when that instance no longer exists it falls back to
+		// "taxable", which is not reliable evidence. Older versions store the
+		// tax status on the item itself.
+		if ( $item instanceof \WC_Order_Item_Shipping
+			&& defined( 'WC_VERSION' ) && version_compare( WC_VERSION, '9.7', '>=' )
+			&& ( ! class_exists( '\WC_Shipping_Zones' ) || ! is_callable( array( '\WC_Shipping_Zones', 'get_shipping_method' ) )
+				|| ! \WC_Shipping_Zones::get_shipping_method( $item->get_instance_id() ) instanceof \WC_Shipping_Method ) ) {
+			continue;
+		}
+
+		if ( is_callable( array( $item, 'get_tax_status' ) ) && 'taxable' === (string) $item->get_tax_status() ) {
+			$has_taxable_item = true;
+			break;
+		}
+	}
+
+	return (bool) apply_filters( 'wpo_ips_order_has_taxable_item', $has_taxable_item, $order );
 }
 
 /**
@@ -2814,6 +2887,38 @@ function wpo_ips_is_checkout_request(): bool {
 	}
 
 	return wpo_ips_matches_wc_page_request( 'checkout' );
+}
+
+/**
+ * Checks whether the current request is served by the WooCommerce Legacy REST
+ * API (WooCommerce Legacy REST API plugin), whose order responses carry the
+ * invoice number: `?wc-api-version=...&wc-api-route=...` (plain permalinks)
+ * or `/wc-api/v1...v3/...` (pretty permalinks). Other WooCommerce API
+ * requests (payment gateway callbacks, webhooks) are not matched.
+ *
+ * @return bool
+ */
+function wpo_ips_is_wc_api_request(): bool {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	// The legacy REST API falls back to query parameters on plain permalinks.
+	// These are literal GET values, so they are available before parse_request.
+	if ( isset( $_GET['wc-api-version'], $_GET['wc-api-route'] ) ) {
+		return true;
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+	// The rewrite endpoint (pretty permalinks) is only parsed into query vars
+	// on parse_request, after 'init', so match the request path instead.
+	if ( ! wpo_ips_is_frontend_page_request() || empty( $_SERVER['REQUEST_URI'] ) ) {
+		return false;
+	}
+
+	$request_path  = trim( (string) wp_parse_url( wp_unslash( (string) $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	$home_path     = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+	$prefix        = '' === $home_path ? '' : preg_quote( $home_path, '#' ) . '/';
+
+	// Permalinks that keep index.php in the path are matched too.
+	return 1 === preg_match( '#^' . $prefix . '(index\.php/)?wc-api/v[1-3](/|$)#', $request_path );
 }
 
 /**

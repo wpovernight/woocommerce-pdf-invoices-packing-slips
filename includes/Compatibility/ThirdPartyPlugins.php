@@ -1,7 +1,9 @@
 <?php
 namespace WPO\IPS\Compatibility;
 
+use WPO\IPS\Documents\BulkDocument;
 use WPO\IPS\Documents\OrderDocument;
+use WPO\IPS\Documents\Summary;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
@@ -32,6 +34,7 @@ class ThirdPartyPlugins {
 		$this->register_subscriptions_hooks();
 		$this->register_item_row_class_hooks();
 		$this->register_composite_products_hooks();
+		$this->register_mix_and_match_hooks();
 		$this->register_order_status_hooks();
 		$this->register_aelia_hooks();
 		$this->register_german_market_hooks();
@@ -89,16 +92,18 @@ class ThirdPartyPlugins {
 			$documents_meta  = array_merge( $documents_meta, $document_meta );
 		}
 
+		// The old deprecated hook (`wcs_renewal_order_meta`) sends $meta with this data structure: array(... , array( "meta_key":"_wcpdf_invoice_number","meta_value":"158" ), ...)
+		// The new hook (`wc_subscriptions_renewal_order_data`) sends $meta with this data structure: array(... ,"_wcpdf_invoice_number":"158", ...)
+		// With the new hook, values can be arrays too (e.g. unserialized `_wcpdf_invoice_number_data` under HPOS), so the format must be detected from the hook, not from the value type.
+		$legacy_format = in_array( current_filter(), array( 'wcs_renewal_order_meta', 'wcs_resubscribe_order_meta' ), true );
+
 		foreach ( $meta as $key => $value ) {
-			// The old deprecated hook (`wcs_renewal_order_meta`) sends $meta with this data structure: array(... , array( "meta_key":"_wcpdf_invoice_number","meta_value":"158" ), ...)
-			// The new hook (`wc_subscriptions_renewal_order_data`) sends $meta with this data structure: array(... ,"_wcpdf_invoice_number":"158", ...)
-			$meta_key = is_array( $value ) ? ( $value['meta_key'] ?? null ) : $key;
+			$meta_key = $legacy_format ? ( is_array( $value ) ? ( $value['meta_key'] ?? null ) : null ) : $key;
 			if ( in_array( $meta_key, $documents_meta, true ) ) {
 				unset( $meta[ $key ] );
 			}
 		}
 
-		$legacy_format = in_array( current_filter(), array( 'wcs_renewal_order_meta', 'wcs_resubscribe_order_meta' ), true );
 		$set_meta = static function ( string $key, $value ) use ( &$meta, $legacy_format ): void {
 			if ( ! $legacy_format ) {
 				$meta[ $key ] = $value;
@@ -165,12 +170,12 @@ class ThirdPartyPlugins {
 	/**
 	 * Aelia Currency Switcher compatibility
 	 * Applies decimal & Thousand separator settings
-	 *
+	 * 
 	 * @param string $document_type
-	 * @param OrderDocument $document
+	 * @param OrderDocument|BulkDocument|Summary $document
 	 * @return void
 	 */
-	public function aelia_currency_formatting( string $document_type, OrderDocument $document ): void {
+	public function aelia_currency_formatting( string $document_type, OrderDocument|BulkDocument|Summary $document ): void {
 		add_filter( 'wc_price_args', array( $this, 'aelia_currency_price_args' ), 10, 1 );
 	}
 
@@ -186,34 +191,34 @@ class ThirdPartyPlugins {
 			$args['decimal_separator']  = $cs_settings->get_currency_decimal_separator( $args['currency'] );
 			$args['thousand_separator'] = $cs_settings->get_currency_thousand_separator( $args['currency'] );
 		}
-
+		
 		return $args;
 	}
 
 	/**
 	 * Avoid double images from German Market
-	 *
+	 * 
 	 * @param string $document_type
-	 * @param OrderDocument $document
+	 * @param OrderDocument|BulkDocument|Summary $document
 	 * @return void
 	 */
-	public function remove_wgm_thumbnails( string $document_type, OrderDocument $document ): void {
+	public function remove_wgm_thumbnails( string $document_type, OrderDocument|BulkDocument|Summary $document ): void {
 		remove_filter( 'woocommerce_order_item_name', array( 'WGM_Product', 'add_thumbnail_to_order' ), 100, 3 );
 	}
 
 	/**
 	 * Restore above filter after document generation
-	 *
+	 * 
 	 * @param string $document_type
-	 * @param OrderDocument $document
+	 * @param OrderDocument|BulkDocument|Summary $document
 	 * @return void
 	 */
-	public function restore_wgm_thumbnails( string $document_type, OrderDocument $document ): void {
+	public function restore_wgm_thumbnails( string $document_type, OrderDocument|BulkDocument|Summary $document ): void {
 		if ( is_callable( array( 'WGM_Product', 'add_thumbnail_to_order' ) ) && get_option( 'german_market_product_images_in_order', 'off' ) == 'on' ) {
 			add_filter( 'woocommerce_order_item_name', array( 'WGM_Product', 'add_thumbnail_to_order' ), 100, 3 );
 		}
 	}
-
+	
 	/**
 	 * Hide the composite order prices that WooCommerce Composite Products hides.
 	 *
@@ -262,11 +267,11 @@ class ThirdPartyPlugins {
 	 * Output WooCommerce Composite Products styles for the Simple template,
 	 * only when the order contains composite products.
 	 *
-	 * @param string             $document_type
-	 * @param OrderDocument|null $document
+	 * @param string                     $document_type
+	 * @param OrderDocument|Summary|null $document
 	 * @return void
 	 */
-	public function composite_products_styles( string $document_type, ?OrderDocument $document = null ): void {
+	public function composite_products_styles( string $document_type, OrderDocument|Summary|null $document = null ): void {
 		if ( empty( $document ) || empty( $document->order ) || ! $document->order instanceof \WC_Abstract_Order ) {
 			return;
 		}
@@ -308,6 +313,129 @@ class ThirdPartyPlugins {
 		}
 
 		.order-details tr.component_table_item {
+			page-break-before: avoid;
+		}
+		<?php
+	}
+
+	/**
+	 * Hide the order prices that WooCommerce Mix and Match Products hides or shows on the container.
+	 *
+	 * Mix and Match stores each child item with its own subtotal, and a container priced per product
+	 * with a zero subtotal. The stored order data is never changed: only when the order is displayed,
+	 * Mix and Match filters 'woocommerce_order_formatted_line_subtotal' to show the child item subtotals
+	 * added to the container's. The child prices would otherwise be listed twice (once in the
+	 * container's displayed price and once on the child items), so we hide them. When the container
+	 * has a static price, Mix and Match hides the child prices, so we keep them empty instead of
+	 * falling back to our own price.
+	 *
+	 * Since Mix and Match 3.0, the 'wc_mnm_add_child_order_item_subtotals' filter can turn off adding
+	 * the child item subtotals to the container's displayed price. The child items then show their own
+	 * prices, so we hide the container's zero price instead, as long as a child item shows a price.
+	 *
+	 * @param array  $data
+	 * @param mixed  $order
+	 * @param string $document_type
+	 * @return array
+	 */
+	public function mix_and_match_order_price( $data, $order, $document_type = '' ) {
+		if (
+			! is_array( $data )                               ||
+			! $order instanceof \WC_Abstract_Order            ||
+			! isset( $data['item'] )                          ||
+			! $data['item'] instanceof \WC_Order_Item_Product
+		) {
+			return $data;
+		}
+
+		if ( wc_mnm_is_container_order_item( $data['item'] ) ) {
+			if (
+				0.0 === (float) $data['item']->get_subtotal() &&
+				// Mix and Match 3.0+ filter: whether child item subtotals are added to the container's displayed subtotal.
+				// Earlier versions have no filter and always add them, which matches the default.
+				! apply_filters( 'wc_mnm_add_child_order_item_subtotals', true, $data['item'], $order )
+			) {
+				foreach ( wc_mnm_get_child_order_items( $data['item'], $order ) as $child_item ) {
+					if ( '' !== trim( wp_strip_all_tags( (string) $order->get_formatted_line_subtotal( $child_item ) ) ) ) {
+						$data['order_price'] = '';
+						break;
+					}
+				}
+			}
+
+			return $data;
+		}
+
+		$container_item = wc_mnm_get_order_item_container( $data['item'], $order );
+
+		if ( empty( $container_item ) ) {
+			return $data;
+		}
+
+		$order_price = $order->get_formatted_line_subtotal( $data['item'] );
+
+		if (
+			'' === trim( wp_strip_all_tags( (string) $order_price ) ) ||
+			// Mix and Match 3.0+ filter: whether child item subtotals are added to the container's displayed subtotal.
+			// Earlier versions have no filter and always add them, which matches the default.
+			apply_filters( 'wc_mnm_add_child_order_item_subtotals', true, $container_item, $order )
+		) {
+			$data['order_price'] = '';
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Output WooCommerce Mix and Match Products styles for the Simple template,
+	 * only when the order contains Mix and Match containers.
+	 *
+	 * @param string                     $document_type
+	 * @param OrderDocument|Summary|null $document
+	 * @return void
+	 */
+	public function mix_and_match_styles( string $document_type, OrderDocument|Summary|null $document = null ): void {
+		if ( empty( $document ) || empty( $document->order ) || ! $document->order instanceof \WC_Abstract_Order ) {
+			return;
+		}
+
+		$template_path    = explode( '/', untrailingslashit( $document->get_template_path() ) );
+		$current_template = end( $template_path );
+
+		if ( 'Simple' !== $current_template ) {
+			return;
+		}
+
+		$has_mix_and_match_items = false;
+		foreach ( $document->order->get_items() as $item ) {
+			if ( wc_mnm_is_container_order_item( $item ) ) {
+				$has_mix_and_match_items = true;
+				break;
+			}
+		}
+
+		if ( ! $has_mix_and_match_items ) {
+			return;
+		}
+		?>
+		.order-details tr.mnm_table_item td.product {
+			padding-left: 5mm;
+		}
+
+		.order-details tr.mnm_table_container td {
+			border-bottom: 0;
+		}
+
+		.order-details tr.mnm_table_item td {
+			border: 0;
+		}
+
+		/* keep a Mix and Match container and its child items on the same page */
+		.order-details tr.mnm_table_container {
+			page-break-after: avoid;
+		}
+
+		.order-details tr.mnm_table_item {
 			page-break-before: avoid;
 		}
 		<?php
@@ -416,7 +544,7 @@ class ThirdPartyPlugins {
 
 	/**
 	 * Register hooks for WooCommerce Subscriptions compatibility
-	 *
+	 * 
 	 * @return void
 	 */
 	private function register_subscriptions_hooks(): void {
@@ -434,9 +562,9 @@ class ThirdPartyPlugins {
 			add_filter( 'wc_subscriptions_resubscribe_order_data', array( $this, 'wcs_renewal_order_meta' ), 10, 3 );
 		}
 	}
-
+	
 	/**
-	 * Register hooks to add CSS classes to item rows for compatibility with product bundles, chained products and composite products
+	 * Register hooks to add CSS classes to item rows for compatibility with product bundles, chained products, composite products and mix and match products
 	 *
 	 * @return void
 	 */
@@ -446,13 +574,15 @@ class ThirdPartyPlugins {
 		$has_yith_bundles       = class_exists( 'YITH_WCPB' ) || class_exists( 'YITH_WCPB_Frontend' );
 		$has_chained_products   = class_exists( 'SA_WC_Chained_Products' ) || class_exists( 'WC_Chained_Products' );
 		$has_composite_products = function_exists( 'wc_cp_is_composited_order_item' ) && function_exists( 'wc_cp_is_composite_container_order_item' );
+		$has_mix_and_match      = function_exists( 'wc_mnm_get_order_item_container' ) && function_exists( 'wc_mnm_is_container_order_item' );
 
 		if (
 			! $has_wc_bundles &&
 			! $has_wpc_bundles &&
 			! $has_yith_bundles &&
 			! $has_chained_products &&
-			! $has_composite_products
+			! $has_composite_products &&
+			! $has_mix_and_match
 		) {
 			return;
 		}
@@ -464,7 +594,8 @@ class ThirdPartyPlugins {
 				$has_wpc_bundles,
 				$has_yith_bundles,
 				$has_chained_products,
-				$has_composite_products
+				$has_composite_products,
+				$has_mix_and_match
 			): string {
 				if ( empty( $item_id ) ) {
 					$item_id = $this->get_item_id_from_classes( $classes );
@@ -494,13 +625,17 @@ class ThirdPartyPlugins {
 					$classes = $this->maybe_add_composite_product_class( $classes, $order, $item_id );
 				}
 
+				if ( $has_mix_and_match ) {
+					$classes = $this->maybe_add_mix_and_match_class( $classes, $order, $item_id );
+				}
+
 				return $classes;
 			},
 			10,
 			4
 		);
 	}
-
+	
 	/**
 	 * Register hooks for WooCommerce Composite Products compatibility
 	 *
@@ -519,8 +654,26 @@ class ThirdPartyPlugins {
 	}
 
 	/**
-	 * Register hooks for WooCommerce Order Status & Actions Manager compatibility
+	 * Register hooks for WooCommerce Mix and Match Products compatibility
 	 *
+	 * @return void
+	 */
+	private function register_mix_and_match_hooks(): void {
+		if (
+			! function_exists( 'wc_mnm_get_order_item_container' ) ||
+			! function_exists( 'wc_mnm_is_container_order_item' ) ||
+			! function_exists( 'wc_mnm_get_child_order_items' )
+		) {
+			return;
+		}
+
+		add_filter( 'wpo_wcpdf_order_item_data', array( $this, 'mix_and_match_order_price' ), 10, 3 );
+		add_action( 'wpo_wcpdf_custom_styles', array( $this, 'mix_and_match_styles' ), 10, 2 );
+	}
+
+	/**
+	 * Register hooks for WooCommerce Order Status & Actions Manager compatibility
+	 * 
 	 * @return void
 	 */
 	private function register_order_status_hooks(): void {
@@ -530,10 +683,10 @@ class ThirdPartyPlugins {
 
 		add_filter( 'wpo_wcpdf_wc_emails', array( $this, 'wc_order_status_actions_emails' ), 10, 1 );
 	}
-
+	
 	/**
 	 * Register hooks for Aelia Currency Switcher compatibility
-	 *
+	 * 
 	 * @return void
 	 */
 	private function register_aelia_hooks(): void {
@@ -543,10 +696,10 @@ class ThirdPartyPlugins {
 
 		add_action( 'wpo_wcpdf_before_html', array( $this, 'aelia_currency_formatting' ), 10, 2 );
 	}
-
+	
 	/**
 	 * Register hooks for German Market compatibility
-	 *
+	 * 
 	 * @return void
 	 */
 	private function register_german_market_hooks(): void {
@@ -557,10 +710,10 @@ class ThirdPartyPlugins {
 		add_action( 'wpo_wcpdf_before_html', array( $this, 'remove_wgm_thumbnails' ), 10, 2 );
 		add_action( 'wpo_wcpdf_after_html', array( $this, 'restore_wgm_thumbnails' ), 10, 2 );
 	}
-
+	
 	/**
 	 * Register hooks for Dokan compatibility
-	 *
+	 * 
 	 * @return void
 	 */
 	private function register_dokan_hooks(): void {
@@ -593,7 +746,7 @@ class ThirdPartyPlugins {
 
 	/**
 	 * WooCommerce Product Bundles
-	 *
+	 * 
 	 * @param string             $classes
 	 * @param \WC_Abstract_Order $order
 	 * @param int                $item_id
@@ -613,7 +766,7 @@ class ThirdPartyPlugins {
 			}
 
 			return $classes;
-
+			
 		} elseif ( $bundled_items ) {
 			return  $classes . ' product-bundle';
 		}
@@ -623,7 +776,7 @@ class ThirdPartyPlugins {
 
 	/**
 	 * WPC Product Bundles
-	 *
+	 * 
 	 * @param string             $classes
 	 * @param \WC_Abstract_Order $order
 	 * @param int                $item_id
@@ -680,7 +833,7 @@ class ThirdPartyPlugins {
 
 	/**
 	 * WooCommerce Chained Products
-	 *
+	 * 
 	 * @param string             $classes
 	 * @param \WC_Abstract_Order $order
 	 * @param int                $item_id
@@ -698,7 +851,7 @@ class ThirdPartyPlugins {
 
 	/**
 	 * WooCommerce Composite Products
-	 *
+	 * 
 	 * @param string             $classes
 	 * @param \WC_Abstract_Order $order
 	 * @param int                $item_id
@@ -722,6 +875,30 @@ class ThirdPartyPlugins {
 	}
 
 	/**
+	 * WooCommerce Mix and Match Products
+	 *
+	 * @param string             $classes
+	 * @param \WC_Abstract_Order $order
+	 * @param int                $item_id
+	 * @return string
+	 */
+	private function maybe_add_mix_and_match_class( string $classes, \WC_Abstract_Order $order, int $item_id ): string {
+		$order_item = $order->get_item( $item_id );
+
+		if ( ! $order_item instanceof \WC_Order_Item_Product ) {
+			return $classes;
+		}
+
+		if ( wc_mnm_get_order_item_container( $order_item, $order ) ) {
+			$classes .= ' mnm_table_item';
+		} elseif ( wc_mnm_is_container_order_item( $order_item ) ) {
+			$classes .= ' mnm_table_container';
+		}
+
+		return $classes;
+	}
+	
+	/**
 	 * Reset invoice data for a given order.
 	 *
 	 * @param \WC_Order|int $order The order object or ID.
@@ -740,10 +917,10 @@ class ThirdPartyPlugins {
 
 		$order->save_meta_data();
 	}
-
+	
 	/**
 	 * Backwards compatibility helper function: try to get item ID from row class
-	 *
+	 * 
 	 * @param string $classes  CSS classes for item row (tr)
 	 * @return int|false Item ID if found, false if not found
 	 */
