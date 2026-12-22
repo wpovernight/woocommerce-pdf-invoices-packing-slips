@@ -26,6 +26,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	);
 	?>
 </p>
-<p>{wpo_ips_payment_details}</p>
+{wpo_ips_payment_details}
 <p><?php esc_html_e( 'We kindly ask that you process the payment at your earliest convenience.', 'woocommerce-pdf-invoices-packing-slips' ); ?></p>
 <p><?php esc_html_e( 'Best regards', 'woocommerce-pdf-invoices-packing-slips' ); ?></p>

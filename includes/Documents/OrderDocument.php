@@ -495,6 +495,9 @@ abstract class OrderDocument {
 				: empty( $order->get_meta( "_wcpdf_{$this->slug}_date" ) )
 		);
 
+		$old_date        = absint( $order->get_meta( "_wcpdf_{$this->slug}_date" ) );
+		$is_date_changed = ! $is_new && $this->exists() && ! empty( $this->data['date'] ) && $this->data['date']->getTimestamp() !== $old_date;
+
 		foreach ( $this->data as $key => $value ) {
 			if ( empty( $value ) ) {
 				$order->delete_meta_data( "_wcpdf_{$this->slug}_{$key}" );
@@ -532,6 +535,8 @@ abstract class OrderDocument {
 		// Only fires when the document is saved for the first time.
 		if ( $is_new ) {
 			do_action( 'wpo_ips_document_created', $this, $order );
+		} elseif ( $is_date_changed ) {
+			do_action( 'wpo_ips_document_date_changed', $this, $order );
 		}
 	}
 
