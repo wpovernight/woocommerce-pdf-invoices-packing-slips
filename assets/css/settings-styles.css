@@ -21,9 +21,6 @@ a.button.wpo-button {
 	border-radius: 6px;
 }
 
-.wcpdf-extensions-ad,
-.wcpdf-promo-ad {
-
 .wpo-promo, .wpo-promo * { box-sizing: border-box; }
 .wpo-promo {
   --ink: #171717;

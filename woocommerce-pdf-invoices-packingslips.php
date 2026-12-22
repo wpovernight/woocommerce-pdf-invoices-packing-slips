@@ -254,10 +254,6 @@ class WPO_WCPDF {
 			$this->get_instance( 'font_synchronizer' );
 		}
 
-		if ( $is_document_context || $is_admin_like ) {
-			$this->get_instance( 'third_party_plugins' );
-		}
-
 		// Admin/UI/runtime AJAX
 		if ( $is_admin_like ) {
 			$this->get_instance( 'admin' );
