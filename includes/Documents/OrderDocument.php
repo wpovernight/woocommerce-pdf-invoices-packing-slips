@@ -487,6 +487,14 @@ abstract class OrderDocument {
 			return; // nowhere to save to...
 		}
 
+		// Must be checked before the new data is stored in the order.
+		// Documents without a number are recognized by their date.
+		$is_new = $this->exists() && (
+			! empty( $this->data['number'] )
+				? empty( $order->get_meta( "_wcpdf_{$this->slug}_number_data" ) ) && empty( $order->get_meta( "_wcpdf_{$this->slug}_number" ) )
+				: empty( $order->get_meta( "_wcpdf_{$this->slug}_date" ) )
+		);
+
 		foreach ( $this->data as $key => $value ) {
 			if ( empty( $value ) ) {
 				$order->delete_meta_data( "_wcpdf_{$this->slug}_{$key}" );
@@ -520,6 +528,11 @@ abstract class OrderDocument {
 		$order->save_meta_data();
 
 		do_action( 'wpo_wcpdf_save_document', $this, $order );
+
+		// Only fires when the document is saved for the first time.
+		if ( $is_new ) {
+			do_action( 'wpo_ips_document_created', $this, $order );
+		}
 	}
 
 	/**

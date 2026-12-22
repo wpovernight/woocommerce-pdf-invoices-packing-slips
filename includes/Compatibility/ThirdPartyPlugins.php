@@ -736,12 +736,12 @@ class ThirdPartyPlugins {
 	 * @return void
 	 */
 	private function register_reminder_email_hooks(): void {
-		// Register and create payment reminder email for Smart Reminder Email plugin.
-		add_action( 'init', array( $this, 'handle_payment_reminder_emails' ) );
+		// Provide the payment reminder templates, only built when the Smart Reminder Email plugin requests them.
+		add_filter( 'wpo_wcsre_email_templates', array( $this, 'add_payment_reminder_email_templates' ) );
 
 		// Handle invoice creation trigger.
 		add_filter( 'wpo_wcsre_after_status_options', array( $this, 'add_invoice_creation_trigger_to_reminder_email' ) );
-		add_action( 'wpo_wcpdf_save_document', array( $this, 'schedule_payment_reminder_email_on_invoice_creation' ), 10, 2 );
+		add_action( 'wpo_ips_document_created', array( $this, 'schedule_payment_reminder_email_on_invoice_creation' ), 10, 2 );
 	}
 
 	/**
@@ -941,16 +941,44 @@ class ThirdPartyPlugins {
 		}
 	}
 
-
 	/**
-	 * Register payment reminder email templates and create them for the Smart Reminder Email plugin for the first time.
+	 * Add the payment reminder email templates to the Smart Reminder Email plugin.
 	 *
-	 * @return void
+	 * Templates that already have a reminder email are left out, so they can't be created twice.
+	 *
+	 * @param array $templates
+	 *
+	 * @return array
 	 */
-	public function handle_payment_reminder_emails(): void {
-		if ( $this->is_smart_reminder_email_supported() ) {
-			$this->register_payment_reminder_email_templates();
+	public function add_payment_reminder_email_templates( array $templates ): array {
+		$due_date_days = $this->get_payment_reminder_due_date_days();
+
+		if ( ! $this->is_smart_reminder_email_supported() || 1 > $due_date_days ) {
+			return $templates;
 		}
+
+		$default_trigger_days = array(
+			// One week after the due date.
+			'admin'    => array( $due_date_days + 7 ),
+			// Two days before and one week after the due date.
+			'customer' => array( $due_date_days - 2, $due_date_days + 7 ),
+		);
+
+		foreach ( $this->get_payment_reminder_email_template_keys() as $type => $template_key ) {
+			if ( $this->payment_reminder_email_exists( $type ) ) {
+				continue;
+			}
+
+			$content      = apply_filters( "wpo_ips_payment_reminder_{$type}_email_content", $this->get_payment_reminder_email_content( $type ) );
+			$trigger_days = apply_filters( "wpo_ips_payment_reminder_{$type}_email_trigger_days", $default_trigger_days[ $type ] );
+			$template     = $this->get_payment_reminder_email_template( $type, (string) $content, (array) $trigger_days );
+
+			if ( ! empty( $template ) ) {
+				$templates[ $template_key ] = $template;
+			}
+		}
+
+		return $templates;
 	}
 
 	/**
@@ -958,55 +986,23 @@ class ThirdPartyPlugins {
 	 *
 	 * @return bool
 	 */
-	private function is_smart_reminder_email_supported(): bool {
+	public function is_smart_reminder_email_supported(): bool {
 		return function_exists( 'WPO_WCSRE' ) && version_compare( \WPO_WCSRE()->version, '2.14.0', '>=' );
 	}
 
 	/**
-	 * Register payment reminder email templates for Smart Reminder Email plugin.
+	 * Get the number of due date days the payment reminders are based on.
 	 *
-	 * @return void
+	 * @return int 0 when the invoice due date is disabled.
 	 */
-	private function register_payment_reminder_email_templates(): void {
+	public function get_payment_reminder_due_date_days(): int {
 		$invoice_settings = WPO_WCPDF()->get_instance( 'settings' )->get_document_settings( 'invoice', 'pdf' );
-		$due_date_days    = $invoice_settings['due_date_days'] ?? 14; // Default to two weeks.
 
-		// Register payment reminder email for admin.
-		$admin_content      = apply_filters(
-			'wpo_ips_payment_reminder_admin_email_content',
-			$this->get_payment_reminder_email_content( 'admin' )
-		);
-		$admin_trigger_days = apply_filters( 'wpo_ips_payment_reminder_admin_email_trigger_days', array( $due_date_days + 7 ) ); // Default to one week after the due date.
-		$this->register_payment_reminder_email_template( $admin_content, true, $admin_trigger_days );
+		if ( empty( $invoice_settings['due_date'] ) ) {
+			return 0;
+		}
 
-		// Register payment reminder email for customer.
-		$customer_content = apply_filters(
-			'wpo_ips_payment_reminder_customer_email_content',
-			$this->get_payment_reminder_email_content( 'customer' )
-		);
-
-		$customer_trigger_days = apply_filters(
-			'wpo_ips_payment_reminder_customer_email_trigger_days',
-			// Default to two days before and seven days after the due date.
-			array(
-				$due_date_days - 2,
-				$due_date_days + 7
-			)
-		);
-		$this->register_payment_reminder_email_template( $customer_content, false, $customer_trigger_days );
-	}
-
-	/**
-	 * Get the template title for a payment reminder email.
-	 *
-	 * @param bool $to_admin
-	 *
-	 * @return string
-	 */
-	private function get_payment_reminder_email_title( bool $to_admin ): string {
-		return $to_admin
-			? __( 'Admin Payment Reminder', 'woocommerce-pdf-invoices-packing-slips' )
-			: __( 'Customer Payment Reminder', 'woocommerce-pdf-invoices-packing-slips' );
+		return absint( $invoice_settings['due_date_days'] ?? 30 ); // Same default as the setting.
 	}
 
 	/**
@@ -1016,9 +1012,45 @@ class ThirdPartyPlugins {
 	 */
 	public function get_payment_reminder_email_template_keys(): array {
 		return array(
-			'admin'    => sanitize_title( $this->get_payment_reminder_email_title( true ) ),
-			'customer' => sanitize_title( $this->get_payment_reminder_email_title( false ) ),
+			'admin'    => 'wpo-ips-admin-payment-reminder',
+			'customer' => 'wpo-ips-customer-payment-reminder',
 		);
+	}
+
+	/**
+	 * Get the trigger ID prefix, used to recognize the reminder emails created from our templates.
+	 *
+	 * @param string $type Reminder email type: 'admin' or 'customer'.
+	 *
+	 * @return string
+	 */
+	private function get_payment_reminder_trigger_id_prefix( string $type ): string {
+		return "trigger_wpo_ips_{$type}_payment_reminder_";
+	}
+
+	/**
+	 * Check if a reminder email was already created from our template. Trashed emails don't count.
+	 *
+	 * @param string $type Reminder email type: 'admin' or 'customer'.
+	 *
+	 * @return bool
+	 */
+	private function payment_reminder_email_exists( string $type ): bool {
+		$email_ids = get_posts( array(
+			'post_type'      => 'wc_reminder_email',
+			'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- only runs when creating emails.
+				array(
+					'key'     => '_triggers',
+					'value'   => $this->get_payment_reminder_trigger_id_prefix( $type ),
+					'compare' => 'LIKE',
+				),
+			),
+		) );
+
+		return ! empty( $email_ids );
 	}
 
 	/**
@@ -1051,90 +1083,63 @@ class ThirdPartyPlugins {
 	}
 
 	/**
-	 * Create payment reminder emails automatically for the first time.
+	 * Get the payment reminder email template for the Smart Reminder Email plugin.
 	 *
-	 * @return void
-	 */
-	private function create_payment_reminder_emails(): void {
-		$invoice_settings = WPO_WCPDF()->get_instance( 'settings' )->get_document_settings( 'invoice', 'pdf' );
-
-		// Only proceed if the due date is defined and valid.
-		if (
-			empty( $invoice_settings['due_date'] ) ||
-			empty( $invoice_settings['due_date_days'] ) ||
-			$invoice_settings['due_date'] < 1
-		) {
-			return;
-		}
-
-		// Create emails only if they haven't been generated before.
-		if ( ! get_option( 'wpo_ips_payment_reminder_emails_generated', false ) ) {
-			foreach ( $this->get_payment_reminder_email_template_keys() as $template_key ) {
-				WPO_WCSRE()->email_templates->create_email( $template_key );
-			}
-
-			update_option( 'wpo_ips_payment_reminder_emails_generated', true );
-		}
-	}
-
-	/**
-	 * Register payment reminder email template for Smart Reminder Email plugin.
-	 *
+	 * @param string $type         Reminder email type: 'admin' or 'customer'.
 	 * @param string $content
-	 * @param bool $to_admin
-	 * @param array $trigger_days
+	 * @param array  $trigger_days Number of days after the invoice creation, for each trigger.
 	 *
-	 * @return void
+	 * @return array Empty when there is no content or no valid trigger.
 	 */
-	private function register_payment_reminder_email_template( string $content, bool $to_admin, array $trigger_days ): void {
-		if ( empty( $content ) ) {
-			return;
-		}
-
-		$trigger_days = array_map( 'absint', $trigger_days );
-
-		if ( empty( $trigger_days ) ) {
-			return;
-		}
-
-		// Prepare post data.
-		$post_title = $this->get_payment_reminder_email_title( $to_admin );
-		$post_data  = array(
-			'post_title'   => $post_title,
-			'post_content' => $content,
-			'post_status'  => 'draft',
+	private function get_payment_reminder_email_template( string $type, string $content, array $trigger_days ): array {
+		// Skip reminders that would fall on or before the invoice date.
+		$trigger_days = array_filter(
+			array_unique( array_map( 'intval', $trigger_days ) ),
+			static fn( int $days ): bool => 0 < $days
 		);
 
-		// Prepare meta data.
-		$meta_data = array(
-			'_subject' => __( 'Payment Reminder', 'woocommerce-pdf-invoices-packing-slips' ),
-			'_heading' => __( 'Payment Reminder', 'woocommerce-pdf-invoices-packing-slips' ),
-			'_to' => $to_admin ? 'admin' : 'customer',
-		);
+		if ( empty( $content ) || empty( $trigger_days ) ) {
+			return array();
+		}
 
-		// Prepare triggers.
-		$triggers = array_map( function ( $days ) {
-			$days = intval( $days );
+		// The payment link only works for pending orders, on-hold orders are usually awaiting a manual payment.
+		$order_statuses = (array) apply_filters( 'wpo_ips_payment_reminder_email_order_statuses', array( 'wc-pending', 'wc-on-hold' ), $type );
+		$triggers       = array();
 
-			return array(
-				'id'           => \WPO_WCSRE()->functions->get_new_trigger_id(),
+		foreach ( $trigger_days as $days ) {
+			$triggers[] = array(
+				'id'           => uniqid( $this->get_payment_reminder_trigger_id_prefix( $type ) ),
 				'send'         => array(
 					'title'                  => sprintf(
-					/** translators: %d Days Reminder */
+						/* translators: %d: number of days */
 						__( '%d Days Reminder', 'woocommerce-pdf-invoices-packing-slips' ),
 						$days
 					),
 					'after_status_count'     => (string) $days,
 					'after_status_time_unit' => 'days',
-					'after_status'           => 'invoice-creation'
+					'after_status'           => 'invoice-creation',
 				),
 				'restrictions' => array(
-					'status' => array( 'wc-on-hold' ),
-				)
+					'status' => $order_statuses,
+				),
 			);
-		}, $trigger_days );
+		}
 
-		WPO_WCSRE()->email_templates->register_template( $post_data, $meta_data, $triggers );
+		return array(
+			'post_data' => array(
+				'post_title'   => 'admin' === $type
+					? __( 'Admin Payment Reminder', 'woocommerce-pdf-invoices-packing-slips' )
+					: __( 'Customer Payment Reminder', 'woocommerce-pdf-invoices-packing-slips' ),
+				'post_content' => $content,
+				'post_status'  => 'draft',
+			),
+			'meta_data' => array(
+				'_subject' => __( 'Payment Reminder', 'woocommerce-pdf-invoices-packing-slips' ),
+				'_heading' => __( 'Payment Reminder', 'woocommerce-pdf-invoices-packing-slips' ),
+				'_to'      => $type,
+			),
+			'triggers'  => $triggers,
+		);
 	}
 
 	/**
@@ -1144,7 +1149,7 @@ class ThirdPartyPlugins {
 	 *
 	 * @return mixed
 	 */
-	function add_invoice_creation_trigger_to_reminder_email( $after_status_options ): mixed {
+	public function add_invoice_creation_trigger_to_reminder_email( $after_status_options ): mixed {
 		$after_status_options['invoice-creation'] = __( 'Invoice creation', 'woocommerce-pdf-invoices-packing-slips' );
 
 		return $after_status_options;
@@ -1153,15 +1158,33 @@ class ThirdPartyPlugins {
 	/**
 	 * Schedule payment reminder email on invoice creation.
 	 *
-	 * @param object $document
+	 * @param OrderDocument      $document
 	 * @param \WC_Abstract_Order $order
 	 *
 	 * @return void
 	 */
-	function schedule_payment_reminder_email_on_invoice_creation( object $document, \WC_Abstract_Order $order ): void {
-		if ( $this->is_smart_reminder_email_supported() ) {
-			$order_status = $order->get_status();
-			WPO_WCSRE()->functions->check_email_schedule( $order, $order_status, $order_status, 'invoice-creation' );
+	public function schedule_payment_reminder_email_on_invoice_creation( OrderDocument $document, \WC_Abstract_Order $order ): void {
+		if ( 'invoice' !== $document->get_type() || ! $this->is_smart_reminder_email_supported() ) {
+			return;
+		}
+
+		$order_status = $order->get_status();
+
+		// SRE only schedules triggers matching the order status, so map the invoice creation triggers to it.
+		// All other triggers are skipped: they were already handled when the order got its status.
+		$match_invoice_creation_triggers = static function ( array $timing_args ) use ( $order_status ): array {
+			$is_invoice_creation         = in_array( 'invoice-creation', (array) ( $timing_args['after_status'] ?? array() ), true );
+			$timing_args['after_status'] = $is_invoice_creation ? array( 'wc-' . $order_status ) : array();
+
+			return $timing_args;
+		};
+
+		add_filter( 'wpo_wcsre_timing_args', $match_invoice_creation_triggers );
+
+		try {
+			\WPO_WCSRE()->functions->check_email_schedule( $order, $order_status, $order_status, array(), true, 'invoice-creation' );
+		} finally {
+			remove_filter( 'wpo_wcsre_timing_args', $match_invoice_creation_triggers );
 		}
 	}
 
