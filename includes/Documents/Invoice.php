@@ -231,8 +231,15 @@ class Invoice extends OrderDocumentMethods {
 			);
 		} elseif ( ! $third_party_plugins->is_smart_reminder_email_supported() ) {
 			$message = __( 'Update Smart Reminder Email to version 2.14.0 or later to create payment reminders.', 'woocommerce-pdf-invoices-packing-slips' );
-		} elseif ( 1 > $third_party_plugins->get_payment_reminder_due_date_days() ) {
+		} elseif ( is_null( $third_party_plugins->get_payment_reminder_due_date_days() ) ) {
 			$message = __( 'Enable the due date and save the settings to create payment reminders.', 'woocommerce-pdf-invoices-packing-slips' );
+		} elseif ( $third_party_plugins->payment_reminder_emails_exist() ) {
+			$message = sprintf(
+				/* translators: 1, 2: HTML opening and closing anchor tags */
+				__( 'The %1$spayment reminders%2$s have been created. If you change the due date days, update their timing as well.', 'woocommerce-pdf-invoices-packing-slips' ),
+				'<a href="' . esc_url( admin_url( 'edit.php?post_type=wc_reminder_email' ) ) . '">',
+				'</a>'
+			);
 		} else {
 			$url = add_query_arg(
 				array(

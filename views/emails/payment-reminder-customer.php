@@ -26,14 +26,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	);
 	?>
 </p>
-<p>
-	<?php
-	printf(
-		/* translators: %s: Payment link */
-		esc_html__( 'To complete the payment, please use the following link: %s', 'woocommerce-pdf-invoices-packing-slips' ),
-		'<a href="{payment_url}">' . esc_html__( 'Pay the order', 'woocommerce-pdf-invoices-packing-slips' ) . '</a>'
-	);
-	?>
-</p>
+<p>{wpo_ips_payment_details}</p>
 <p><?php esc_html_e( 'We kindly ask that you process the payment at your earliest convenience.', 'woocommerce-pdf-invoices-packing-slips' ); ?></p>
 <p><?php esc_html_e( 'Best regards', 'woocommerce-pdf-invoices-packing-slips' ); ?></p>
