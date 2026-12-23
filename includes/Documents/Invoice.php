@@ -221,7 +221,7 @@ class Invoice extends OrderDocumentMethods {
 	 * @return string
 	 */
 	private function get_payment_reminders_description(): string {
-		$third_party_plugins = WPO_WCPDF()->get_instance( 'third_party_plugins' );
+		$smart_reminder_emails = WPO_WCPDF()->get_instance( 'smart_reminder_emails' );
 
 		if ( ! class_exists( 'WPO_WC_Smart_Reminder_Emails' ) ) {
 			$message = sprintf(
@@ -229,11 +229,11 @@ class Invoice extends OrderDocumentMethods {
 				__( 'Create payment reminders with one click using %s!', 'woocommerce-pdf-invoices-packing-slips' ),
 				'<a href="https://wpovernight.com/downloads/woocommerce-reminder-emails-payment-reminders/?utm_medium=plugin&utm_source=ips&utm_campaign=documents-tab&utm_content=reminder-emails-cross" target="_blank" rel="noopener noreferrer">Smart Reminder Email</a>'
 			);
-		} elseif ( ! $third_party_plugins->is_smart_reminder_email_supported() ) {
+		} elseif ( ! $smart_reminder_emails->is_smart_reminder_email_supported() ) {
 			$message = __( 'Update Smart Reminder Email to version 2.14.0 or later to create payment reminders.', 'woocommerce-pdf-invoices-packing-slips' );
-		} elseif ( is_null( $third_party_plugins->get_payment_reminder_due_date_days() ) ) {
+		} elseif ( is_null( $smart_reminder_emails->get_payment_reminder_due_date_days() ) ) {
 			$message = __( 'Enable the due date and save the settings to create payment reminders.', 'woocommerce-pdf-invoices-packing-slips' );
-		} elseif ( $third_party_plugins->payment_reminder_emails_exist() ) {
+		} elseif ( $smart_reminder_emails->payment_reminder_emails_exist() ) {
 			$message = sprintf(
 				/* translators: 1, 2: HTML opening and closing anchor tags */
 				__( 'The %1$spayment reminders%2$s have been created. If you change the due date days, update their timing as well.', 'woocommerce-pdf-invoices-packing-slips' ),
@@ -244,7 +244,7 @@ class Invoice extends OrderDocumentMethods {
 			$url = add_query_arg(
 				array(
 					'post_type'         => 'wc_reminder_email',
-					'generate_template' => array_values( $third_party_plugins->get_payment_reminder_email_template_keys() ),
+					'generate_template' => array_values( $smart_reminder_emails->get_payment_reminder_email_template_keys() ),
 				),
 				admin_url( 'edit.php' )
 			);

@@ -1,6 +1,6 @@
 <?php
 /**
- * @see \WPO\IPS\Compatibility\ThirdPartyPlugins::get_payment_reminder_email_content()
+ * @see \WPO\IPS\Compatibility\SmartReminderEmails::get_payment_reminder_email_content()
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
