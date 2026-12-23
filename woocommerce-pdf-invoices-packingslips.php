@@ -49,24 +49,24 @@ class WPO_WCPDF {
 	public ?string $plugin_basename                = null;
 	public array $legacy_addons                    = array();
 	
-	public ?ThirdPartyPlugins $third_party_plugins     = null;
+	public ?ThirdPartyPlugins $third_party_plugins = null;
 	public ?SmartReminderEmails $smart_reminder_emails = null;
-	public ?VatPlugins $vat_plugins                    = null;
-	public ?OrderUtil $order_util                      = null;
-	public ?FileSystem $file_system                    = null;
-	public ?Settings $settings                         = null;
-	public ?Documents $documents                       = null;
-	public ?Main $main                                 = null;
-	public ?Endpoint $endpoint                         = null;
-	public ?Assets $assets                             = null;
-	public ?Admin $admin                               = null;
-	public ?Frontend $frontend                         = null;
-	public ?Install $install                           = null;
-	public ?FontSynchronizer $font_synchronizer        = null;
-	public ?Peppol $peppol                             = null;
-	public ?Notices $notices                           = null;
-	public ?SetupWizard $setup_wizard                  = null;
-	public ?CheckoutField $checkout_field              = null;
+	public ?VatPlugins $vat_plugins                = null;
+	public ?OrderUtil $order_util                  = null;
+	public ?FileSystem $file_system                = null;
+	public ?Settings $settings                     = null;
+	public ?Documents $documents                   = null;
+	public ?Main $main                             = null;
+	public ?Endpoint $endpoint                     = null;
+	public ?Assets $assets                         = null;
+	public ?Admin $admin                           = null;
+	public ?Frontend $frontend                     = null;
+	public ?Install $install                       = null;
+	public ?FontSynchronizer $font_synchronizer    = null;
+	public ?Peppol $peppol                         = null;
+	public ?Notices $notices                       = null;
+	public ?SetupWizard $setup_wizard              = null;
+	public ?CheckoutField $checkout_field          = null;
 
 	protected ?bool $dependencies_ready            = null;
 	protected ?bool $woocommerce_activated         = null;
@@ -333,24 +333,24 @@ class WPO_WCPDF {
 		$map = apply_filters(
 			'wpo_ips_plugin_instance_map',
 			array(
-				'third_party_plugins'   => ThirdPartyPlugins::class,
+				'third_party_plugins' => ThirdPartyPlugins::class,
 				'smart_reminder_emails' => SmartReminderEmails::class,
-				'vat_plugins'           => VatPlugins::class,
-				'order_util'            => OrderUtil::class,
-				'file_system'           => FileSystem::class,
-				'settings'              => Settings::class,
-				'documents'             => Documents::class,
-				'main'                  => Main::class,
-				'endpoint'              => Endpoint::class,
-				'assets'                => Assets::class,
-				'admin'                 => Admin::class,
-				'frontend'              => Frontend::class,
-				'install'               => Install::class,
-				'font_synchronizer'     => FontSynchronizer::class,
-				'peppol'                => Peppol::class,
-				'notices'               => Notices::class,
-				'setup_wizard'          => SetupWizard::class,
-				'checkout_field'        => CheckoutField::class,
+				'vat_plugins'         => VatPlugins::class,
+				'order_util'          => OrderUtil::class,
+				'file_system'         => FileSystem::class,
+				'settings'            => Settings::class,
+				'documents'           => Documents::class,
+				'main'                => Main::class,
+				'endpoint'            => Endpoint::class,
+				'assets'              => Assets::class,
+				'admin'               => Admin::class,
+				'frontend'            => Frontend::class,
+				'install'             => Install::class,
+				'font_synchronizer'   => FontSynchronizer::class,
+				'peppol'              => Peppol::class,
+				'notices'             => Notices::class,
+				'setup_wizard'        => SetupWizard::class,
+				'checkout_field'      => CheckoutField::class,
 			),
 			$this
 		);
@@ -694,7 +694,7 @@ class WPO_WCPDF {
 
 		return $actions;
 	}
-
+	
 	/**
 	 * Get the display name of a legacy add-on.
 	 *

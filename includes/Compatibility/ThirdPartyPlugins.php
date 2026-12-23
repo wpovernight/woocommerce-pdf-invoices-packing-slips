@@ -44,7 +44,7 @@ class ThirdPartyPlugins {
 	/**
 	 * Reset invoice data for WooCommerce subscription renewal orders
 	 * https://wordpress.org/support/topic/subscription-renewal-duplicate-invoice-number?replies=6#post-6138110
-	 *
+	 * 
 	 * @param \WC_Order $renewal_order The renewal order being created
 	 * @param \WC_Order $original_order The original parent order for the subscription
 	 * @param int $product_id The product ID for the subscription being renewed
@@ -149,7 +149,7 @@ class ThirdPartyPlugins {
 
 	/**
 	 * WooCommerce Order Status & Actions Manager emails compatibility
-	 *
+	 * 
 	 * @param array $emails Array of email IDs and names
 	 * @return array Filtered array of email IDs and names, with custom statuses from WooCommerce Order Status & Actions Manager added
 	 */
@@ -161,7 +161,7 @@ class ThirdPartyPlugins {
 		foreach ( $custom_statuses as $status_slug => $status_name ) {
 			$emails[ $status_slug . '_email' ] = $status_name;
 		}
-
+		
 		return $emails;
 	}
 
@@ -540,7 +540,7 @@ class ThirdPartyPlugins {
 
 		return $data;
 	}
-
+	
 	/**
 	 * Register hooks for WooCommerce Subscriptions compatibility
 	 * 
@@ -728,7 +728,7 @@ class ThirdPartyPlugins {
 
 		add_filter( 'wpo_ips_edi_cii_seller_data', array( $this, 'edi_dokan_vendor_data' ), 10, 2 );
 	}
-
+	
 	/**
 	 * WooCommerce Product Bundles
 	 * 
@@ -925,7 +925,7 @@ class ThirdPartyPlugins {
 			return $item_id;
 		}
 	}
-
+	
 }
 
 
