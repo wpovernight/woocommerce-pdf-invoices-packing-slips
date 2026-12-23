@@ -420,7 +420,7 @@ class Invoice extends OrderDocumentMethods {
 						sprintf(
 							/* translators: 1, 2: HTML opening and closing anchor tags */
 							__( 'Need more information? Read a %1$sstep-by-step guide.%2$s', 'woocommerce-pdf-invoices-packing-slips' ),
-							'<a href="#">', // ToDo: Replace # with the article link.
+							'<a href="https://docs.wpovernight.com/woocommerce-pdf-invoices-packing-slips/create-payment-reminder-emails/" target="_blank" rel="noopener noreferrer">',
 							'</a>'
 						),
 				)
