@@ -1254,11 +1254,11 @@ class ThirdPartyPlugins {
 	 *
 	 * @param OrderDocument $document
 	 * @param array         $timing_args
-	 * @param array         $trigger
+	 * @param int           $email_id
 	 *
 	 * @return int|null Null to leave the timing to the Smart Reminder Email plugin.
 	 */
-	private function get_payment_reminder_timestamp( OrderDocument $document, array $timing_args, array $trigger ): ?int {
+	private function get_payment_reminder_timestamp( OrderDocument $document, array $timing_args, int $email_id ): ?int {
 		$date  = $document->get_date();
 		$count = absint( $timing_args['after_status_count'] ?? 0 );
 		$unit  = $timing_args['after_status_time_unit'] ?? 'days';
@@ -1274,20 +1274,26 @@ class ThirdPartyPlugins {
 			return null;
 		}
 
-		return $timestamp + $this->get_payment_reminder_due_date_shift( $document, $date, $trigger );
+		return $timestamp + $this->get_payment_reminder_due_date_shift( $document, $date, $email_id );
 	}
 
 	/**
-	 * Check if a reminder email trigger was created from our payment reminder templates.
+	 * Check if a reminder email was created from our payment reminder templates.
 	 *
-	 * @param array $trigger
+	 * Triggers added by the user don't have our ID, one of ours is enough to recognize the email.
+	 *
+	 * @param int $email_id
 	 *
 	 * @return bool
 	 */
-	private function is_payment_reminder_trigger( array $trigger ): bool {
+	private function is_payment_reminder_email( int $email_id ): bool {
+		$triggers = array_filter( (array) \WPO_WCSRE()->functions->get_triggers_for_email( $email_id ) );
+
 		foreach ( array_keys( $this->get_payment_reminder_email_template_keys() ) as $type ) {
-			if ( str_starts_with( (string) ( $trigger['id'] ?? '' ), $this->get_payment_reminder_trigger_id_prefix( $type ) ) ) {
-				return true;
+			foreach ( $triggers as $trigger ) {
+				if ( str_starts_with( (string) ( $trigger['id'] ?? '' ), $this->get_payment_reminder_trigger_id_prefix( $type ) ) ) {
+					return true;
+				}
 			}
 		}
 
@@ -1301,13 +1307,13 @@ class ThirdPartyPlugins {
 	 * created from our templates are based on the due date, so they have to move along with it.
 	 *
 	 * @param OrderDocument $document
-	 * @param \WC_DateTime  $date    Invoice date.
-	 * @param array         $trigger
+	 * @param \WC_DateTime  $date     Invoice date.
+	 * @param int           $email_id
 	 *
-	 * @return int Difference in seconds, 0 for reminders that weren't created from our templates.
+	 * @return int Difference in seconds, 0 for reminder emails that weren't created from our templates.
 	 */
-	private function get_payment_reminder_due_date_shift( OrderDocument $document, \WC_DateTime $date, array $trigger ): int {
-		$due_date = $this->is_payment_reminder_trigger( $trigger ) ? $document->get_due_date() : 0;
+	private function get_payment_reminder_due_date_shift( OrderDocument $document, \WC_DateTime $date, int $email_id ): int {
+		$due_date = $this->is_payment_reminder_email( $email_id ) ? $document->get_due_date() : 0;
 
 		if ( 1 > $due_date ) {
 			return 0;
@@ -1385,17 +1391,18 @@ class ThirdPartyPlugins {
 
 		// SRE only schedules triggers matching the order status, so map the invoice creation triggers to it.
 		// All other triggers are skipped: they were already handled when the order got its status.
-		$match_invoice_creation_triggers = function ( array $timing_args, array $trigger ) use ( $document, $order_status, $reschedule, &$timestamp ): array {
+		$match_invoice_creation_triggers = function ( array $timing_args, array $trigger, $email ) use ( $document, $order_status, $reschedule, &$timestamp ): array {
 			$timestamp = null;
+			$email_id  = absint( $email->id );
 			$matches   = $this->is_invoice_creation_trigger( $timing_args );
 
 			// Our payment reminders need a due date, which can be disabled for all or only some invoices.
-			if ( $matches && $this->is_payment_reminder_trigger( $trigger ) ) {
+			if ( $matches && $this->is_payment_reminder_email( $email_id ) ) {
 				$matches = $document->show_due_date();
 			}
 
 			if ( $matches ) {
-				$timestamp = $this->get_payment_reminder_timestamp( $document, $timing_args, $trigger );
+				$timestamp = $this->get_payment_reminder_timestamp( $document, $timing_args, $email_id );
 
 				// Skip reminders that are already in the past, and don't send immediate ones again.
 				$matches = is_null( $timestamp ) ? ! $reschedule : time() < $timestamp;
@@ -1411,7 +1418,7 @@ class ThirdPartyPlugins {
 			return $custom_timestamp ?? $timestamp;
 		};
 
-		add_filter( 'wpo_wcsre_timing_args', $match_invoice_creation_triggers, 10, 2 );
+		add_filter( 'wpo_wcsre_timing_args', $match_invoice_creation_triggers, 10, 3 );
 		add_filter( 'wpo_wcsre_custom_schedule_timestamp', $set_timestamp );
 
 		try {
@@ -1422,7 +1429,7 @@ class ThirdPartyPlugins {
 				foreach ( $triggers as $trigger_id => $trigger ) {
 					$timing_args = $functions->remove_time_type_prefix( (array) $trigger['send'] );
 
-					if ( ! $reschedule || ! is_null( $this->get_payment_reminder_timestamp( $document, $timing_args, $trigger ) ) ) {
+					if ( ! $reschedule || ! is_null( $this->get_payment_reminder_timestamp( $document, $timing_args, $email_id ) ) ) {
 						$functions->unschedule_email( $order->get_id(), $email_id, $trigger_id );
 					}
 				}
