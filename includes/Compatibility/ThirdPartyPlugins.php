@@ -1167,7 +1167,7 @@ class ThirdPartyPlugins {
 	/**
 	 * Add invoice creation trigger to Smart Reminder Email plugin.
 	 *
-	 * @param $after_status_options
+	 * @param array $after_status_options Options for the "after status" setting of a trigger, labels by status key.
 	 *
 	 * @return mixed
 	 */
@@ -1367,7 +1367,11 @@ class ThirdPartyPlugins {
 	 * @return void
 	 */
 	private function schedule_payment_reminder_emails( OrderDocument $document, \WC_Abstract_Order $order, bool $reschedule = false ): void {
-		if ( 'invoice' !== $document->get_type() || ! $this->is_smart_reminder_email_supported() ) {
+		if (
+			'invoice' !== $document->get_type() ||
+			! $this->is_smart_reminder_email_supported() ||
+			is_null( $this->get_payment_reminder_due_date_days() )
+		) {
 			return;
 		}
 
@@ -1404,21 +1408,21 @@ class ThirdPartyPlugins {
 		try {
 			$email_triggers = $this->get_invoice_creation_reminder_triggers( $order );
 
-			if ( $reschedule ) {
-				foreach ( $email_triggers as $email_id => $triggers ) {
-					foreach ( $triggers as $trigger_id => $trigger ) {
-						$timing_args = $functions->remove_time_type_prefix( (array) $trigger['send'] );
+			// Unschedule only the triggers handled here, to replace them without affecting the other triggers of the email.
+			foreach ( $email_triggers as $email_id => $triggers ) {
+				foreach ( $triggers as $trigger_id => $trigger ) {
+					$timing_args = $functions->remove_time_type_prefix( (array) $trigger['send'] );
 
-						if ( ! is_null( $this->get_payment_reminder_timestamp( $document, $timing_args, $trigger ) ) ) {
-							$functions->unschedule_email( $order->get_id(), $email_id, $trigger_id );
-						}
+					if ( ! $reschedule || ! is_null( $this->get_payment_reminder_timestamp( $document, $timing_args, $trigger ) ) ) {
+						$functions->unschedule_email( $order->get_id(), $email_id, $trigger_id );
 					}
 				}
 			}
 
 			// Without IDs, SRE would check all reminder emails.
+			// Don't let SRE skip scheduled emails: it checks this per email, so another trigger would block the invoice one.
 			if ( ! empty( $email_triggers ) ) {
-				$functions->check_email_schedule( $order, $order_status, $order_status, array_keys( $email_triggers ), ! $reschedule, 'invoice-creation' );
+				$functions->check_email_schedule( $order, $order_status, $order_status, array_keys( $email_triggers ), false, 'invoice-creation' );
 			}
 		} catch ( \Throwable $e ) {
 			// A reminder without delay is sent right away, a failure should not interrupt saving the invoice.
