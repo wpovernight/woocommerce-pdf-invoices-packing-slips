@@ -168,7 +168,7 @@ class Invoice extends OrderDocumentMethods {
 
 	/**
 	 * Get the document filename.
-	 * 
+	 *
 	 * @param string $context
 	 * @param array $args
 	 * @return string
@@ -217,7 +217,7 @@ class Invoice extends OrderDocumentMethods {
 
 	/**
 	 * Initialise settings
-	 * 
+	 *
 	 * @return void
 	 */
 	public function init_settings(): void {
@@ -250,7 +250,7 @@ class Invoice extends OrderDocumentMethods {
 
 	/**
 	 * PDF settings fields
-	 * 
+	 *
 	 * @param string $option_name
 	 * @return array
 	 */
@@ -414,6 +414,15 @@ class Invoice extends OrderDocumentMethods {
 					'text_input_size'    => 3,
 					'text_input_id'      => 'due_date_days',
 					'text_input_default' => 30,
+					'description'        =>
+						WPO_WCPDF()->get_instance( 'smart_reminder_emails' )->get_payment_reminders_description() .
+						'<br>' .
+						sprintf(
+							/* translators: 1, 2: HTML opening and closing anchor tags */
+							__( 'Need more information? Read a %1$sstep-by-step guide.%2$s', 'woocommerce-pdf-invoices-packing-slips' ),
+							'<a href="https://docs.wpovernight.com/woocommerce-pdf-invoices-packing-slips/create-payment-reminder-emails/" target="_blank" rel="noopener noreferrer">',
+							'</a>'
+						),
 				)
 			),
 			array(
@@ -793,7 +802,7 @@ class Invoice extends OrderDocumentMethods {
 			$this
 		);
 	}
-	
+
 	/**
 	 * Legacy function < v3.8.0
 	 *

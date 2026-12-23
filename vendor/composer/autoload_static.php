@@ -51,6 +51,7 @@ class ComposerStaticInit799089b7d5c8c7fc7a692559c75d6491
         'WPO\\IPS\\Assets' => __DIR__ . '/../..' . '/includes/Assets.php',
         'WPO\\IPS\\Compatibility\\FileSystem' => __DIR__ . '/../..' . '/includes/Compatibility/FileSystem.php',
         'WPO\\IPS\\Compatibility\\OrderUtil' => __DIR__ . '/../..' . '/includes/Compatibility/OrderUtil.php',
+        'WPO\\IPS\\Compatibility\\SmartReminderEmails' => __DIR__ . '/../..' . '/includes/Compatibility/SmartReminderEmails.php',
         'WPO\\IPS\\Compatibility\\ThirdPartyPlugins' => __DIR__ . '/../..' . '/includes/Compatibility/ThirdPartyPlugins.php',
         'WPO\\IPS\\Compatibility\\VatPlugins' => __DIR__ . '/../..' . '/includes/Compatibility/VatPlugins.php',
         'WPO\\IPS\\Documents' => __DIR__ . '/../..' . '/includes/Documents.php',

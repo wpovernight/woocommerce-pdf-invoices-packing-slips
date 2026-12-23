@@ -13,6 +13,7 @@ return array(
     'WPO\\IPS\\Assets' => $baseDir . '/includes/Assets.php',
     'WPO\\IPS\\Compatibility\\FileSystem' => $baseDir . '/includes/Compatibility/FileSystem.php',
     'WPO\\IPS\\Compatibility\\OrderUtil' => $baseDir . '/includes/Compatibility/OrderUtil.php',
+    'WPO\\IPS\\Compatibility\\SmartReminderEmails' => $baseDir . '/includes/Compatibility/SmartReminderEmails.php',
     'WPO\\IPS\\Compatibility\\ThirdPartyPlugins' => $baseDir . '/includes/Compatibility/ThirdPartyPlugins.php',
     'WPO\\IPS\\Compatibility\\VatPlugins' => $baseDir . '/includes/Compatibility/VatPlugins.php',
     'WPO\\IPS\\Documents' => $baseDir . '/includes/Documents.php',
