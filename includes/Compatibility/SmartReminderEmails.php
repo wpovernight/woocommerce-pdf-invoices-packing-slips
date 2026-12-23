@@ -17,6 +17,11 @@ if ( ! class_exists( '\\WPO\\IPS\\Compatibility\\SmartReminderEmails' ) ) :
  */
 class SmartReminderEmails {
 
+	/**
+	 * Minimum version of the Smart Reminder Email plugin.
+	 */
+	private const MIN_VERSION = '2.14.0';
+
 	protected static ?self $_instance = null;
 
 	/**
@@ -48,6 +53,53 @@ class SmartReminderEmails {
 		// Keep the scheduled reminders in line with the invoice.
 		add_action( 'wpo_ips_document_date_changed', array( $this, 'reschedule_invoice_reminders_on_invoice_date_change' ), 10, 2 );
 		add_action( 'wpo_wcpdf_delete_document', array( $this, 'unschedule_invoice_reminders_on_invoice_deletion' ), 10, 2 );
+	}
+
+	/**
+	 * Get the payment reminders button, or what is needed to use it.
+	 *
+	 * @return string
+	 */
+	public function get_payment_reminders_description(): string {
+		if ( ! class_exists( 'WPO_WC_Smart_Reminder_Emails' ) ) {
+			$message = sprintf(
+				/* translators: %s: Plugin name hyperlink */
+				__( 'Create payment reminders with one click using %s!', 'woocommerce-pdf-invoices-packing-slips' ),
+				'<a href="https://wpovernight.com/downloads/woocommerce-reminder-emails-payment-reminders/?utm_medium=plugin&utm_source=ips&utm_campaign=documents-tab&utm_content=reminder-emails-cross" target="_blank" rel="noopener noreferrer">Smart Reminder Email</a>'
+			);
+		} elseif ( ! $this->is_smart_reminder_email_supported() ) {
+			$message = sprintf(
+				/* translators: %s: Version number */
+				__( 'Update Smart Reminder Email to version %s or later to create payment reminders.', 'woocommerce-pdf-invoices-packing-slips' ),
+				self::MIN_VERSION
+			);
+		} elseif ( is_null( $this->get_payment_reminder_due_date_days() ) ) {
+			$message = __( 'Enable the due date and save the settings to create payment reminders.', 'woocommerce-pdf-invoices-packing-slips' );
+		} elseif ( $this->payment_reminder_emails_exist() ) {
+			$message = sprintf(
+				/* translators: 1, 2: HTML opening and closing anchor tags */
+				__( 'The %1$spayment reminders%2$s have been created. If you change the due date days, update their timing as well.', 'woocommerce-pdf-invoices-packing-slips' ),
+				'<a href="' . esc_url( admin_url( 'edit.php?post_type=wc_reminder_email' ) ) . '">',
+				'</a>'
+			);
+		} else {
+			$url = add_query_arg(
+				array(
+					'post_type'         => 'wc_reminder_email',
+					'generate_template' => array_values( $this->get_payment_reminder_email_template_keys() ),
+				),
+				admin_url( 'edit.php' )
+			);
+
+			return sprintf(
+				'<a class="button button-secondary submit wpo-button" id="create-payment-reminder" href="%s">%s</a><br>%s',
+				esc_url( wp_nonce_url( $url, 'wpo_wcsre_generate_template' ) ),
+				esc_html__( 'Create payment reminders', 'woocommerce-pdf-invoices-packing-slips' ),
+				esc_html__( 'Reminders are only sent for invoices created after the reminder emails are published.', 'woocommerce-pdf-invoices-packing-slips' )
+			);
+		}
+
+		return sprintf( '<span class="wpo-info">%s</span>', $message );
 	}
 
 	/**
@@ -95,8 +147,19 @@ class SmartReminderEmails {
 	 *
 	 * @return bool
 	 */
-	public function is_smart_reminder_email_supported(): bool {
-		return function_exists( 'WPO_WCSRE' ) && version_compare( \WPO_WCSRE()->version, '2.14.0', '>=' );
+	private function is_smart_reminder_email_supported(): bool {
+		return function_exists( 'WPO_WCSRE' ) && version_compare( \WPO_WCSRE()->version, self::MIN_VERSION, '>=' );
+	}
+
+	/**
+	 * Check if Smart Reminder Email plugin can be used to schedule reminders.
+	 *
+	 * The plugin doesn't load its classes when it can't find WooCommerce, even though it's active.
+	 *
+	 * @return bool
+	 */
+	private function is_smart_reminder_email_ready(): bool {
+		return $this->is_smart_reminder_email_supported() && isset( \WPO_WCSRE()->functions );
 	}
 
 	/**
@@ -104,7 +167,7 @@ class SmartReminderEmails {
 	 *
 	 * @return int|null Null when the invoice due date is disabled.
 	 */
-	public function get_payment_reminder_due_date_days(): ?int {
+	private function get_payment_reminder_due_date_days(): ?int {
 		$invoice_settings = WPO_WCPDF()->get_instance( 'settings' )->get_document_settings( 'invoice', 'pdf' );
 
 		if ( empty( $invoice_settings['due_date'] ) ) {
@@ -119,7 +182,7 @@ class SmartReminderEmails {
 	 *
 	 * @return array
 	 */
-	public function get_payment_reminder_email_template_keys(): array {
+	private function get_payment_reminder_email_template_keys(): array {
 		return array(
 			'admin'    => 'wpo-ips-admin-payment-reminder',
 			'customer' => 'wpo-ips-customer-payment-reminder',
@@ -142,7 +205,7 @@ class SmartReminderEmails {
 	 *
 	 * @return bool
 	 */
-	public function payment_reminder_emails_exist(): bool {
+	private function payment_reminder_emails_exist(): bool {
 		foreach ( array_keys( $this->get_payment_reminder_email_template_keys() ) as $type ) {
 			if ( ! $this->payment_reminder_email_exists( $type ) ) {
 				return false;
@@ -461,7 +524,7 @@ class SmartReminderEmails {
 	 * @return void
 	 */
 	public function unschedule_invoice_reminders_on_invoice_deletion( OrderDocument $document, \WC_Abstract_Order $order ): void {
-		if ( 'invoice' !== $document->get_type() || ! $this->is_smart_reminder_email_supported() ) {
+		if ( 'invoice' !== $document->get_type() || ! $this->is_smart_reminder_email_ready() ) {
 			return;
 		}
 
@@ -483,7 +546,7 @@ class SmartReminderEmails {
 	 * @return void
 	 */
 	private function schedule_invoice_reminders( OrderDocument $document, \WC_Abstract_Order $order, bool $reschedule = false ): void {
-		if ( 'invoice' !== $document->get_type() || ! $this->is_smart_reminder_email_supported() ) {
+		if ( 'invoice' !== $document->get_type() || ! $this->is_smart_reminder_email_ready() ) {
 			return;
 		}
 

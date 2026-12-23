@@ -216,51 +216,6 @@ class Invoice extends OrderDocumentMethods {
 
 
 	/**
-	 * Get the payment reminders button, or what is needed to use it.
-	 *
-	 * @return string
-	 */
-	private function get_payment_reminders_description(): string {
-		$smart_reminder_emails = WPO_WCPDF()->get_instance( 'smart_reminder_emails' );
-
-		if ( ! class_exists( 'WPO_WC_Smart_Reminder_Emails' ) ) {
-			$message = sprintf(
-				/* translators: %s: Plugin name hyperlink */
-				__( 'Create payment reminders with one click using %s!', 'woocommerce-pdf-invoices-packing-slips' ),
-				'<a href="https://wpovernight.com/downloads/woocommerce-reminder-emails-payment-reminders/?utm_medium=plugin&utm_source=ips&utm_campaign=documents-tab&utm_content=reminder-emails-cross" target="_blank" rel="noopener noreferrer">Smart Reminder Email</a>'
-			);
-		} elseif ( ! $smart_reminder_emails->is_smart_reminder_email_supported() ) {
-			$message = __( 'Update Smart Reminder Email to version 2.14.0 or later to create payment reminders.', 'woocommerce-pdf-invoices-packing-slips' );
-		} elseif ( is_null( $smart_reminder_emails->get_payment_reminder_due_date_days() ) ) {
-			$message = __( 'Enable the due date and save the settings to create payment reminders.', 'woocommerce-pdf-invoices-packing-slips' );
-		} elseif ( $smart_reminder_emails->payment_reminder_emails_exist() ) {
-			$message = sprintf(
-				/* translators: 1, 2: HTML opening and closing anchor tags */
-				__( 'The %1$spayment reminders%2$s have been created. If you change the due date days, update their timing as well.', 'woocommerce-pdf-invoices-packing-slips' ),
-				'<a href="' . esc_url( admin_url( 'edit.php?post_type=wc_reminder_email' ) ) . '">',
-				'</a>'
-			);
-		} else {
-			$url = add_query_arg(
-				array(
-					'post_type'         => 'wc_reminder_email',
-					'generate_template' => array_values( $smart_reminder_emails->get_payment_reminder_email_template_keys() ),
-				),
-				admin_url( 'edit.php' )
-			);
-
-			return sprintf(
-				'<a class="button button-secondary submit wpo-button" id="create-payment-reminder" href="%s">%s</a><br>%s',
-				esc_url( wp_nonce_url( $url, 'wpo_wcsre_generate_template' ) ),
-				esc_html__( 'Create payment reminders', 'woocommerce-pdf-invoices-packing-slips' ),
-				esc_html__( 'Reminders are only sent for invoices created after the reminder emails are published.', 'woocommerce-pdf-invoices-packing-slips' )
-			);
-		}
-
-		return sprintf( '<span class="wpo-info">%s</span>', $message );
-	}
-
-	/**
 	 * Initialise settings
 	 *
 	 * @return void
@@ -460,7 +415,7 @@ class Invoice extends OrderDocumentMethods {
 					'text_input_id'      => 'due_date_days',
 					'text_input_default' => 30,
 					'description'        =>
-						$this->get_payment_reminders_description() .
+						WPO_WCPDF()->get_instance( 'smart_reminder_emails' )->get_payment_reminders_description() .
 						'<br>' .
 						sprintf(
 							/* translators: 1, 2: HTML opening and closing anchor tags */
