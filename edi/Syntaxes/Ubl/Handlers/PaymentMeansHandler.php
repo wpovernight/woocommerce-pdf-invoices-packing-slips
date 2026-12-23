@@ -52,6 +52,18 @@ class PaymentMeansHandler extends AbstractUblHandler {
 			),
 		);
 
+		$order     = \wpo_ips_edi_get_parent_order( $this->document->order );
+		$reference = $order->get_order_number();
+		$reference = apply_filters( 'wpo_ips_edi_ubl_payment_reference', $reference, $order, $this );
+		$reference = ! empty( $reference ) ? wpo_ips_edi_sanitize_string( $reference ) : '';
+
+		if ( ! empty( $reference ) ) {
+			$payment_means['value'][] = array(
+				'name'  => 'cbc:PaymentID',
+				'value' => $reference,
+			);
+		}
+
 		// Add account
 		if ( ! empty( $payment['iban'] ) || ! empty( $payment['account_number'] ) ) {
 			$account_id = ! empty( $payment['iban'] )
