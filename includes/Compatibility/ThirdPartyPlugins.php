@@ -1278,6 +1278,23 @@ class ThirdPartyPlugins {
 	}
 
 	/**
+	 * Check if a reminder email trigger was created from our payment reminder templates.
+	 *
+	 * @param array $trigger
+	 *
+	 * @return bool
+	 */
+	private function is_payment_reminder_trigger( array $trigger ): bool {
+		foreach ( array_keys( $this->get_payment_reminder_email_template_keys() ) as $type ) {
+			if ( 0 === strpos( (string) ( $trigger['id'] ?? '' ), $this->get_payment_reminder_trigger_id_prefix( $type ) ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Get the difference between the due date of the invoice and the one based on the settings.
 	 *
 	 * The due date can be filtered, for example to give some customers longer terms. The reminders
@@ -1290,16 +1307,7 @@ class ThirdPartyPlugins {
 	 * @return int Difference in seconds, 0 for reminders that weren't created from our templates.
 	 */
 	private function get_payment_reminder_due_date_shift( OrderDocument $document, \WC_DateTime $date, array $trigger ): int {
-		$is_payment_reminder = false;
-
-		foreach ( array_keys( $this->get_payment_reminder_email_template_keys() ) as $type ) {
-			if ( 0 === strpos( (string) ( $trigger['id'] ?? '' ), $this->get_payment_reminder_trigger_id_prefix( $type ) ) ) {
-				$is_payment_reminder = true;
-				break;
-			}
-		}
-
-		$due_date = $is_payment_reminder ? $document->get_due_date() : 0;
+		$due_date = $this->is_payment_reminder_trigger( $trigger ) ? $document->get_due_date() : 0;
 
 		if ( 1 > $due_date ) {
 			return 0;
@@ -1367,11 +1375,7 @@ class ThirdPartyPlugins {
 	 * @return void
 	 */
 	private function schedule_payment_reminder_emails( OrderDocument $document, \WC_Abstract_Order $order, bool $reschedule = false ): void {
-		if (
-			'invoice' !== $document->get_type() ||
-			! $this->is_smart_reminder_email_supported() ||
-			is_null( $this->get_payment_reminder_due_date_days() )
-		) {
+		if ( 'invoice' !== $document->get_type() || ! $this->is_smart_reminder_email_supported() ) {
 			return;
 		}
 
@@ -1384,6 +1388,11 @@ class ThirdPartyPlugins {
 		$match_invoice_creation_triggers = function ( array $timing_args, array $trigger ) use ( $document, $order_status, $reschedule, &$timestamp ): array {
 			$timestamp = null;
 			$matches   = $this->is_invoice_creation_trigger( $timing_args );
+
+			// Our payment reminders need a due date, which can be disabled for all or only some invoices.
+			if ( $matches && $this->is_payment_reminder_trigger( $trigger ) ) {
+				$matches = $document->show_due_date();
+			}
 
 			if ( $matches ) {
 				$timestamp = $this->get_payment_reminder_timestamp( $document, $timing_args, $trigger );

@@ -250,9 +250,10 @@ class Invoice extends OrderDocumentMethods {
 			);
 
 			return sprintf(
-				'<a class="button button-secondary submit wpo-button" id="create-payment-reminder" href="%s">%s</a>',
+				'<a class="button button-secondary submit wpo-button" id="create-payment-reminder" href="%s">%s</a><br>%s',
 				esc_url( wp_nonce_url( $url, 'wpo_wcsre_generate_template' ) ),
-				esc_html__( 'Create payment reminders', 'woocommerce-pdf-invoices-packing-slips' )
+				esc_html__( 'Create payment reminders', 'woocommerce-pdf-invoices-packing-slips' ),
+				esc_html__( 'Reminders are only sent for invoices created after the reminder emails are published.', 'woocommerce-pdf-invoices-packing-slips' )
 			);
 		}
 
