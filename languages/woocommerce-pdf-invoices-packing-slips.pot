@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.0.3\n"
+"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-pdf-invoices-packing-slips\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T12:39:34+00:00\n"
+"POT-Creation-Date: 2026-12-23T16:46:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-pdf-invoices-packing-slips\n"
@@ -2202,7 +2202,7 @@ msgstr ""
 
 #: includes/Admin.php:248
 #: includes/Assets.php:372
-#: includes/Documents/Invoice.php:430
+#: includes/Documents/Invoice.php:439
 #: includes/Main.php:1780
 #: includes/Main.php:2279
 #: views/setup-wizard/display-options.php:83
@@ -2380,15 +2380,15 @@ msgid "Number prefix"
 msgstr ""
 
 #: includes/Admin.php:1313
-#: includes/Documents/Invoice.php:466
+#: includes/Documents/Invoice.php:475
 msgid "If set, this value will be used as number prefix."
 msgstr ""
 
 #. translators: 1. document slug, 2-3 placeholders
 #: includes/Admin.php:1316
 #: includes/Admin.php:1336
-#: includes/Documents/Invoice.php:468
 #: includes/Documents/Invoice.php:477
+#: includes/Documents/Invoice.php:486
 #, php-format
 msgid "You can use the %1$s year and/or month with the %2$s or %3$s placeholders respectively."
 msgstr ""
@@ -2398,7 +2398,7 @@ msgid "Number suffix"
 msgstr ""
 
 #: includes/Admin.php:1333
-#: includes/Documents/Invoice.php:475
+#: includes/Documents/Invoice.php:484
 msgid "If set, this value will be used as number suffix."
 msgstr ""
 
@@ -2408,14 +2408,14 @@ msgstr ""
 
 #. translators: 1. example number, 2. document type, 3. example number without padding, 4. example number with padding
 #: includes/Admin.php:1353
-#: includes/Documents/Invoice.php:488
+#: includes/Documents/Invoice.php:497
 #, php-format
 msgid "Enter the number of digits you want to use as padding. For instance, enter %1$s to display the %2$s number %3$s as %4$s, filling it with zeros until the number set as padding is reached."
 msgstr ""
 
 #. translators: %1$s: open anchor tag, %2$s: close anchor tag
 #: includes/Admin.php:1369
-#: includes/Documents/Invoice.php:498
+#: includes/Documents/Invoice.php:507
 #, php-format
 msgid "For more information about setting up the number format and see the available placeholders for the prefix and suffix, check this article: %1$sNumber format explained%2$s"
 msgstr ""
@@ -2804,6 +2804,69 @@ msgstr ""
 msgid "Customer identification"
 msgstr ""
 
+#. translators: %s: Plugin name hyperlink
+#: includes/Compatibility/SmartReminderEmails.php:67
+#, php-format
+msgid "Create payment reminders with one click using %s!"
+msgstr ""
+
+#. translators: %s: Version number
+#: includes/Compatibility/SmartReminderEmails.php:73
+#, php-format
+msgid "Update Smart Reminder Email to version %s or later to create payment reminders."
+msgstr ""
+
+#: includes/Compatibility/SmartReminderEmails.php:77
+msgid "Enable the due date and save the settings to create payment reminders."
+msgstr ""
+
+#. translators: 1, 2: HTML opening and closing anchor tags
+#: includes/Compatibility/SmartReminderEmails.php:81
+#, php-format
+msgid "The %1$spayment reminders%2$s have been created. If you change the due date days, update their timing as well."
+msgstr ""
+
+#: includes/Compatibility/SmartReminderEmails.php:97
+msgid "Create payment reminders"
+msgstr ""
+
+#: includes/Compatibility/SmartReminderEmails.php:98
+msgid "Reminders are only sent for invoices created after the reminder emails are published."
+msgstr ""
+
+#. translators: %d: number of days
+#: includes/Compatibility/SmartReminderEmails.php:302
+#, php-format
+msgid "%d Days Reminder"
+msgstr ""
+
+#: includes/Compatibility/SmartReminderEmails.php:318
+msgid "Admin Payment Reminder"
+msgstr ""
+
+#: includes/Compatibility/SmartReminderEmails.php:319
+msgid "Customer Payment Reminder"
+msgstr ""
+
+#: includes/Compatibility/SmartReminderEmails.php:324
+#: includes/Compatibility/SmartReminderEmails.php:325
+msgid "Payment Reminder"
+msgstr ""
+
+#: includes/Compatibility/SmartReminderEmails.php:340
+msgid "Invoice creation"
+msgstr ""
+
+#. translators: %s: Payment link
+#: includes/Compatibility/SmartReminderEmails.php:364
+#, php-format
+msgid "To complete the payment, please use the following link: %s"
+msgstr ""
+
+#: includes/Compatibility/SmartReminderEmails.php:365
+msgid "Pay the order"
+msgstr ""
+
 #: includes/Documents/Invoice.php:20
 #: includes/Documents/Invoice.php:72
 #: includes/Frontend.php:105
@@ -2831,10 +2894,10 @@ msgid "Ship To:"
 msgstr ""
 
 #: includes/Documents/Invoice.php:178
-#: includes/Documents/Invoice.php:469
 #: includes/Documents/Invoice.php:478
-#: includes/Documents/Invoice.php:490
-#: includes/Documents/Invoice.php:504
+#: includes/Documents/Invoice.php:487
+#: includes/Documents/Invoice.php:499
+#: includes/Documents/Invoice.php:513
 msgid "invoice"
 msgid_plural "invoices"
 msgstr[0] ""
@@ -2879,7 +2942,7 @@ msgstr ""
 
 #: includes/Documents/Invoice.php:326
 #: includes/Documents/Invoice.php:397
-#: includes/Documents/Invoice.php:429
+#: includes/Documents/Invoice.php:438
 #: includes/Documents/PackingSlip.php:177
 #: views/advanced-status.php:158
 #: views/advanced-status.php:162
@@ -2897,7 +2960,7 @@ msgid "Only when different from billing address"
 msgstr ""
 
 #: includes/Documents/Invoice.php:328
-#: includes/Documents/Invoice.php:531
+#: includes/Documents/Invoice.php:540
 #: includes/Documents/PackingSlip.php:179
 #: includes/Settings/SettingsEDI.php:320
 #: views/setup-wizard/display-options.php:22
@@ -2956,58 +3019,64 @@ msgstr ""
 msgid "%s days"
 msgstr ""
 
+#. translators: 1, 2: HTML opening and closing anchor tags
 #: includes/Documents/Invoice.php:422
-msgid "Display invoice number"
+#, php-format
+msgid "Need more information? Read a %1$sstep-by-step guide.%2$s"
 msgstr ""
 
 #: includes/Documents/Invoice.php:431
+msgid "Display invoice number"
+msgstr ""
+
+#: includes/Documents/Invoice.php:440
 #: views/setup-wizard/display-options.php:84
 msgid "Order Number"
 msgstr ""
 
-#: includes/Documents/Invoice.php:435
+#: includes/Documents/Invoice.php:444
 #: includes/Settings/SettingsCallbacks.php:41
 msgid "Warning!"
 msgstr ""
 
-#: includes/Documents/Invoice.php:436
+#: includes/Documents/Invoice.php:445
 msgid "Using the Order Number as invoice number is not recommended as this may lead to gaps in the invoice number sequence (even when order numbers are sequential)."
 msgstr ""
 
-#: includes/Documents/Invoice.php:437
+#: includes/Documents/Invoice.php:446
 msgid "More information"
 msgstr ""
 
-#: includes/Documents/Invoice.php:444
+#: includes/Documents/Invoice.php:453
 msgid "Next invoice number (without prefix/suffix etc.)"
 msgstr ""
 
-#: includes/Documents/Invoice.php:450
+#: includes/Documents/Invoice.php:459
 msgid "This is the number that will be used for the next document. By default, numbering starts from 1 and increases for every new document. Note that if you override this and set it lower than the current/highest number, this could create duplicate numbers!"
 msgstr ""
 
-#: includes/Documents/Invoice.php:456
+#: includes/Documents/Invoice.php:465
 msgid "Number format"
 msgstr ""
 
-#: includes/Documents/Invoice.php:464
+#: includes/Documents/Invoice.php:473
 msgid "Prefix"
 msgstr ""
 
-#: includes/Documents/Invoice.php:470
 #: includes/Documents/Invoice.php:479
+#: includes/Documents/Invoice.php:488
 msgid "Check the Docs article below to see all the available placeholders for prefix/suffix."
 msgstr ""
 
-#: includes/Documents/Invoice.php:473
+#: includes/Documents/Invoice.php:482
 msgid "Suffix"
 msgstr ""
 
-#: includes/Documents/Invoice.php:482
+#: includes/Documents/Invoice.php:491
 msgid "Padding"
 msgstr ""
 
-#: includes/Documents/Invoice.php:501
+#: includes/Documents/Invoice.php:510
 #: includes/Settings/SettingsDebug.php:979
 #: includes/Settings/SettingsDebug.php:1015
 #: includes/Settings/SettingsGeneral.php:481
@@ -3019,245 +3088,245 @@ msgid "Note"
 msgstr ""
 
 #. translators: document type
-#: includes/Documents/Invoice.php:503
+#: includes/Documents/Invoice.php:512
 #, php-format
 msgid "Changes made to the number format will only be reflected on new orders. Also, if you have already created a custom %s number format with a filter, the above settings will be ignored."
 msgstr ""
 
-#: includes/Documents/Invoice.php:511
+#: includes/Documents/Invoice.php:520
 msgid "Reset invoice number yearly"
 msgstr ""
 
-#: includes/Documents/Invoice.php:522
+#: includes/Documents/Invoice.php:531
 msgid "Allow My Account invoice download"
 msgstr ""
 
-#: includes/Documents/Invoice.php:529
+#: includes/Documents/Invoice.php:538
 msgid "Only when an invoice is already created/emailed"
 msgstr ""
 
-#: includes/Documents/Invoice.php:530
+#: includes/Documents/Invoice.php:539
 msgid "Only for specific order statuses (define below)"
 msgstr ""
 
-#: includes/Documents/Invoice.php:532
+#: includes/Documents/Invoice.php:541
 msgid "Never"
 msgstr ""
 
-#: includes/Documents/Invoice.php:547
+#: includes/Documents/Invoice.php:556
 msgid "Enable invoice number column in the orders list"
 msgstr ""
 
-#: includes/Documents/Invoice.php:558
+#: includes/Documents/Invoice.php:567
 msgid "Enable invoice date column in the orders list"
 msgstr ""
 
-#: includes/Documents/Invoice.php:569
+#: includes/Documents/Invoice.php:578
 msgid "Enable invoice number search in the orders list"
 msgstr ""
 
-#: includes/Documents/Invoice.php:581
+#: includes/Documents/Invoice.php:590
 msgid "Enable partial invoice number matching"
 msgstr ""
 
-#: includes/Documents/Invoice.php:587
+#: includes/Documents/Invoice.php:596
 msgid "When enabled, searching for an invoice number will also match partial values (e.g. searching \"123\" will match \"INV-123\"). Requires invoice number search to be enabled."
 msgstr ""
 
-#: includes/Documents/Invoice.php:598
+#: includes/Documents/Invoice.php:607
 msgid "Disable for free orders"
 msgstr ""
 
 #. translators: zero number
-#: includes/Documents/Invoice.php:606
+#: includes/Documents/Invoice.php:615
 #, php-format
 msgid "Disable document when the order total is %s"
 msgstr ""
 
-#: includes/Documents/Invoice.php:614
+#: includes/Documents/Invoice.php:623
 msgid "Mark as printed"
 msgstr ""
 
-#: includes/Documents/Invoice.php:622
+#: includes/Documents/Invoice.php:631
 msgid "Manually"
 msgstr ""
 
-#: includes/Documents/Invoice.php:625
+#: includes/Documents/Invoice.php:634
 msgid "On single order action"
 msgstr ""
 
-#: includes/Documents/Invoice.php:626
+#: includes/Documents/Invoice.php:635
 msgid "On bulk order action"
 msgstr ""
 
-#: includes/Documents/Invoice.php:627
+#: includes/Documents/Invoice.php:636
 msgid "On my account"
 msgstr ""
 
-#: includes/Documents/Invoice.php:628
+#: includes/Documents/Invoice.php:637
 msgid "On email attachment"
 msgstr ""
 
-#: includes/Documents/Invoice.php:629
+#: includes/Documents/Invoice.php:638
 msgid "On order document data (number and/or date set manually)"
 msgstr ""
 
-#: includes/Documents/Invoice.php:634
+#: includes/Documents/Invoice.php:643
 msgid "Allows you to mark the document as printed, manually (in the order page) or automatically (based on the document creation context you have selected)."
 msgstr ""
 
-#: includes/Documents/Invoice.php:640
+#: includes/Documents/Invoice.php:649
 msgid "Unmark as printed"
 msgstr ""
 
-#: includes/Documents/Invoice.php:646
+#: includes/Documents/Invoice.php:655
 msgid "Adds a link in the order page to allow to remove the printed mark."
 msgstr ""
 
-#: includes/Documents/Invoice.php:652
+#: includes/Documents/Invoice.php:661
 msgid "Always use most current settings"
 msgstr ""
 
-#: includes/Documents/Invoice.php:660
+#: includes/Documents/Invoice.php:669
 msgid "When enabled, the document will always reflect the most current settings (such as footer text, document name, etc.) rather than using historical settings."
 msgstr ""
 
-#: includes/Documents/Invoice.php:661
+#: includes/Documents/Invoice.php:670
 msgid "Caution: Enabling this will also mean that if you change your company name or address in the future, previously generated documents will also be affected."
 msgstr ""
 
-#: includes/Documents/Invoice.php:663
+#: includes/Documents/Invoice.php:672
 msgid "Learn more about this setting"
 msgstr ""
 
-#: includes/Documents/Invoice.php:673
+#: includes/Documents/Invoice.php:682
 msgid "Include document link in emails"
 msgstr ""
 
-#: includes/Documents/Invoice.php:682
+#: includes/Documents/Invoice.php:691
 msgid "Select emails to include the document link."
 msgstr ""
 
-#: includes/Documents/Invoice.php:689
+#: includes/Documents/Invoice.php:698
 msgid "Document link position in emails"
 msgstr ""
 
-#: includes/Documents/Invoice.php:696
+#: includes/Documents/Invoice.php:705
 msgid "Select the placement of the document link in the guest customer emails."
 msgstr ""
 
-#: includes/Documents/Invoice.php:709
+#: includes/Documents/Invoice.php:718
 msgid "Invoice numbers are created by a third-party extension."
 msgstr ""
 
 #. translators: link
-#: includes/Documents/Invoice.php:712
+#: includes/Documents/Invoice.php:721
 #, php-format
 msgid "Configure it <a href=\"%s\">here</a>."
 msgstr ""
 
-#: includes/Documents/Invoice.php:741
+#: includes/Documents/Invoice.php:750
 #: includes/Documents/PackingSlip.php:273
 #: includes/Settings.php:242
 #: includes/Settings/SettingsDebug.php:841
 msgid "General"
 msgstr ""
 
-#: includes/Documents/Invoice.php:752
+#: includes/Documents/Invoice.php:761
 #: includes/Documents/PackingSlip.php:280
 msgid "Document details"
 msgstr ""
 
-#: includes/Documents/Invoice.php:767
+#: includes/Documents/Invoice.php:776
 msgid "Admin"
 msgstr ""
 
-#: includes/Documents/Invoice.php:776
+#: includes/Documents/Invoice.php:785
 #: includes/Settings.php:257
 #: includes/Settings/SettingsCallbacks.php:818
 msgid "Advanced"
 msgstr ""
 
 #. translators: 1. credit note title, 2. refund id
-#: includes/Documents/OrderDocument.php:595
+#: includes/Documents/OrderDocument.php:613
 #, php-format
 msgid "%1$s (refund #%2$s) was regenerated."
 msgstr ""
 
 #. translators: 1. document title
-#: includes/Documents/OrderDocument.php:600
+#: includes/Documents/OrderDocument.php:618
 #, php-format
 msgid "%s was regenerated"
 msgstr ""
 
 #. translators: %s: document name
-#: includes/Documents/OrderDocument.php:1178
+#: includes/Documents/OrderDocument.php:1196
 #, php-format
 msgid "%s Number:"
 msgstr ""
 
 #. translators: %s: document name
-#: includes/Documents/OrderDocument.php:1186
+#: includes/Documents/OrderDocument.php:1204
 #, php-format
 msgid "%s Date:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1192
+#: includes/Documents/OrderDocument.php:1210
 #: includes/Main.php:2427
 msgid "Due Date:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1196
+#: includes/Documents/OrderDocument.php:1214
 msgid "Billing Address:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1199
+#: includes/Documents/OrderDocument.php:1217
 msgid "Shipping Address:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1202
+#: includes/Documents/OrderDocument.php:1220
 msgid "Order Number:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1205
+#: includes/Documents/OrderDocument.php:1223
 msgid "Order Date:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1208
+#: includes/Documents/OrderDocument.php:1226
 msgid "Payment Method:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1211
+#: includes/Documents/OrderDocument.php:1229
 #: languages/strings.php:8
 msgid "Payment Date:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1214
+#: includes/Documents/OrderDocument.php:1232
 msgid "Shipping Method:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1217
+#: includes/Documents/OrderDocument.php:1235
 msgid "SKU:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1220
+#: includes/Documents/OrderDocument.php:1238
 msgid "Weight:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1223
+#: includes/Documents/OrderDocument.php:1241
 msgid "Notes:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:1226
+#: includes/Documents/OrderDocument.php:1244
 msgid "Customer Notes:"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:2497
-#: includes/Documents/OrderDocument.php:2504
+#: includes/Documents/OrderDocument.php:2515
+#: includes/Documents/OrderDocument.php:2522
 msgid "Admin email"
 msgstr ""
 
-#: includes/Documents/OrderDocument.php:2500
+#: includes/Documents/OrderDocument.php:2518
 msgid "Manual email"
 msgstr ""
 
@@ -5975,6 +6044,32 @@ msgstr ""
 msgid "It looks like you haven't setup any email attachments yet, check the settings under <b>%1$sDocuments > Invoice%2$s</b>"
 msgstr ""
 
+#. translators: %s: Order number
+#: views/emails/payment-reminder-admin.php:14
+#, php-format
+msgid "This is to inform you that the payment for Order #%s is still pending beyond the due date."
+msgstr ""
+
+#. translators: 1: First name, 2: Last name
+#: views/emails/payment-reminder-customer.php:14
+#, php-format
+msgid "Dear %1$s %2$s,"
+msgstr ""
+
+#. translators: %s: Order number
+#: views/emails/payment-reminder-customer.php:24
+#, php-format
+msgid "This is a gentle reminder that payment for your order #%s is still pending."
+msgstr ""
+
+#: views/emails/payment-reminder-customer.php:30
+msgid "We kindly ask that you process the payment at your earliest convenience."
+msgstr ""
+
+#: views/emails/payment-reminder-customer.php:31
+msgid "Best regards"
+msgstr ""
+
 #: views/extensions.php:6
 msgid "Check out these premium extensions!"
 msgstr ""
@@ -6342,26 +6437,26 @@ msgid "Visit shop"
 msgstr ""
 
 #. translators: 1: legacy add-on name, 2: last deprecated add-on version
-#: woocommerce-pdf-invoices-packingslips.php:581
+#: woocommerce-pdf-invoices-packingslips.php:585
 #, php-format
 msgid "The %1$s add-on cannot be activated because the installed version is not compatible with this version of PDF Invoices & Packing Slips for WooCommerce. Please update the add-on to a version newer than %2$s first."
 msgstr ""
 
 #. translators: %s: legacy add-on name
-#: woocommerce-pdf-invoices-packingslips.php:588
+#: woocommerce-pdf-invoices-packingslips.php:592
 #, php-format
 msgid "The legacy %s add-on cannot be activated because it is not compatible with this version of PDF Invoices & Packing Slips for WooCommerce."
 msgstr ""
 
-#: woocommerce-pdf-invoices-packingslips.php:607
+#: woocommerce-pdf-invoices-packingslips.php:611
 msgid "Plugin activation blocked"
 msgstr ""
 
-#: woocommerce-pdf-invoices-packingslips.php:681
+#: woocommerce-pdf-invoices-packingslips.php:685
 msgid "Outdated version — update to activate"
 msgstr ""
 
-#: woocommerce-pdf-invoices-packingslips.php:683
+#: woocommerce-pdf-invoices-packingslips.php:687
 msgid "Legacy add-on — activation unavailable"
 msgstr ""
 
