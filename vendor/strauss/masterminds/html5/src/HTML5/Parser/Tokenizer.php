@@ -567,7 +567,7 @@ class Tokenizer
      */
     protected function quotedAttributeValue($quote)
     {
-        $stoplist = "\f" . $quote;
+        $stoplist = $quote;
         $val = '';
 
         while (true) {
@@ -679,6 +679,16 @@ class Tokenizer
             $this->parseError("Expected comment data, got '>'");
             $this->events->comment('');
             $this->scanner->consume();
+
+            return true;
+        }
+
+        // <!--->. Abruptly closed empty comment, handled like <!-->.
+        if ('-' == $tok && '>' == $this->scanner->peek()) {
+            // Parse error. Emit an empty comment token.
+            $this->parseError("Expected comment data, got '->'");
+            $this->events->comment('');
+            $this->scanner->consume(2);
 
             return true;
         }
