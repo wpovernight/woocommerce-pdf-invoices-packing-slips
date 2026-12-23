@@ -1286,7 +1286,7 @@ class ThirdPartyPlugins {
 	 */
 	private function is_payment_reminder_trigger( array $trigger ): bool {
 		foreach ( array_keys( $this->get_payment_reminder_email_template_keys() ) as $type ) {
-			if ( 0 === strpos( (string) ( $trigger['id'] ?? '' ), $this->get_payment_reminder_trigger_id_prefix( $type ) ) ) {
+			if ( str_starts_with( (string) ( $trigger['id'] ?? '' ), $this->get_payment_reminder_trigger_id_prefix( $type ) ) ) {
 				return true;
 			}
 		}
