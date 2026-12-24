@@ -1055,11 +1055,19 @@ class Peppol {
 	/**
 	 * Validate a Peppol identifier value.
 	 *
-	 * @param string $raw_value Raw user input.
+	 * @param mixed $raw_value Raw user input.
 	 * @return true|\WP_Error True if valid or should be accepted, WP_Error if invalid.
 	 */
-	private function peppol_validate_identifier_value( string $raw_value ) {
-		$val = preg_replace( '/\s+/', '', trim( (string) $raw_value ) );
+	private function peppol_validate_identifier_value( $raw_value ) {
+		// Request values can arrive as arrays (e.g. peppol_endpoint_id[]=x), which are never a valid identifier.
+		if ( ! is_string( $raw_value ) ) {
+			return new \WP_Error(
+				'peppol_format_invalid',
+				__( 'The identifier must be in "scheme:value" format (for example 0088:123456789).', 'woocommerce-pdf-invoices-packing-slips' )
+			);
+		}
+
+		$val = preg_replace( '/\s+/', '', trim( $raw_value ) );
 
 		// Let "required" or other validation handle this elsewhere.
 		if ( '' === $val ) {
