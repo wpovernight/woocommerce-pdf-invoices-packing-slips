@@ -1037,10 +1037,20 @@ class Main {
 
 		$tmp_path = untrailingslashit( $this->get_tmp_path( $subfolder ) );
 
+		// Fonts only count as installed when the complete bundled set is there.
+		if ( 'fonts' === $subfolder ) {
+			$has_fonts = WPO_WCPDF()->get_instance( 'font_synchronizer' )->has_plugin_fonts( $this->get_dompdf_font_dir( $tmp_path ) );
+
+			if ( $has_fonts ) {
+				set_transient( $cache_key, 'yes', DAY_IN_SECONDS );
+			}
+
+			return $has_fonts;
+		}
+
 		// Define allowed extensions per subfolder
 		$allowed_extensions = array(
 			'attachments' => array( 'pdf' ),
-			'fonts'       => array( 'ttf' ),
 			'dompdf'      => array(), // All files
 		);
 
@@ -1092,34 +1102,17 @@ class Main {
 			return;
 		}
 
-		$fonts_path           = untrailingslashit( $fonts_path );
-		$file_system_instance = WPO_WCPDF()->get_instance( 'file_system' );
-		$files                = false;
+		$fonts_path = untrailingslashit( $fonts_path );
 
-		if ( function_exists( 'glob' ) ) {
-			$files = glob( $fonts_path . '/*.*' );
-		}
-
-		if ( false !== $files ) {
-			$exclude_files = array( 'index.php', '.htaccess' );
-
-			foreach ( $files as $file ) {
-				if (
-					$file_system_instance->is_file( $file ) &&
-					! in_array( basename( $file ), $exclude_files, true )
-				) {
-					$file_system_instance->delete( $file );
-				}
-			}
-		} else {
-			wcpdf_log_error( "Couldn't clear fonts tmp subfolder before copy fonts.", 'critical' );
-		}
-
-		// Copy fonts.
+		// Update the bundled fonts, keeping the custom fonts in the same folder.
 		$this->copy_fonts( $fonts_path );
 
-		// Save to cache.
-		set_transient( 'wpo_wcpdf_subfolder_fonts_has_files', 'yes', DAY_IN_SECONDS );
+		$font_synchronizer = WPO_WCPDF()->get_instance( 'font_synchronizer' );
+		$font_synchronizer->delete_plugin_font_caches( $fonts_path );
+
+		// When the copy failed, try again soon instead of tomorrow.
+		$is_complete = $font_synchronizer->has_plugin_fonts( $this->get_dompdf_font_dir( $fonts_path ) );
+		set_transient( 'wpo_wcpdf_subfolder_fonts_has_files', 'yes', $is_complete ? DAY_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
 	}
 
 	/**
@@ -1235,7 +1228,7 @@ class Main {
 			}
 
 			if ( 'fonts' === $subfolder ) {
-				$this->copy_fonts( $path, false );
+				$this->copy_fonts( $path );
 			}
 
 			$file_system_instance->put_contents( $path . '.htaccess', 'deny from all', FS_CHMOD_FILE );
@@ -1344,6 +1337,19 @@ class Main {
 		if ( empty( $path ) ) {
 			$path = $this->get_tmp_path( 'fonts' );
 		}
+
+		$fontDir = $this->get_dompdf_font_dir( $path );
+
+		WPO_WCPDF()->get_instance( 'font_synchronizer' )->sync( $fontDir, $merge_with_local );
+	}
+
+	/**
+	 * Get the local font directory from the filtered Dompdf options.
+	 *
+	 * @param string $path Path to the local fonts.
+	 * @return string
+	 */
+	private function get_dompdf_font_dir( string $path ): string {
 		$path = trailingslashit( $path );
 
 		// get local font dir from filtered options
@@ -1357,9 +1363,8 @@ class Main {
 			'isFontSubsettingEnabled' => true,
 			'isHtml5ParserEnabled'    => true,
 		) );
-		$fontDir = $dompdf_options['fontDir'];
 
-		WPO_WCPDF()->get_instance( 'font_synchronizer' )->sync( $fontDir, $merge_with_local );
+		return $dompdf_options['fontDir'];
 	}
 
 	/**
