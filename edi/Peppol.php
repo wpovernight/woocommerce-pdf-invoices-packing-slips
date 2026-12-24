@@ -1058,8 +1058,8 @@ class Peppol {
 	 * @param mixed $raw_value Raw user input.
 	 * @return true|\WP_Error True if valid or should be accepted, WP_Error if invalid.
 	 */
-	private function peppol_validate_identifier_value( $raw_value ) {
-		// Request values can arrive as arrays (e.g. peppol_endpoint_id[]=x), which are never a valid identifier.
+	private function peppol_validate_identifier_value( mixed $raw_value ) {
+		// Only text can be a valid identifier.
 		if ( ! is_string( $raw_value ) ) {
 			return new \WP_Error(
 				'peppol_format_invalid',

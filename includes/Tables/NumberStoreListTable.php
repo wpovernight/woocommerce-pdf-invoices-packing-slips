@@ -221,9 +221,9 @@ class NumberStoreListTable extends \WP_List_Table {
 
 			// we have a search request, return results by search term
 			if ( isset( $request['s'] ) && '' !== $request['s'] ) {
-				// Numbers are integers: a non-numeric search finds nothing instead of reaching the int-typed search.
-				$search  = is_scalar( $request['s'] ) ? absint( $request['s'] ) : 0;
-				$results = ( $search > 0 ) ? $debug_settings_instance->search_number_in_table_data( $table_name, $search ) : array();
+				// Only whole numbers can match.
+				$search  = is_string( $request['s'] ) ? trim( $request['s'] ) : '';
+				$results = ctype_digit( $search ) ? $debug_settings_instance->search_number_in_table_data( $table_name, absint( $search ) ) : array();
 			}
 
 			// include document types
