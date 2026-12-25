@@ -902,6 +902,18 @@ class Settings {
 	}
 
 	/**
+	 * Get an installed template ID by path or ID.
+	 *
+	 * @param string $template_path Template path or ID.
+	 * @return string|null
+	 */
+	public function get_template_id( string $template_path ): ?string {
+		$template = $this->find_installed_template( $template_path, $this->get_installed_templates() );
+
+		return null !== $template ? $template['id'] : null;
+	}
+
+	/**
 	 * Normalize a local template path or ID without accepting wrappers or traversal.
 	 *
 	 * @param mixed $path Template path or ID.
@@ -1050,9 +1062,18 @@ class Settings {
 
 		$cached = get_option( 'wpo_wcpdf_installed_template_paths', array() );
 		$cached = is_array( $cached ) ? $cached : array();
+		$cached = array_filter( $cached, 'is_string' );
+		$merged = $installed_templates;
 
-		if ( array_diff_key( $this->installed_templates, $cached ) ) {
-			$this->set_template_list_cache( $this->installed_templates + $cached );
+		// Keep saved templates that were not found now, e.g. when their path is registered later (only in the cache).
+		foreach ( $cached as $path => $template_id ) {
+			if ( ! isset( $merged[ $path ] ) && ! in_array( $template_id, $installed_templates, true ) ) {
+				$merged[ $path ] = $template_id;
+			}
+		}
+
+		if ( array_diff_assoc( $merged, $cached ) || array_diff_assoc( $cached, $merged ) ) {
+			$this->set_template_list_cache( $merged );
 		}
 
 		return $installed_templates;
@@ -1084,18 +1105,20 @@ class Settings {
 
 				if ( $file_system_instance->is_dir( $path ) ) {
 					$checked_list[$path] = $template_id; // folder exists
-					continue;
 				}
 
-				// folder does not exist, try replacing base if we can locate wp-content
+				// Prefer the current wp-content path when available.
 				$wp_content_folder = 'wp-content';
-				if ( ! empty( $path ) && false !== strpos( $path, $wp_content_folder ) && defined( 'WP_CONTENT_DIR' ) ) {
+				$wp_content_path   = defined( 'WP_CONTENT_DIR' ) ? trailingslashit( wp_normalize_path( WP_CONTENT_DIR ) ) : '';
+				if ( ! empty( $path ) && false !== strpos( $path, $wp_content_folder ) && $wp_content_path &&
+					0 !== strpos( $path, $wp_content_path ) ) {
 					// try wp-content
 					$relative_path = substr( $path, strrpos( $path, $wp_content_folder ) + strlen( $wp_content_folder ) );
 					$new_path      = WP_CONTENT_DIR . $relative_path;
 
 					if ( $file_system_instance->is_dir( $new_path ) ) {
 						$checked_list[$new_path] = $template_id;
+						unset( $checked_list[$path] );
 					}
 				}
 			}
