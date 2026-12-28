@@ -31,7 +31,6 @@ class Settings {
 	public array $edi_settings                 = array();
 
 	private array $installed_templates         = array();
-	private array $template_list_cache         = array();
 	private bool $template_fallback_logged     = false;
 	private ?string $template_validation_error = null;
 
@@ -65,7 +64,6 @@ class Settings {
 			add_filter( 'plugin_action_links_' . WPO_WCPDF()->plugin_basename, array( $this, 'add_settings_link' ) );
 			add_filter( 'plugin_row_meta', array( $this, 'add_support_links' ), 10, 2 );
 			add_filter( 'option_page_capability_wpo_wcpdf_general_settings', array( $this, 'user_settings_capability' ) );
-			add_action( 'update_option_wpo_wcpdf_settings_general', array( $this, 'general_settings_updated' ), 10, 3 );
 			add_action( 'update_option_wpo_wcpdf_settings_debug', array( $this, 'debug_settings_updated' ), 10, 3 );
 			add_action( 'init', array( $this, 'maybe_delete_flush_rewrite_rules_transient' ) );
 
@@ -358,11 +356,6 @@ class Settings {
 					$form_data = stripslashes_deep( $form_data );
 
 					foreach ( $form_data as $option_key => $form_settings ) {
-						// Template discovery must not be replaced by submitted preview data.
-						if ( 'wpo_wcpdf_installed_template_paths' === $option_key ) {
-							continue;
-						}
-
 						if ( ! empty( $option_key ) && false === apply_filters( 'wpo_wcpdf_preview_filter_option', 0 === strpos( $option_key, 'wpo_wcpdf' ), $option_key ) ) {
 							continue; // not our business
 						}
@@ -893,24 +886,12 @@ class Settings {
 			return $template['path'];
 		}
 
-		if ( ! empty( $selected_template ) && ! $this->template_fallback_logged ) {
+		if ( did_action( 'wpo_wcpdf_init_documents' ) && ! empty( $selected_template ) && ! $this->template_fallback_logged ) {
 			$this->template_fallback_logged = true;
 			wcpdf_log_error( 'The selected PDF template is unavailable or invalid. Using the Simple template for this request.', 'warning' );
 		}
 
 		return wp_normalize_path( WPO_WCPDF()->plugin_path() . '/templates/Simple' );
-	}
-
-	/**
-	 * Get an installed template ID by path or ID.
-	 *
-	 * @param string $template_path Template path or ID.
-	 * @return string|null
-	 */
-	public function get_template_id( string $template_path ): ?string {
-		$template = $this->find_installed_template( $template_path, $this->get_installed_templates() );
-
-		return null !== $template ? $template['id'] : null;
 	}
 
 	/**
@@ -1019,12 +1000,6 @@ class Settings {
 			return $this->installed_templates;
 		}
 
-		// because this method can be called (too) early we load from a cached list in those cases
-		// this cache is updated each time the template settings are saved/updated
-		if ( ! $force_reload && ! did_action( 'wpo_wcpdf_init_documents' ) && ( $cached_template_list = $this->get_template_list_cache() ) ) {
-			return $cached_template_list;
-		}
-
 		$installed_templates = array();
 		// get base paths
 		$template_base_path  = ( function_exists( 'WC' ) && is_callable( array( WC(), 'template_path' ) ) ) ? WC()->template_path() : apply_filters( 'woocommerce_template_path', 'woocommerce/' );
@@ -1058,111 +1033,45 @@ class Settings {
 
 		$installed_templates = apply_filters( 'wpo_wcpdf_installed_templates', $installed_templates );
 
-		$this->installed_templates = $installed_templates;
-
-		$cached = get_option( 'wpo_wcpdf_installed_template_paths', array() );
-		$cached = is_array( $cached ) ? $cached : array();
-		$cached = array_filter( $cached, 'is_string' );
-		$merged = $installed_templates;
-
-		// Keep saved templates that were not found now, e.g. when their path is registered later (only in the cache).
-		foreach ( $cached as $path => $template_id ) {
-			if ( ! isset( $merged[ $path ] ) && ! in_array( $template_id, $installed_templates, true ) ) {
-				$merged[ $path ] = $template_id;
-			}
-		}
-
-		if ( array_diff_assoc( $merged, $cached ) || array_diff_assoc( $cached, $merged ) ) {
-			$this->set_template_list_cache( $merged );
+		// Add-ons can still register templates before this action, so only remember the list afterwards.
+		if ( did_action( 'wpo_wcpdf_init_documents' ) ) {
+			$this->installed_templates = $installed_templates;
 		}
 
 		return $installed_templates;
 	}
 
 	/**
-	 * Get template list cache and check if folders still exist, if not try to update the paths (e.g. after migration or restore).
+	 * Get the installed templates list.
 	 *
+	 * @deprecated 6.1.0 Use get_installed_templates() instead.
 	 * @return array
 	 */
 	public function get_template_list_cache(): array {
-		$template_list        = get_option( 'wpo_wcpdf_installed_template_paths', array() );
-		$file_system_instance = WPO_WCPDF()->get_instance( 'file_system' );
+		\wcpdf_deprecated_function( __FUNCTION__, '6.1.0', 'get_installed_templates' );
 
-		if ( is_array( $template_list ) && ! empty( $template_list ) ) {
-			$checked_list = array();
-
-			// cache could be outdated, so we check whether the folders exist
-			foreach ( $template_list as $path => $template_id ) {
-				$normalized_path = $this->normalize_template_path( $path );
-
-				if ( null === $normalized_path || ! is_string( $template_id ) || '' === $template_id ) {
-					continue;
-				}
-
-				if ( $normalized_path !== $path ) {
-					$path = $normalized_path;
-				}
-
-				if ( $file_system_instance->is_dir( $path ) ) {
-					$checked_list[$path] = $template_id; // folder exists
-				}
-
-				// Prefer the current wp-content path when available.
-				$wp_content_folder = 'wp-content';
-				$wp_content_path   = defined( 'WP_CONTENT_DIR' ) ? trailingslashit( wp_normalize_path( WP_CONTENT_DIR ) ) : '';
-				if ( ! empty( $path ) && false !== strpos( $path, $wp_content_folder ) && $wp_content_path &&
-					0 !== strpos( $path, $wp_content_path ) ) {
-					// try wp-content
-					$relative_path = substr( $path, strrpos( $path, $wp_content_folder ) + strlen( $wp_content_folder ) );
-					$new_path      = WP_CONTENT_DIR . $relative_path;
-
-					if ( $file_system_instance->is_dir( $new_path ) ) {
-						$checked_list[$new_path] = $template_id;
-						unset( $checked_list[$path] );
-					}
-				}
-			}
-
-			return $checked_list;
-		} else {
-			return array();
-		}
+		return $this->get_installed_templates();
 	}
 
 	/**
 	 * Set template list cache.
 	 *
+	 * @deprecated 6.1.0 The template list is no longer cached.
 	 * @param array $template_list
 	 * @return void
 	 */
 	public function set_template_list_cache( array $template_list ): void {
-		$this->template_list_cache = $template_list;
-		update_option( 'wpo_wcpdf_installed_template_paths', $template_list );
+		\wcpdf_deprecated_function( __FUNCTION__, '6.1.0' );
 	}
 
 	/**
 	 * Delete template list cache.
 	 *
+	 * @deprecated 6.1.0 The template list is no longer cached.
 	 * @return void
 	 */
 	public function delete_template_list_cache(): void {
-		delete_option( 'wpo_wcpdf_installed_template_paths' );
-	}
-
-	/**
-	 * Callback for when general settings are updated, to check if we need to update the template list cache.
-	 *
-	 * @param mixed $old_settings
-	 * @param mixed $settings
-	 * @param string $option
-	 * @return void
-	 */
-	public function general_settings_updated( $old_settings, $settings, string $option ): void {
-		$settings = is_array( $settings ) ? $settings : array();
-		if ( ! empty ( $settings['template_path'] ) ) {
-			$this->delete_template_list_cache();
-			$this->set_template_list_cache( $this->get_installed_templates() );
-		}
+		\wcpdf_deprecated_function( __FUNCTION__, '6.1.0' );
 	}
 
 	/**

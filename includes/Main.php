@@ -20,7 +20,6 @@ class Main {
 	protected array $tmp_path_cache                 = array();
 	protected array $subfolders                     = array( 'attachments', 'fonts', 'dompdf', 'xml' );
 	protected array $loaded_template_function_files = array();
-	protected array $loaded_template_function_ids   = array();
 
 	protected static ?self $_instance               = null;
 
@@ -86,7 +85,7 @@ class Main {
 
 		// Settings need template hooks before fields are registered on admin_init.
 		if ( \wpo_ips_is_settings_page() ) {
-			$this->load_template_functions();
+			add_action( 'init', array( $this, 'load_template_functions' ), 16 );
 		}
 	}
 
@@ -861,23 +860,9 @@ class Main {
 			}
 		}
 
-		$resolved_path = $settings_instance->get_template_path( $template_path );
-		$file          = trailingslashit( $resolved_path ) . 'template-functions.php';
+		$file = trailingslashit( $settings_instance->get_template_path( $template_path ) ) . 'template-functions.php';
 
 		if ( isset( $this->loaded_template_function_files[ $file ] ) ) {
-			return;
-		}
-
-		$template_id  = $settings_instance->get_template_id( $resolved_path );
-		$template_key = get_current_blog_id() . ':' . ( null !== $template_id ? $template_id : $file );
-
-		if ( isset( $this->loaded_template_function_ids[ $template_key ] ) ) {
-			$loaded_file = $this->loaded_template_function_ids[ $template_key ];
-			$this->loaded_template_function_files[ $file ] = true;
-
-			if ( realpath( $loaded_file ) !== realpath( $file ) ) {
-				wcpdf_log_error( sprintf( 'Duplicate template functions for %s skipped: %s', $template_key, $file ), 'warning' );
-			}
 			return;
 		}
 
@@ -886,8 +871,6 @@ class Main {
 
 			if ( false === $loaded ) {
 				wcpdf_log_error( sprintf( 'Failed to load template functions: %s', $file ), 'critical' );
-			} else {
-				$this->loaded_template_function_ids[ $template_key ] = $file;
 			}
 		}
 
