@@ -886,12 +886,37 @@ class Settings {
 			return $template['path'];
 		}
 
-		if ( did_action( 'wpo_wcpdf_init_documents' ) && ! empty( $selected_template ) && ! $this->template_fallback_logged ) {
+		if ( $this->are_templates_registered() && ! empty( $selected_template ) && ! $this->template_fallback_logged ) {
 			$this->template_fallback_logged = true;
 			wcpdf_log_error( 'The selected PDF template is unavailable or invalid. Using the Simple template for this request.', 'warning' );
 		}
 
 		return wp_normalize_path( WPO_WCPDF()->plugin_path() . '/templates/Simple' );
+	}
+
+	/**
+	 * Whether add-ons had the chance to register their templates.
+	 *
+	 * @return bool
+	 */
+	private function are_templates_registered(): bool {
+		return did_action( 'wpo_wcpdf_init_documents' ) && ! doing_action( 'wpo_wcpdf_init_documents' );
+	}
+
+	/**
+	 * Whether a template was not found yet, but can still be registered in this request.
+	 *
+	 * @param string $template_path Template ID or legacy path, empty for the selected template.
+	 * @return bool
+	 */
+	public function is_template_pending( string $template_path = '' ): bool {
+		if ( $this->are_templates_registered() ) {
+			return false;
+		}
+
+		$template_path = '' !== $template_path ? $template_path : ( $this->get_settings( 'general' )['template_path'] ?? '' );
+
+		return ! empty( $template_path ) && null === $this->find_installed_template( $template_path, $this->get_installed_templates() );
 	}
 
 	/**
@@ -1014,7 +1039,7 @@ class Settings {
 		$template_paths = apply_filters( 'wpo_wcpdf_template_paths', $template_paths );
 
 		foreach ( $template_paths as $template_source => $template_path ) {
-			$dirs = (array) glob( $template_path . '*' , GLOB_ONLYDIR );
+			$dirs = function_exists( 'glob' ) ? array_filter( (array) glob( $template_path . '*', GLOB_ONLYDIR ) ) : array();
 
 			foreach ( $dirs as $dir ) {
 				$clean_dir     = wp_normalize_path( $dir );
@@ -1033,8 +1058,8 @@ class Settings {
 
 		$installed_templates = apply_filters( 'wpo_wcpdf_installed_templates', $installed_templates );
 
-		// Add-ons can still register templates before this action, so only remember the list afterwards.
-		if ( did_action( 'wpo_wcpdf_init_documents' ) ) {
+		// Add-ons can still register templates before this, so only remember the list afterwards.
+		if ( $this->are_templates_registered() ) {
 			$this->installed_templates = $installed_templates;
 		}
 
@@ -1050,7 +1075,7 @@ class Settings {
 	public function get_template_list_cache(): array {
 		\wcpdf_deprecated_function( __FUNCTION__, '6.1.0', 'get_installed_templates' );
 
-		return $this->get_installed_templates();
+		return $this->installed_templates;
 	}
 
 	/**
