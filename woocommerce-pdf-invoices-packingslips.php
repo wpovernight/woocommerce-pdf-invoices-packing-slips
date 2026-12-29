@@ -556,7 +556,7 @@ class WPO_WCPDF {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
-		deactivate_plugins( $active_legacy_addons );
+		deactivate_plugins( $active_legacy_addons, true );
 
 		foreach ( $active_legacy_addons as $plugin_basename ) {
 			$this->set_legacy_addon_notice( $plugin_basename );
