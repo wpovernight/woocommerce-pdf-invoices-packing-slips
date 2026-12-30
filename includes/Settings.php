@@ -476,7 +476,7 @@ class Settings {
 					'error' => sprintf(
 						/* translators: error message */
 						esc_html__( 'Error trying to generate document: %s', 'woocommerce-pdf-invoices-packing-slips' ),
-						$th->getMessage()
+						esc_html( $th->getMessage() )
 					)
 				)
 			);
@@ -574,7 +574,7 @@ class Settings {
 					'error' => sprintf(
 						/* translators: error message */
 						esc_html__( 'Error trying to get orders: %s', 'woocommerce-pdf-invoices-packing-slips' ),
-						$th->getMessage()
+						esc_html( $th->getMessage() )
 					)
 				)
 			);
