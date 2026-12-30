@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.1.0-beta.1\n"
+"Project-Id-Version: PDF Invoices & Packing Slips for WooCommerce 6.1.0-beta.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-pdf-invoices-packing-slips\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T16:46:36+00:00\n"
+"POT-Creation-Date: 2026-12-29T17:24:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woocommerce-pdf-invoices-packing-slips\n"
@@ -187,58 +187,59 @@ msgstr ""
 msgid "Override (edit manually)"
 msgstr ""
 
-#: edi/Peppol.php:1084
+#: edi/Peppol.php:1066
+#: edi/Peppol.php:1092
 #: includes/Admin.php:2458
 msgid "The identifier must be in \"scheme:value\" format (for example 0088:123456789)."
 msgstr ""
 
-#: edi/Peppol.php:1098
-#: edi/Peppol.php:1196
+#: edi/Peppol.php:1106
+#: edi/Peppol.php:1204
 msgid "Peppol Endpoint ID is empty."
 msgstr ""
 
 #. translators: 1: entered identifier, 2: Peppol Directory URL
-#: edi/Peppol.php:1120
+#: edi/Peppol.php:1128
 #, php-format
 msgid "The identifier \"%1$s\" was found without a scheme. Please enter it in \"scheme:value\" format. You can search for the correct scheme and identifier in the %2$s."
 msgstr ""
 
-#: edi/Peppol.php:1125
-#: edi/Peppol.php:1151
-#: edi/Peppol.php:1174
+#: edi/Peppol.php:1133
+#: edi/Peppol.php:1159
+#: edi/Peppol.php:1182
 msgid "Peppol Directory"
 msgstr ""
 
 #. translators: 1: entered identifier, 2: Peppol Directory URL
-#: edi/Peppol.php:1146
+#: edi/Peppol.php:1154
 #, php-format
 msgid "No Peppol participant was found for \"%1$s\". Please confirm the scheme and identifier in the %2$s."
 msgstr ""
 
 #. translators: 1: entered identifier, 2: Peppol Directory URL
-#: edi/Peppol.php:1169
+#: edi/Peppol.php:1177
 #, php-format
 msgid "We could not find a Peppol participant with this scheme and identifier. Please check the scheme or search in the %2$s. Below are participants found for this identifier value:"
 msgstr ""
 
 #. translators: %s: error message
-#: edi/Peppol.php:1317
+#: edi/Peppol.php:1325
 #, php-format
 msgid "Peppol Directory request failed: %s"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: edi/Peppol.php:1331
+#: edi/Peppol.php:1339
 #, php-format
 msgid "Peppol Directory returned an unexpected status code: %d"
 msgstr ""
 
-#: edi/Peppol.php:1342
+#: edi/Peppol.php:1350
 msgid "Peppol Directory returned an invalid JSON response."
 msgstr ""
 
 #. translators: %s: endpoint ID
-#: edi/Peppol.php:1465
+#: edi/Peppol.php:1473
 #, php-format
 msgid "We found the following participant(s) related to \"%s\":"
 msgstr ""
