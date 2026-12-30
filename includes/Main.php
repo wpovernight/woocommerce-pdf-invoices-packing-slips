@@ -172,8 +172,12 @@ class Main {
 						// we use ID to force to reloading the order to make sure that all meta data is up to date.
 						// this is especially important when multiple emails with the PDF document are sent in the same session
 						$document = wcpdf_get_document( $document_type, (array) $email_order_id, true );
-						if ( ! $document ) { // something went wrong, continue trying with other documents
-							wcpdf_log_error( "Couldn't get the document object for email attachment. document type: {$document_type}, output format: {$output_format}, email order ID: #{$email_order_id}", 'critical' );
+						if ( ! $document ) { // unknown type or disallowed by settings or a filter, continue trying with other documents.
+							if ( ! WPO_WCPDF()->get_instance( 'documents' )->get_document( $document_type, null ) ) {
+								wcpdf_log_error( "Couldn't get the document object for email attachment. document type: {$document_type}, output format: {$output_format}, email order ID: #{$email_order_id}", 'critical' );
+							} else {
+								wcpdf_log_error( "Document not attached to email because settings or a filter don't allow it for this order. document type: {$document_type}, output format: {$output_format}, email order ID: #{$email_order_id}", 'info' );
+							}
 							continue;
 						}
 
