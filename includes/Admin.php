@@ -41,7 +41,7 @@ class Admin {
 		// WP
 		add_action( 'init', array( $this, 'setup_wizard') );
 		add_action( 'pre_get_posts', array( $this, 'sort_orders_by_numeric_invoice_number' ) );
-		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ), 10, 2 );
+		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ), 10, 1 );
 		add_filter( 'request', array( $this, 'request_query_sort_by_column' ) );
 		add_action( 'admin_bar_menu', array( $this, 'debug_enabled_warning' ), 999 );
 		add_action( 'admin_notices', array( $this, 'invoice_number_search_fts_notice' ) );
@@ -488,10 +488,9 @@ class Admin {
 	 * Add the meta boxes on the single order page
 	 *
 	 * @param string $wc_screen_id             Can be also $post_type
-	 * @param \WC_Abstract_Order|\WP_Post|null $post_or_order_object
 	 * @return void
 	 */
-	public function add_meta_boxes( string $wc_screen_id, ?object $post_or_order_object ): void {
+	public function add_meta_boxes( $wc_screen_id ): void {
 		if ( WPO_WCPDF()->get_instance( 'order_util' )->custom_orders_table_usage_is_enabled() ) {
 			$screen_id = wc_get_page_screen_id( 'shop-order' );
 		} else {
