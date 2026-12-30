@@ -227,6 +227,53 @@ class FontSynchronizer {
 	}
 
 	/**
+	 * Check if all bundled fonts and the font list are present in a folder.
+	 *
+	 * @param string $path Path to the local fonts.
+	 * @return bool
+	 */
+	public function has_plugin_fonts( string $path ): bool {
+		$path  = trailingslashit( $path );
+		$files = array( $this->font_cache_filename );
+
+		foreach ( $this->get_plugin_fonts() as $filenames ) {
+			foreach ( array_unique( $filenames ) as $filename ) {
+				$files[] = $filename . '.ttf';
+				$files[] = $filename . '.ufm';
+			}
+		}
+
+		foreach ( $files as $file ) {
+			// An interrupted copy can leave an empty file.
+			if ( ! is_file( $path . $file ) || 0 === filesize( $path . $file ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Delete the metric caches of the bundled fonts, Dompdf rebuilds them when needed.
+	 *
+	 * @param string $path Path to the font caches.
+	 * @return void
+	 */
+	public function delete_plugin_font_caches( string $path ): void {
+		foreach ( $this->get_plugin_fonts() as $filenames ) {
+			foreach ( array_unique( $filenames ) as $filename ) {
+				foreach ( array( '.ufm.json', '.ufm.php' ) as $extension ) {
+					$file = trailingslashit( $path ) . $filename . $extension;
+
+					if ( is_file( $file ) ) {
+						wp_delete_file( $file );
+					}
+				}
+			}
+		}
+	}
+
+	/**
 	 * Apply path normalization to a font list
 	 *
 	 * @param  array  $fonts array of font entries
