@@ -859,6 +859,11 @@ class Install {
 			}
 		}
 
+		// 6.1.0-beta.2: remove the obsolete saved template list.
+		if ( version_compare( $installed_version, '6.1.0-beta.2', '<' ) ) {
+			delete_option( 'wpo_wcpdf_installed_template_paths' );
+		}
+
 		// Maybe reinstall fonts
 		$main_instance->maybe_reinstall_fonts( true );
 	}

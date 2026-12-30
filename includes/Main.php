@@ -83,10 +83,8 @@ class Main {
 		add_action( 'wp_ajax_wpo_ips_get_refund_order_ids', array( $this, 'get_refund_order_ids_ajax' ) );
 		add_action( 'wp_ajax_printed_wpo_wcpdf', array( $this, 'document_printed_ajax' ) );
 
-		// Settings need template hooks before fields are registered on admin_init.
-		if ( \wpo_ips_is_settings_page() ) {
-			$this->load_template_functions();
-		}
+		// Load the template functions after add-ons registered their templates, and before the settings fields are registered.
+		add_action( 'wpo_wcpdf_init_documents', array( $this, 'load_template_functions' ), PHP_INT_MAX );
 	}
 
 	/**
@@ -839,6 +837,7 @@ class Main {
 	 */
 	public function load_template_functions(): void {
 		$template_path     = '';
+		$selected_id       = '';
 		$settings_instance = WPO_WCPDF()->get_instance( 'settings' );
 
 		// This runs at init (via the document constructors), before the AJAX handler's own
@@ -867,6 +866,11 @@ class Main {
 		$file = trailingslashit( $settings_instance->get_template_path( $template_path ) ) . 'template-functions.php';
 
 		if ( isset( $this->loaded_template_function_files[ $file ] ) ) {
+			return;
+		}
+
+		// Wait for the next call, instead of loading the functions of another template.
+		if ( $settings_instance->is_template_pending( $selected_id ) ) {
 			return;
 		}
 
